@@ -1,0 +1,1235 @@
+{
+ "family": "CORE",
+ "chains": [
+  {
+   "chain": "plank",
+   "name": "Plank",
+   "slot": "CORE",
+   "m": {
+    "transversus": 1,
+    "upper_abs": 0.5,
+    "deltoids": 0.5
+   },
+   "metric": "HOLD",
+   "cues": [
+    "Squeeze glutes, ribs down",
+    "Straight line from head to heels",
+    "Breathe, don't hold your breath"
+   ],
+   "steps": [
+    [
+     "elbow_plank",
+     "Elbow Plank",
+     0.6,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "plank",
+     "Plank",
+     "r8",
+     {
+      "sheet": "Plank",
+      "contra": [
+       "WRIST"
+      ],
+      "alt": [
+       "elbow_plank"
+      ],
+      "anim": 1,
+      "cues": [
+       "Hands under the shoulders, arms straight",
+       "Push the floor away",
+       "Hips level, not piked"
+      ]
+     }
+    ],
+    [
+     "mountain_climber",
+     "Mountain Climber",
+     1.3,
+     {
+      "metric": "REPS_PER_SIDE",
+      "contra": [
+       "WRIST"
+      ],
+      "alt": [
+       "elbow_plank"
+      ],
+      "anim": 1,
+      "cues": [
+       "Plank position",
+       "Drive one knee to the chest, switch",
+       "Hips stay low"
+      ]
+     }
+    ],
+    [
+     "plank_back_kick",
+     "Plank Back Kick",
+     1.8,
+     {
+      "metric": "REPS_PER_SIDE",
+      "m": {
+       "transversus": 1,
+       "glutes": 1
+      },
+      "contra": [
+       "WRIST"
+      ],
+      "alt": [
+       "elbow_plank"
+      ],
+      "cues": [
+       "From a plank, kick one leg up",
+       "Don't rotate the hips",
+       "Alternate legs"
+      ]
+     }
+    ],
+    [
+     "army_crawl",
+     "Army Crawl",
+     2.2,
+     {
+      "metric": "REPS_PER_SIDE",
+      "cues": [
+       "Elbow plank, crawl forward on the forearms",
+       "Hips low and steady",
+       "Count each forearm step"
+      ]
+     }
+    ],
+    [
+     "hardstyle_plank",
+     "Hardstyle Plank",
+     2.6,
+     {
+      "cues": [
+       "Elbow plank, squeeze everything at max",
+       "Pull elbows to toes without moving",
+       "Short, brutal holds"
+      ]
+     }
+    ],
+    [
+     "superman_plank",
+     "Superman Plank",
+     3.5,
+     {
+      "contra": [
+       "WRIST"
+      ],
+      "alt": [
+       "hardstyle_plank"
+      ],
+      "cues": [
+       "Plank, reach one arm forward",
+       "Then lift the opposite leg",
+       "Hold without twisting"
+      ]
+     }
+    ],
+    [
+     "body_saw",
+     "Body Saw",
+     4.0,
+     {
+      "metric": "REPS",
+      "eq": [
+       "FLOOR_SMOOTH"
+      ],
+      "cues": [
+       "Elbow plank with feet on towels",
+       "Slide back and forward from the shoulders",
+       "Back stays flat"
+      ]
+     }
+    ],
+    [
+     "straddle_oa_plank",
+     "Straddle One-Arm Plank",
+     4.0,
+     {
+      "sheet": "Straddle One Arm Plank",
+      "contra": [
+       "WRIST"
+      ],
+      "alt": [
+       "hardstyle_plank"
+      ]
+     }
+    ],
+    [
+     "oa_plank",
+     "One-Arm Plank",
+     "r14",
+     {
+      "sheet": "OA Plank",
+      "contra": [
+       "WRIST"
+      ],
+      "alt": [
+       "hardstyle_plank"
+      ],
+      "lv": 5.0
+     }
+    ],
+    [
+     "oa_ol_plank",
+     "One-Arm One-Leg Plank",
+     "r15",
+     {
+      "sheet": "OA OL Plank",
+      "contra": [
+       "WRIST"
+      ],
+      "alt": [
+       "hardstyle_plank"
+      ],
+      "lv": 6.0
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "crunch",
+   "name": "Crunch & Sit-up",
+   "slot": "CORE",
+   "m": {
+    "upper_abs": 1,
+    "lower_abs": 0.5
+   },
+   "contra": [
+    "LOW_BACK"
+   ],
+   "cues": [
+    "Curl the spine, ribs towards the hips",
+    "Don't pull on the neck",
+    "Exhale as you curl"
+   ],
+   "steps": [
+    [
+     "crunch",
+     "Crunch",
+     0.5,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "cross_crunch",
+     "Cross Crunch",
+     1.0,
+     {
+      "m": {
+       "obliques": 1,
+       "upper_abs": 1
+      },
+      "metric": "REPS_PER_SIDE"
+     }
+    ],
+    [
+     "reverse_crunch",
+     "Reverse Crunch",
+     1.5,
+     {
+      "m": {
+       "lower_abs": 1,
+       "upper_abs": 0.5
+      },
+      "anim": 1,
+      "cues": [
+       "Lie on your back, knees bent up",
+       "Curl the hips off the floor",
+       "Lower slowly"
+      ]
+     }
+    ],
+    [
+     "sit_up",
+     "Sit-up",
+     1.8,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "tuck_up_crunch",
+     "Tuck-up Crunch",
+     3.0,
+     {
+      "sheet": "Tuck Up Crunch"
+     }
+    ],
+    [
+     "decline_sit_up",
+     "Decline Sit-up",
+     3.5,
+     {
+      "eq": [
+       "CHAIR_BENCH"
+      ],
+      "alt": [
+       "v_up"
+      ],
+      "cues": [
+       "Feet hooked on a bench, head lower",
+       "Curl all the way up",
+       "Control the descent"
+      ]
+     }
+    ],
+    [
+     "v_up",
+     "V-up",
+     4.5,
+     {
+      "m": {
+       "upper_abs": 1,
+       "lower_abs": 1
+      },
+      "cues": [
+       "Lie flat, arms overhead",
+       "Lift legs and torso together",
+       "Touch the toes at the top"
+      ]
+     }
+    ],
+    [
+     "inverted_sit_up",
+     "Inverted Sit-up",
+     9.0,
+     {
+      "eq": [
+       "PULLUP_BAR"
+      ],
+      "only": "Needs a bar to hang from by the knees.",
+      "cues": [
+       "Hang by the knees from a bar",
+       "Curl up towards the knees",
+       "Only over a soft surface"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "hollow",
+   "name": "Hollow Body",
+   "slot": "CORE",
+   "m": {
+    "upper_abs": 1,
+    "lower_abs": 1,
+    "transversus": 0.5
+   },
+   "metric": "HOLD",
+   "cues": [
+    "Lower back pressed into the floor",
+    "Arms and legs long",
+    "Raise them higher if the back lifts"
+   ],
+   "steps": [
+    [
+     "boat_pose",
+     "Boat Pose",
+     1.5,
+     {
+      "cues": [
+       "Sit, lean back, lift the shins",
+       "Chest up, back long",
+       "Straighten the legs when ready"
+      ]
+     }
+    ],
+    [
+     "hollow_hold",
+     "Hollow Hold",
+     "r15",
+     {
+      "sheet": "Hollow Hold",
+      "lv": 2.5,
+      "anim": 1,
+      "video": "0yPin8hSc8o"
+     }
+    ],
+    [
+     "flutter_kicks",
+     "Flutter Kicks",
+     3.0,
+     {
+      "metric": "REPS_PER_SIDE",
+      "m": {
+       "lower_abs": 1,
+       "upper_abs": 0.5
+      },
+      "anim": 1,
+      "cues": [
+       "Hollow position",
+       "Small fast kicks",
+       "Back flat throughout"
+      ]
+     }
+    ],
+    [
+     "scissor_kicks",
+     "Scissor Kicks",
+     3.5,
+     {
+      "metric": "REPS_PER_SIDE",
+      "m": {
+       "lower_abs": 1,
+       "obliques": 0.5
+      },
+      "cues": [
+       "Hollow position",
+       "Cross the legs over each other",
+       "Slow and controlled"
+      ]
+     }
+    ],
+    [
+     "tuck_v_up",
+     "Tuck V-up",
+     4.0,
+     {
+      "metric": "REPS",
+      "cues": [
+       "From hollow, tuck the knees and sit up",
+       "Hug the knees briefly",
+       "Extend back out"
+      ]
+     }
+    ],
+    [
+     "corkscrew",
+     "Corkscrew",
+     5.0,
+     {
+      "metric": "REPS_PER_SIDE",
+      "m": {
+       "lower_abs": 1,
+       "obliques": 1
+      },
+      "cues": [
+       "Legs up, circle them to one side",
+       "Keep the back on the floor",
+       "Reverse direction"
+      ]
+     }
+    ],
+    [
+     "seated_pike_leg_lift",
+     "Seated Pike Leg Lift",
+     "r17",
+     {
+      "sheet": "Seated Pike Leg Lift",
+      "metric": "REPS",
+      "lv": 5.5
+     }
+    ],
+    [
+     "reverse_corkscrew",
+     "Reverse Corkscrew",
+     6.0,
+     {
+      "metric": "REPS_PER_SIDE",
+      "m": {
+       "lower_abs": 1,
+       "obliques": 1
+      },
+      "cues": [
+       "Hips lift as legs circle",
+       "Roll through the spine",
+       "Slow down on the way back"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "leg_raise",
+   "name": "Leg Raise",
+   "slot": "CORE",
+   "m": {
+    "lower_abs": 1,
+    "forearms": 0.5
+   },
+   "eq": [
+    "PULLUP_BAR"
+   ],
+   "cues": [
+    "No swinging",
+    "Curl the pelvis at the top",
+    "Lower slowly"
+   ],
+   "steps": [
+    [
+     "lying_leg_raise",
+     "Lying Leg Raise",
+     1.0,
+     {
+      "eq": [],
+      "m": {
+       "lower_abs": 1
+      },
+      "anim": 1,
+      "cues": [
+       "On your back, legs straight",
+       "Raise them to vertical",
+       "Lower without arching the back"
+      ]
+     }
+    ],
+    [
+     "hanging_knees_to_chest",
+     "Hanging Knees to Chest",
+     "r20",
+     {
+      "sheet": "Hanging Knees to Chest",
+      "alt": [
+       "lying_leg_raise"
+      ],
+      "lv": 3.0
+     }
+    ],
+    [
+     "hanging_leg_raise",
+     "Hanging Leg Raise",
+     5.0,
+     {
+      "alt": [
+       "lying_leg_raise"
+      ],
+      "cues": [
+       "Hang, legs straight",
+       "Raise them to hip height or higher",
+       "Keep the shoulders engaged"
+      ]
+     }
+    ],
+    [
+     "toes_to_bar",
+     "Toes to Bar",
+     "r21",
+     {
+      "sheet": "Hanging Leg Raise T2B",
+      "alt": [
+       "v_up"
+      ]
+     }
+    ],
+    [
+     "ankle_weight_toes_to_bar",
+     "Weighted Toes to Bar",
+     "r22",
+     {
+      "sheet": "Ankle Weight HLR T2B",
+      "eq": [
+       "PULLUP_BAR",
+       "BACKPACK"
+      ],
+      "alt": [
+       "v_up"
+      ],
+      "cues": [
+       "Light weight between the feet or ankle weights",
+       "Same strict form",
+       "Add weight slowly"
+      ]
+     }
+    ],
+    [
+     "one_arm_toes_to_bar",
+     "One-Arm Toes to Bar",
+     "r23",
+     {
+      "sheet": "One Arm HLR T2B",
+      "alt": [
+       "v_up"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "ab_wheel",
+   "name": "Ab Rollout",
+   "slot": "CORE",
+   "m": {
+    "transversus": 1,
+    "upper_abs": 1,
+    "traps_lats": 0.5
+   },
+   "eq": [
+    "AB_WHEEL"
+   ],
+   "contra": [
+    "LOW_BACK"
+   ],
+   "cues": [
+    "Ribs down, slight hollow",
+    "Roll out only as far as the back stays flat",
+    "Pull back with the abs, not the hips"
+   ],
+   "steps": [
+    [
+     "ab_slide_out_knees",
+     "Kneeling Towel Rollout",
+     4.0,
+     {
+      "eq": [
+       "FLOOR_SMOOTH"
+      ],
+      "cues": [
+       "Kneel, hands on a towel on a smooth floor",
+       "Slide out as far as you control",
+       "Pull back in with the abs"
+      ]
+     }
+    ],
+    [
+     "knees_ab_wheel",
+     "Kneeling Ab Wheel",
+     5.0,
+     {
+      "sheet": "Knees Ab Wheel",
+      "alt": [
+       "ab_slide_out_knees"
+      ],
+      "lv": 5.0
+     }
+    ],
+    [
+     "ab_slide_out",
+     "Standing Towel Rollout",
+     6.8,
+     {
+      "eq": [
+       "FLOOR_SMOOTH"
+      ],
+      "cues": [
+       "From standing pike, hands on towels",
+       "Slide out to a long plank",
+       "Pull back to the pike"
+      ]
+     }
+    ],
+    [
+     "straight_leg_ab_wheel_ramp",
+     "Straight-Leg Ab Wheel (ramp)",
+     "r37",
+     {
+      "sheet": "Straight Leg Ab Wheel Ramp",
+      "alt": [
+       "ab_slide_out"
+      ],
+      "lv": 7.0
+     }
+    ],
+    [
+     "straight_leg_ab_wheel_negative",
+     "Straight-Leg Ab Wheel Negative",
+     "r38",
+     {
+      "sheet": "Straight Leg Ab Wheel Neg",
+      "alt": [
+       "ab_slide_out"
+      ],
+      "lv": 8.5
+     }
+    ],
+    [
+     "ring_ab_rollout",
+     "Ring Ab Rollout",
+     "r34",
+     {
+      "sheet": "Ring Ab Rollout",
+      "eq": [
+       "RINGS_STRAPS"
+      ],
+      "alt": [
+       "ab_slide_out"
+      ],
+      "lv": 9.0
+     }
+    ],
+    [
+     "straight_leg_ab_wheel",
+     "Straight-Leg Ab Wheel",
+     "r39",
+     {
+      "sheet": "Straight Leg Ab Wheel",
+      "alt": [
+       "ab_slide_out"
+      ],
+      "lv": 10.0
+     }
+    ],
+    [
+     "weighted_ab_wheel",
+     "Weighted Ab Wheel",
+     "r43",
+     {
+      "sheet": "Weighted Ab Wheel",
+      "eq": [
+       "AB_WHEEL",
+       "BACKPACK"
+      ],
+      "alt": [
+       "ab_slide_out"
+      ],
+      "lv": 13.0
+     }
+    ],
+    [
+     "one_arm_ab_wheel",
+     "One-Arm Ab Wheel",
+     "r44",
+     {
+      "sheet": "One Arm Ab Wheel",
+      "alt": [
+       "ab_slide_out"
+      ],
+      "lv": 17.0
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "dragon_flag",
+   "name": "Dragon Flag",
+   "slot": "CORE",
+   "m": {
+    "upper_abs": 1,
+    "lower_abs": 1,
+    "traps_lats": 0.5
+   },
+   "contra": [
+    "LOW_BACK",
+    "SHOULDER"
+   ],
+   "cues": [
+    "Lie on a bench or floor, grip something solid behind your head",
+    "Body rigid from shoulders to toes",
+    "Lower slowly, don't let the hips bend"
+   ],
+   "steps": [
+    [
+     "tuck_dragon_flag_negative",
+     "Tuck Dragon Flag Negative",
+     "r25",
+     {
+      "sheet": "Tuck Dragon Flag Negative"
+     }
+    ],
+    [
+     "adv_tuck_dragon_flag",
+     "Advanced Tuck Dragon Flag",
+     "r26",
+     {
+      "sheet": "Advanced Tuck Dragon Flag"
+     }
+    ],
+    [
+     "straddle_dragon_flag",
+     "Straddle / One-Leg Dragon Flag",
+     "r28",
+     {
+      "sheet": "Straddle / One Leg Dragon Flag"
+     }
+    ],
+    [
+     "dragon_flag",
+     "Dragon Flag",
+     "r29",
+     {
+      "sheet": "Dragon Flag"
+     }
+    ],
+    [
+     "weighted_dragon_flag",
+     "Weighted Dragon Flag",
+     "r30",
+     {
+      "sheet": "Ankle Weight Dragon Flag",
+      "eq": [
+       "BACKPACK"
+      ],
+      "alt": [
+       "dragon_flag"
+      ]
+     }
+    ],
+    [
+     "oa_dragon_flag",
+     "One-Arm Dragon Flag",
+     "r31",
+     {
+      "sheet": "OA Dragon Flag"
+     }
+    ],
+    [
+     "ol_dragon_press",
+     "One-Leg Dragon Press",
+     "r32",
+     {
+      "sheet": "OL Dragon Press"
+     }
+    ],
+    [
+     "dragon_press",
+     "Dragon Press",
+     "r33",
+     {
+      "sheet": "Dragon Press",
+      "video": "none"
+     }
+    ],
+    [
+     "oa_dragon_press",
+     "One-Arm Dragon Press",
+     "r41",
+     {
+      "sheet": "One Arm Dragon Press"
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "l_sit",
+   "name": "L-Sit & V-Sit",
+   "slot": "SKILL",
+   "m": {
+    "lower_abs": 1,
+    "triceps": 0.5,
+    "quadriceps": 0.5
+   },
+   "metric": "HOLD",
+   "contra": [
+    "WRIST"
+   ],
+   "cues": [
+    "Arms locked, shoulders pushed down",
+    "Legs straight, toes pointed",
+    "Floor, books or parallettes all work"
+   ],
+   "steps": [
+    [
+     "foot_supported_l_sit",
+     "Foot-Supported L-Sit",
+     "r14",
+     {
+      "sheet": "Foot Sup L-Sit"
+     }
+    ],
+    [
+     "one_leg_l_sit",
+     "One-Leg L-Sit",
+     "r15",
+     {
+      "sheet": "One Leg L-Sit"
+     }
+    ],
+    [
+     "tuck_l_sit",
+     "Tuck L-Sit",
+     "r16",
+     {
+      "sheet": "Tuck L-Sit",
+      "anim": 1
+     }
+    ],
+    [
+     "one_leg_bent_l_sit",
+     "One-Leg-Bent L-Sit",
+     "r17",
+     {
+      "sheet": "One Leg Bent L-Sit"
+     }
+    ],
+    [
+     "l_sit",
+     "L-Sit",
+     "r18",
+     {
+      "sheet": "L-Sit",
+      "anim": 1,
+      "video": "IUZJoSP66HI"
+     }
+    ],
+    [
+     "straddle_l_sit",
+     "Straddle L-Sit",
+     "r19",
+     {
+      "sheet": "Straddle L-Sit"
+     }
+    ],
+    [
+     "wide_grip_l_sit",
+     "Wide-Grip L-Sit",
+     7.0,
+     {}
+    ],
+    [
+     "rto_l_sit",
+     "RTO L-Sit",
+     "r37",
+     {
+      "sheet": "RTO L-Sit",
+      "eq": [
+       "RINGS_STRAPS"
+      ],
+      "alt": [
+       "wide_grip_l_sit"
+      ]
+     }
+    ],
+    [
+     "v_sit_45",
+     "45° V-Sit",
+     "r38",
+     {
+      "sheet": "45° V-Sit"
+     }
+    ],
+    [
+     "v_sit_75",
+     "75° V-Sit",
+     14.5,
+     {}
+    ],
+    [
+     "v_sit_90",
+     "90° V-Sit",
+     "r39",
+     {
+      "sheet": "90° V-Sit"
+     }
+    ],
+    [
+     "v_sit_120",
+     "120° V-Sit",
+     "r43",
+     {
+      "sheet": "120° V-Sit"
+     }
+    ],
+    [
+     "v_sit_135",
+     "135° V-Sit",
+     16.8,
+     {}
+    ],
+    [
+     "v_sit_140",
+     "140° V-Sit",
+     "r44",
+     {
+      "sheet": "140° V-Sit"
+     }
+    ],
+    [
+     "v_sit_155",
+     "155° V-Sit",
+     "r45",
+     {
+      "sheet": "155° V-Sit"
+     }
+    ],
+    [
+     "v_sit_170",
+     "170° V-Sit",
+     "r46",
+     {
+      "sheet": "170° V-Sit"
+     }
+    ],
+    [
+     "manna",
+     "Manna",
+     "r48",
+     {
+      "sheet": "Manna"
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "side_plank",
+   "name": "Side Plank",
+   "slot": "CORE_LATERAL",
+   "m": {
+    "obliques": 1,
+    "glutes": 0.5,
+    "transversus": 0.5
+   },
+   "metric": "HOLD_PER_SIDE",
+   "cues": [
+    "Elbow under the shoulder",
+    "Hips high, body straight",
+    "Don't roll forward"
+   ],
+   "steps": [
+    [
+     "side_plank",
+     "Side Plank",
+     "r10",
+     {
+      "sheet": "Side Plank",
+      "lv": 1.0,
+      "anim": 1
+     }
+    ],
+    [
+     "side_plank_leg_raise",
+     "Side Plank Leg Raise",
+     2.5,
+     {
+      "metric": "REPS_PER_SIDE",
+      "cues": [
+       "Side plank",
+       "Raise the top leg",
+       "Hips don't drop"
+      ]
+     }
+    ],
+    [
+     "side_plank_star",
+     "Side Plank Star",
+     3.5,
+     {
+      "cues": [
+       "Straight-arm side plank",
+       "Raise the top arm and leg",
+       "Make a star"
+      ]
+     }
+    ],
+    [
+     "side_hyperextension",
+     "Side Hyperextension",
+     4.5,
+     {
+      "metric": "REPS_PER_SIDE",
+      "cues": [
+       "Lie on your side, feet anchored under a couch",
+       "Lift the torso sideways",
+       "Lower slowly"
+      ]
+     }
+    ],
+    [
+     "copenhagen_plank",
+     "Copenhagen Plank",
+     6.0,
+     {
+      "eq": [
+       "CHAIR_BENCH"
+      ],
+      "alt": [
+       "side_plank_star"
+      ],
+      "m": {
+       "obliques": 1,
+       "glutes": 0.5,
+       "quadriceps": 0.5
+      },
+      "cues": [
+       "Top leg on a bench, bottom leg free",
+       "Lift the hips",
+       "Inner thigh does the work"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "oblique_hang",
+   "name": "Windshield Wiper",
+   "slot": "CORE_LATERAL",
+   "m": {
+    "obliques": 1,
+    "lower_abs": 1
+   },
+   "eq": [
+    "PULLUP_BAR"
+   ],
+   "metric": "REPS_PER_SIDE",
+   "cues": [
+    "Control the swing",
+    "Rotate from the hips",
+    "Shoulders stay still"
+   ],
+   "steps": [
+    [
+     "lying_windshield_wiper",
+     "Lying Windshield Wiper",
+     3.0,
+     {
+      "eq": [],
+      "cues": [
+       "On your back, legs up, arms out",
+       "Lower the legs to one side",
+       "Bring them back over and switch"
+      ]
+     }
+    ],
+    [
+     "hanging_oblique_knee_raise",
+     "Hanging Oblique Knee Raise",
+     5.0,
+     {
+      "alt": [
+       "lying_windshield_wiper"
+      ],
+      "cues": [
+       "Hang from the bar",
+       "Raise the knees towards one elbow",
+       "Alternate sides"
+      ]
+     }
+    ],
+    [
+     "windshield_wiper",
+     "Hanging Windshield Wiper",
+     11.0,
+     {
+      "alt": [
+       "lying_windshield_wiper"
+      ],
+      "cues": [
+       "Toes to the bar first",
+       "Swing the legs side to side",
+       "Slow and controlled"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "human_flag",
+   "name": "Human Flag",
+   "slot": "CORE_LATERAL",
+   "m": {
+    "obliques": 1,
+    "traps_lats": 1,
+    "deltoids": 1
+   },
+   "metric": "HOLD",
+   "eq": [
+    "PULLUP_BAR"
+   ],
+   "contra": [
+    "SHOULDER"
+   ],
+   "only": "Flags need a vertical pole or stall bars.",
+   "cues": [
+    "Top arm pulls, bottom arm pushes",
+    "Arms straight",
+    "Hips up level with the shoulders"
+   ],
+   "steps": [
+    [
+     "support_press",
+     "Flag Support Press",
+     "r24",
+     {
+      "sheet": "Support Press",
+      "metric": "REPS"
+     }
+    ],
+    [
+     "tuck_flag",
+     "Tuck Human Flag",
+     "r25",
+     {
+      "sheet": "Tuck Flag",
+      "video": "Jjr2oEfHG7c"
+     }
+    ],
+    [
+     "vertical_flag",
+     "Vertical Flag",
+     "r28",
+     {
+      "sheet": "Vertical Flag"
+     }
+    ],
+    [
+     "adv_tuck_flag",
+     "Advanced Tuck Flag",
+     "r29",
+     {
+      "sheet": "Adv Tuck Flag"
+     }
+    ],
+    [
+     "straddle_flag",
+     "Straddle Flag",
+     "r30",
+     {
+      "sheet": "Straddle Flag"
+     }
+    ],
+    [
+     "human_flag",
+     "Human Flag",
+     "r31",
+     {
+      "sheet": "Human Flag"
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "pallof",
+   "name": "Pallof Press",
+   "slot": "CORE_LATERAL",
+   "m": {
+    "obliques": 1,
+    "transversus": 1
+   },
+   "metric": "REPS_PER_SIDE",
+   "eq": [
+    "BANDS"
+   ],
+   "cues": [
+    "Stand side-on to the anchor",
+    "Press straight out, don't let it twist you",
+    "Hold a beat with arms extended"
+   ],
+   "steps": [
+    [
+     "banded_pallof_press",
+     "Banded Pallof Press",
+     "r12",
+     {
+      "sheet": "Banded Pallof Press",
+      "alt": [
+       "side_plank_star"
+      ],
+      "lv": 3.0
+     }
+    ],
+    [
+     "ring_pallof_press",
+     "Ring Pallof Press",
+     "r13",
+     {
+      "sheet": "Ring Pallof Press",
+      "eq": [
+       "RINGS_STRAPS"
+      ],
+      "alt": [
+       "side_plank_star"
+      ],
+      "lv": 5.0
+     }
+    ]
+   ]
+  }
+ ]
+}

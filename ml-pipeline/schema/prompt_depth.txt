@@ -1,0 +1,10 @@
+List every separate food and drink in this photo.
+Rules:
+- One item per food, even when foods are mixed on the plate. Rajma poured over rice with dahi is three items: rajma, rice, dahi, each with its own grams.
+- canonical_search_term: the plain name a food database would use, in English or the common Indian name. Examples: rajma, rice, dahi, roti, dal tadka, paneer butter masala, aloo paratha, idli, sambar, chicken curry, boiled egg, banana. No brands, no amounts.
+- estimated_grams: the cooked weight as served. Reference sizes: 1 katori or small bowl of dal or curry = 150 g; rice filling half a dinner plate = 200 g; 1 medium roti = 40 g; 1 paratha = 80 g; 1 idli = 40 g; 1 dosa = 90 g; 1 slice of bread = 30 g; 1 large egg = 50 g; 1 tablespoon = 15 g.
+- The phone's depth sensor measured the plate at about {plate_cm} cm across. Use this scale for the weights.
+- likely_hidden_fats: true for fried food, curries and gravies, tadka, parathas, ghee or butter on top, and glossy or oily surfaces.
+- fallback_kcal_per_100g and fallback_macros_per_100g: your best values per 100 g. They are only used if the database has no match.
+- confidence: 0 to 1, how sure you are of what the food is.
+- If there is no food or drink, return an empty items list.

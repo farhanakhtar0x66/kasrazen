@@ -1,0 +1,91 @@
+package app.kasrazen.fuel
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class VisionTest {
+    private val rajmaPlate = """
+        Here you go:
+        ```json
+        {"meal_name":"Rajma chawal with dahi","items":[
+          {"display_name":"Rajma","canonical_search_term":"Rajma","prep_method":"curry","estimated_grams":152,"likely_hidden_fats":true,"confidence":0.9,
+           "fallback_kcal_per_100g":140,"fallback_macros_per_100g":{"protein_g":6,"carbs_g":16,"fat_g":6}},
+          {"display_name":"Rice","canonical_search_term":"rice","prep_method":"BOILED","estimated_grams":205,"likely_hidden_fats":false,"confidence":0.95,
+           "fallback_kcal_per_100g":130,"fallback_macros_per_100g":{"protein_g":2.7,"carbs_g":28,"fat_g":0.3}},
+          {"display_name":"Dahi","canonical_search_term":"dahi","prep_method":"raw","estimated_grams":148,"likely_hidden_fats":false,"confidence":1.7,"extra":"ignored",
+           "fallback_kcal_per_100g":61,"fallback_macros_per_100g":{"protein_g":3.5,"carbs_g":4.7,"fat_g":3.3}}
+        ]}
+        ```
+    """.trimIndent()
+
+    @Test fun `schema is valid json`() {
+        val o = Json.parseToJsonElement(Vision.SCHEMA) as JsonObject
+        assertTrue("items" in (o["properties"] as JsonObject))
+    }
+
+    @Test fun `parses a fenced reply and makes values safe`() {
+        val seen = assertNotNull(Vision.parse(rajmaPlate))
+        assertEquals(listOf("rajma", "rice", "dahi"), seen.items.map { it.term })
+        assertEquals("boiled", seen.items[1].prep)
+        assertEquals(1.0, seen.items[2].confidence)
+        assertTrue(seen.items[0].hiddenFat)
+    }
+
+    @Test fun `junk and empty replies`() {
+        assertNull(Vision.parse("I can't see any food."))
+        assertEquals(0, Vision.parse("""{"meal_name":"","items":[]}""")!!.items.size)
+        // Items with no name or no weight are dropped; silly weights are capped.
+        val s = Vision.parse("""{"items":[{"canonical_search_term":"","estimated_grams":100},{"canonical_search_term":"rice","estimated_grams":0},
+            {"canonical_search_term":"dal","estimated_grams":99999,"prep_method":"stewed","fallback_kcal_per_100g":5000}]}""")!!
+        assertEquals(1, s.items.size)
+        assertEquals(2000.0, s.items[0].grams)
+        assertEquals("other", s.items[0].prep)
+        assertNull(s.items[0].fallbackKcal)
+    }
+
+    @Test fun `grounded item uses database numbers, not the model's`() {
+        val seen = Vision.parse(rajmaPlate)!!
+        val rajmaDb = Food(75, "Rajma (kidney bean curry)", Nutrients(143.7, 5.95, 16.41, 5.78))
+        val item = Ground.grounded(rajmaDb, seen.items[0])
+        assertEquals(150.0, item.grams) // 152 g rounds to the nearest 5
+        assertEquals(215.55, item.nutrients.kcal, 1e-6)
+        assertEquals(Trust.GROUNDED, item.trust)
+    }
+
+    @Test fun `fallback food is amber and its kcal agrees with its macros`() {
+        val s = SeenItem("Mystery curry", "mystery curry", "curry", 200.0, true, 0.4, 900.0, FallbackMacros(5.0, 10.0, 8.0))
+        val f = assertNotNull(Ground.fallbackFood(s))
+        assertEquals(4 * 5 + 4 * 10 + 9 * 8.0, f.per100.kcal) // 900 disagreed with the macros, so Atwater wins
+        assertEquals(Trust.GUESS, Ground.guess(f, s).trust)
+        assertNull(Ground.fallbackFood(SeenItem(term = "x", grams = 10.0)))
+    }
+
+    @Test fun `a named plate splits over its combo in proportion`() {
+        val rajma = Item(Food(1, "Rajma", Nutrients(143.7)), 150.0)
+        val rice = Item(Food(2, "Rice", Nutrients(130.0)), 200.0)
+        val dahi = Item(Food(3, "Dahi", Nutrients(61.0)), 150.0)
+        val split = Ground.splitCombo(listOf(rajma, rice, dahi), 600.0)
+        assertEquals(listOf(180.0, 240.0, 180.0), split.map { it.grams })
+        assertTrue(split.all { it.source == Source.PHOTO })
+    }
+
+    @Test fun `prompt carries the scale hint`() {
+        assertTrue("27 cm" in Vision.prompt(ScaleHint.Depth(27.2)))
+        assertTrue("katori about 10 cm" in Vision.prompt(ScaleHint.Anchors))
+    }
+
+    @Test fun `router short-circuits packets and only wakes the model for a plate`() {
+        assertEquals(Route.BARCODE_PACKAGE, Router.decide(RouteSignals(barcode = "8901719134845", food = 0.9)).route)
+        assertEquals(Route.NUTRITION_LABEL, Router.decide(RouteSignals(label = Label.Read(Nutrients(450.0, 7.0, 70.0, 15.0), null, 4))).route)
+        assertEquals(Route.BLURRY_UNUSABLE, Router.decide(RouteSignals(sharpness = 12.0, food = 0.95)).route)
+        assertEquals(Route.PLATED_MEAL, Router.decide(RouteSignals(food = 0.93, foodLabels = 3)).route)
+        assertEquals(Route.NOT_FOOD, Router.decide(RouteSignals(food = 0.6)).route)
+        // A food-looking packet covered in print stays below the threshold.
+        assertEquals(Route.NOT_FOOD, Router.decide(RouteSignals(food = 0.95, textWords = 60)).route)
+    }
+}

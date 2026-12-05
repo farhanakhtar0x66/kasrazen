@@ -1,0 +1,315 @@
+{
+ "family": "BACK",
+ "chains": [
+  {
+   "chain": "back_extension",
+   "name": "Back Extension",
+   "slot": "BACK",
+   "m": {
+    "erector_spinae": 1,
+    "glutes": 0.5,
+    "hamstrings": 0.5
+   },
+   "cues": [
+    "Lift with the back muscles, not a jerk",
+    "Neck long, look at the floor",
+    "Squeeze the glutes"
+   ],
+   "steps": [
+    [
+     "superman",
+     "Superman",
+     0.6,
+     {
+      "metric": "HOLD",
+      "anim": 1
+     }
+    ],
+    [
+     "prone_kickback",
+     "Prone Kickback",
+     0.9,
+     {
+      "metric": "REPS_PER_SIDE",
+      "m": {
+       "glutes": 1,
+       "erector_spinae": 0.5
+      },
+      "cues": [
+       "Lie face down",
+       "Lift one straight leg",
+       "Hips stay on the floor"
+      ]
+     }
+    ],
+    [
+     "back_leg_lift",
+     "Back Leg Lift",
+     1.2,
+     {
+      "m": {
+       "glutes": 1,
+       "erector_spinae": 1
+      },
+      "cues": [
+       "Face down, both legs lift together",
+       "Squeeze at the top",
+       "Lower slowly"
+      ]
+     }
+    ],
+    [
+     "good_morning",
+     "Bodyweight Good Morning",
+     1.5,
+     {
+      "m": {
+       "hamstrings": 1,
+       "erector_spinae": 1,
+       "glutes": 0.5
+      },
+      "anim": 1,
+      "cues": [
+       "Hands behind the head",
+       "Push the hips back, flat back",
+       "Stand up by driving the hips forward"
+      ]
+     }
+    ],
+    [
+     "locust_pose",
+     "Locust Pose",
+     2.0,
+     {
+      "metric": "HOLD",
+      "cues": [
+       "Face down, arms by the sides",
+       "Lift chest and legs together",
+       "Breathe and hold"
+      ]
+     }
+    ],
+    [
+     "arch_body_hold",
+     "Arch Body Hold",
+     "r10",
+     {
+      "sheet": "Arch Body Hold",
+      "metric": "HOLD",
+      "lv": 2.5
+     }
+    ],
+    [
+     "reverse_hyperextension",
+     "Reverse Hyperextension",
+     "r8",
+     {
+      "sheet": "Rev Hyperextension",
+      "eq": [
+       "TABLE"
+      ],
+      "alt": [
+       "back_leg_lift"
+      ],
+      "lv": 3.0,
+      "cues": [
+       "Hips on the edge of a table, legs hanging",
+       "Lift the legs level with the body",
+       "Lower under control"
+      ]
+     }
+    ],
+    [
+     "angled_hyperextension",
+     "Angled Hyperextension",
+     3.5,
+     {
+      "eq": [
+       "CHAIR_BENCH"
+      ],
+      "alt": [
+       "locust_pose"
+      ],
+      "cues": [
+       "Hips on a bench, feet anchored",
+       "Lower the torso",
+       "Rise to a straight line, not further"
+      ]
+     }
+    ],
+    [
+     "hyperextension",
+     "Hyperextension",
+     "r9",
+     {
+      "sheet": "Hyperextension",
+      "eq": [
+       "TABLE"
+      ],
+      "alt": [
+       "locust_pose"
+      ],
+      "lv": 4.5,
+      "cues": [
+       "Hips on a table edge, feet anchored",
+       "Lower the torso all the way",
+       "Rise to straight"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "bridge",
+   "name": "Bridge (backbend)",
+   "slot": "BACK",
+   "m": {
+    "erector_spinae": 1,
+    "glutes": 0.5,
+    "deltoids": 0.5
+   },
+   "metric": "HOLD",
+   "contra": [
+    "LOW_BACK",
+    "WRIST"
+   ],
+   "cues": [
+    "Push through the hands and feet",
+    "Shoulders over the hands",
+    "Breathe; ease into it"
+   ],
+   "steps": [
+    [
+     "reverse_plank",
+     "Reverse Plank",
+     "r13",
+     {
+      "sheet": "Reverse Plank",
+      "contra": [],
+      "lv": 1.5,
+      "anim": 1
+     }
+    ],
+    [
+     "shoulder_bridge",
+     "Shoulder Bridge",
+     "r14",
+     {
+      "sheet": "Shoulder Bridge",
+      "contra": [],
+      "lv": 2.0
+     }
+    ],
+    [
+     "table_bridge",
+     "Table Bridge",
+     "r15",
+     {
+      "sheet": "Table Bridge",
+      "lv": 3.0
+     }
+    ],
+    [
+     "angled_bridge",
+     "Angled Bridge",
+     "r16",
+     {
+      "sheet": "Angled Bridge",
+      "lv": 4.0
+     }
+    ],
+    [
+     "head_bridge",
+     "Head Bridge",
+     "r17",
+     {
+      "sheet": "Head Bridge",
+      "lv": 5.0
+     }
+    ],
+    [
+     "teardrop_bow_pose",
+     "Bow Pose",
+     5.0,
+     {
+      "contra": [
+       "LOW_BACK"
+      ],
+      "cues": [
+       "Face down, hold the ankles",
+       "Kick into the hands to lift",
+       "Chest and thighs off the floor"
+      ]
+     }
+    ],
+    [
+     "bridge",
+     "Bridge / Wheel",
+     "r18",
+     {
+      "sheet": "Bridge / Wheel",
+      "lv": 6.0,
+      "anim": 1,
+      "video": "_o5qdGJYXAs"
+     }
+    ],
+    [
+     "decline_bridge",
+     "Decline Bridge",
+     "r19",
+     {
+      "sheet": "Decline Bridge",
+      "lv": 7.0
+     }
+    ],
+    [
+     "one_leg_bridge",
+     "One-Leg Bridge",
+     "r20",
+     {
+      "sheet": "One Leg Bridge",
+      "lv": 7.5
+     }
+    ],
+    [
+     "decline_one_leg_bridge",
+     "Decline One-Leg Bridge",
+     "r21",
+     {
+      "sheet": "Decline OL Bridge",
+      "lv": 8.5
+     }
+    ],
+    [
+     "bridge_backbend",
+     "Standing Backbend to Bridge",
+     9.5,
+     {
+      "metric": "REPS",
+      "cues": [
+       "Practise against a wall first",
+       "Hips forward, reach back",
+       "Walk the hands down the wall"
+      ]
+     }
+    ],
+    [
+     "oa_head_bridge",
+     "One-Arm Head Bridge",
+     "r28",
+     {
+      "sheet": "OA Head Bridge"
+     }
+    ],
+    [
+     "oa_bridge",
+     "One-Arm Bridge",
+     "r29",
+     {
+      "sheet": "OA Bridge"
+     }
+    ]
+   ]
+  }
+ ]
+}

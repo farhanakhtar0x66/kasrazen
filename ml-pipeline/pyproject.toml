@@ -1,0 +1,17 @@
+[project]
+name = "kasrazen-ml-pipeline"
+version = "0.1.0"
+description = "Builds Kasrazen's offline food database and trains/compresses its on-device models."
+requires-python = ">=3.12,<3.13"
+dependencies = ["openpyxl>=3.1", "duckdb>=1.1", "pyyaml>=6", "jsonschema>=4.22", "pillow>=10"]
+
+[dependency-groups]
+# Shared by every training script: checkpoint surgery, tokenizer pruning, tests.
+core = ["torch>=2.5", "safetensors>=0.4", "tokenizers>=0.20", "sentencepiece>=0.2", "transformers>=5", "pytest>=8"]
+# Mac (Apple silicon): MLX 4-bit QLoRA for Gemma 4 E2B, and the MLX teacher/eval backends.
+gemma = ["mlx-vlm>=0.5"]
+# Colab T4 / CUDA alternative: PEFT QLoRA.
+peft = ["peft>=0.13", "bitsandbytes>=0.44", "accelerate>=1.0"]
+# Router: SmolVLM-256M training on MPS and ONNX export/benchmark.
+laya = ["onnx>=1.17", "onnxruntime>=1.20", "onnxscript>=0.1"]
+# The .litertlm converter is a CLI installed on its own:  uv tool install litert-torch-nightly

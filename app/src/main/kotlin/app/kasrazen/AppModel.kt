@@ -1,0 +1,235 @@
+package app.kasrazen
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import app.kasrazen.data.AppContainer
+import app.kasrazen.data.Reminder
+import app.kasrazen.data.Reminders
+import app.kasrazen.data.Saved
+import app.kasrazen.engine.DisciplineStart
+import app.kasrazen.engine.model.Change
+import app.kasrazen.engine.model.Slot
+import app.kasrazen.engine.Kasrazen
+import app.kasrazen.engine.model.Catalog
+import app.kasrazen.engine.model.ExerciseResult
+import app.kasrazen.engine.model.ProgramState
+import app.kasrazen.engine.model.Profile
+import app.kasrazen.engine.model.SessionLog
+import app.kasrazen.engine.rpg.Status
+import app.kasrazen.engine.schedule.SessionPlan
+import app.kasrazen.feature.session.SessionRun
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.time.LocalDate
+
+/** Which screen is up. The whole app is one of these at a time. */
+sealed interface Ui {
+    data object Loading : Ui
+    data object Onboarding : Ui
+    data object Home : Ui
+    class Session(val run: SessionRun) : Ui
+    class Summary(val outcome: Kasrazen.LogOutcome, val before: Status, val after: Status, val plan: SessionPlan, val minutes: Int) : Ui
+}
+
+/** One model for the app: loads, holds and saves the user's state, and moves between screens. */
+class AppModel(private val c: AppContainer) : ViewModel() {
+    var ui by mutableStateOf<Ui>(Ui.Loading)
+        private set
+    var saved by mutableStateOf(Saved())
+        private set
+    lateinit var catalog: Catalog
+        private set
+    var dark by mutableStateOf<Boolean?>(null)
+        private set
+
+    private var engineCache: Pair<Profile, Kasrazen>? = null
+
+    val engine: Kasrazen
+        get() {
+            val p = saved.profile ?: Profile()
+            engineCache?.let { (cp, k) -> if (cp == p) return k }
+            return Kasrazen(catalog, p).also { engineCache = p to it }
+        }
+
+    val program: ProgramState get() = saved.program!!
+
+    init {
+        viewModelScope.launch {
+            catalog = c.catalog.await()
+            saved = c.store.load()
+            dark = saved.dark
+            applyFeel()
+            ui = if (saved.onboarded && saved.program != null) Ui.Home else Ui.Onboarding
+        }
+    }
+
+    /** Day index the engine works in: days since the program started. */
+    fun today(): Int = (LocalDate.now().toEpochDay() - saved.startEpochDay).toInt().coerceAtLeast(0)
+
+    fun epochOf(day: Int): Long = saved.startEpochDay + day
+
+    /** Engine for a profile that is still being built (onboarding). */
+    fun engineFor(p: Profile) = Kasrazen(catalog, p)
+
+    fun finishOnboarding(profile: Profile, program: ProgramState, reminder: Reminder = saved.reminder) {
+        saved = saved.copy(profile = profile, program = program, onboarded = true, startEpochDay = LocalDate.now().toEpochDay(), reminder = reminder)
+        persist()
+        Reminders.schedule(c.app, saved)
+        ui = Ui.Home
+    }
+
+    fun status(): Status = engine.status(program, today())
+
+    fun nextPlan(): SessionPlan = engine.nextSession(program, today())
+
+    fun startSession() {
+        ui = Ui.Session(SessionRun(nextPlan(), catalog, engine.profile))
+    }
+
+    fun finishSession(run: SessionRun) {
+        val results: List<ExerciseResult> = run.results()
+        if (results.isEmpty()) { ui = Ui.Home; return }
+        val day = today()
+        val before = engine.status(program, day)
+        val log = SessionLog(day, results)
+        val outcome = engine.log(program, log)
+        saved = saved.copy(program = outcome.state, lastSessionAt = System.currentTimeMillis())
+        val after = engine.status(outcome.state, day)
+        val s = saved
+        viewModelScope.launch { saveLock.withLock { c.store.save(s); c.store.appendSession(log) } }
+        ui = Ui.Summary(outcome, before, after, run.plan, run.minutes())
+    }
+
+    fun abandonSession() { ui = Ui.Home }
+
+    /**
+     * When the next quest opens: at least [RECOVERY_HOURS] after the last session and not before
+     * the next calendar day, so nobody trains the same muscles twice in one go. Null = open now.
+     */
+    fun unlockAt(now: Long = System.currentTimeMillis()): Long? = unlockAt(saved, now)
+
+    /** Skips the rest lock for this once. The user has been told; their call. */
+    fun trainAnyway() = startSession()
+
+    // ------------------------------------------------------------ settings & manual changes
+
+    /**
+     * Applies a changed setup (gear, sore spots, paths, goal, body, name) to the running program
+     * without starting over. Returns what moved, in plain words.
+     */
+    fun applySetup(p: Profile, starts: Map<Slot, DisciplineStart>): List<Change> {
+        val (next, changes) = Kasrazen(catalog, p).reconcile(program, starts)
+        saved = saved.copy(profile = p, program = next)
+        persist()
+        return changes
+    }
+
+    fun setVoiceCoach(on: Boolean) {
+        saved = saved.copy(voiceCoach = on)
+        c.voice.auto = on
+        if (!on) c.voice.stop()
+        persist()
+    }
+
+    fun setRestLock(on: Boolean) { saved = saved.copy(restLock = on); persist() }
+
+    fun setReminder(r: Reminder) {
+        saved = saved.copy(reminder = r)
+        persist()
+        Reminders.schedule(c.app, saved)
+    }
+
+    fun home() { ui = Ui.Home }
+
+    /** Saves new settings. The plan picks them up from the next session on. */
+    fun updateProfile(p: Profile) {
+        saved = saved.copy(profile = p)
+        persist()
+    }
+
+    fun setFeel(haptics: Boolean = saved.haptics, sound: Boolean = saved.sound) {
+        saved = saved.copy(haptics = haptics, sound = sound)
+        applyFeel()
+        persist()
+    }
+
+    private fun applyFeel() { c.feel.hapticsOn = saved.haptics; c.feel.soundOn = saved.sound; c.voice.auto = saved.voiceCoach }
+
+    /** Swaps a slot's exercise (pick from the path, step up or down). */
+    fun changeProgram(f: (Kasrazen, ProgramState) -> ProgramState) {
+        saved = saved.copy(program = f(engine, program))
+        persist()
+    }
+
+    suspend fun sessions(): List<SessionLog> = c.store.sessions()
+
+    suspend fun exportAll(): String = saveLock.withLock { c.store.exportAll(fuel.dump()) }
+
+    /** Replaces everything with a backup. Returns false (and changes nothing) if the file isn't one. */
+    suspend fun importAll(text: String): Boolean {
+        val b = saveLock.withLock { runCatching { c.store.importAll(text) }.getOrNull() }
+        val ok = b != null
+        if (b != null) {
+            b.fuel?.let { fuel.restore(it) }
+            saved = c.store.load()
+            dark = saved.dark
+            applyFeel()
+            ui = Ui.Home
+        }
+        return ok
+    }
+
+    fun toggleDark(system: Boolean) {
+        dark = !(dark ?: system)
+        saved = saved.copy(dark = dark)
+        persist()
+    }
+
+    /** Wipes the program and goes back to onboarding. Session history file is kept. */
+    fun startOver() {
+        saved = Saved(dark = dark)
+        persist()
+        ui = Ui.Onboarding
+    }
+
+    private val saveLock = Mutex()
+    /** Nutrition: food search, the day's log and targets. Its databases open in the background. */
+    val fuel = app.kasrazen.feature.fuel.FuelModel(c.app, viewModelScope, this)
+
+    fun setFuel(f: app.kasrazen.data.FuelSettings) { saved = saved.copy(fuel = f); persist() }
+
+    /** True once a session was saved today: the day's fuel targets switch to training-day numbers. */
+    fun trainedToday(): Boolean {
+        val last = saved.lastSessionAt
+        return last > 0 && java.time.Instant.ofEpochMilli(last).atZone(java.time.ZoneId.systemDefault()).toLocalDate() == LocalDate.now()
+    }
+
+    private fun persist() { val s = saved; viewModelScope.launch { saveLock.withLock { c.store.save(s) } } }
+
+    companion object {
+        const val RECOVERY_HOURS = 14
+
+        /**
+         * When the next quest opens: at least [RECOVERY_HOURS] after the last session and not before
+         * the next calendar day. Null = open now (or the rest lock is off).
+         */
+        fun unlockAt(saved: Saved, now: Long = System.currentTimeMillis()): Long? {
+            val last = saved.lastSessionAt
+            if (last <= 0 || !saved.restLock) return null
+            val zone = java.time.ZoneId.systemDefault()
+            val nextDay = java.time.Instant.ofEpochMilli(last).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+            val at = maxOf(last + RECOVERY_HOURS * 3_600_000L, nextDay)
+            return at.takeIf { it > now }
+        }
+    }
+
+    class Factory(private val c: AppContainer) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = AppModel(c) as T
+    }
+}

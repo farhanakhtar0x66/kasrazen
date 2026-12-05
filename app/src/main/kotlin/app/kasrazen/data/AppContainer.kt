@@ -1,0 +1,129 @@
+package app.kasrazen.data
+
+import android.content.Context
+import android.util.AtomicFile
+import app.kasrazen.engine.model.Catalog
+import app.kasrazen.engine.model.ProgramState
+import app.kasrazen.engine.model.Profile
+import app.kasrazen.engine.model.SessionLog
+import app.kasrazen.feel.Feel
+import app.kasrazen.feel.Voice
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import java.io.File
+
+/** Everything the app keeps on the phone. No account, no server. */
+@Serializable
+data class Saved(
+    val profile: Profile? = null,
+    val program: ProgramState? = null,
+    val onboarded: Boolean = false,
+    /** Epoch day the program started; the engine counts days from here. */
+    val startEpochDay: Long = 0,
+    val dark: Boolean? = null,
+    /** Wall-clock millis when the last session was saved; the next quest unlocks after recovery. */
+    val lastSessionAt: Long = 0,
+    val haptics: Boolean = true,
+    val sound: Boolean = true,
+    /** Read each exercise's form out loud when it comes up in a session. */
+    val voiceCoach: Boolean = false,
+    /** Keep the next quest shut for [app.kasrazen.AppModel.RECOVERY_HOURS] after a session. It can still be skipped. */
+    val restLock: Boolean = true,
+    val reminder: Reminder = Reminder(),
+    /** Fuel (nutrition) targets: body numbers for the energy maths and what the user is eating for. */
+    val fuel: FuelSettings = FuelSettings(),
+)
+
+/** Unset fields fall back to the workout profile's body details. */
+@Serializable
+data class FuelSettings(
+    val aim: app.kasrazen.fuel.Aim? = null,
+    val weightKg: Float? = null,
+    val heightCm: Float? = null,
+    val age: Int? = null,
+    val male: Boolean? = null,
+)
+
+/** A nudge on chosen days at a chosen time. Days are 1 (Mon) to 7 (Sun). */
+@Serializable
+data class Reminder(val on: Boolean = false, val days: Set<Int> = setOf(1, 3, 5), val minute: Int = 18 * 60) {
+    companion object {
+        /** Spread [n] training days over the week: 3 → Mon Wed Fri, 4 → Mon Tue Thu Fri … */
+        fun daysFor(n: Int): Set<Int> = when (n.coerceIn(1, 7)) {
+            1 -> setOf(1); 2 -> setOf(2, 5); 3 -> setOf(1, 3, 5); 4 -> setOf(1, 2, 4, 5)
+            5 -> setOf(1, 2, 3, 5, 6); 6 -> setOf(1, 2, 3, 4, 5, 6); else -> (1..7).toSet()
+        }
+    }
+}
+
+/**
+ * Manual dependency container (no DI framework). The catalog is parsed once, in the background,
+ * as soon as the process starts; screens await it.
+ */
+class AppContainer(context: Context) {
+    val app: Context = context.applicationContext
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val catalog: Deferred<Catalog> = scope.async {
+        app.assets.open("catalog.json").bufferedReader().use { Catalog.parse(it.readText()) }
+    }
+
+    val store = Store(File(app.filesDir, "kasrazen"))
+    val feel = Feel(app)
+    val voice = Voice(app)
+}
+
+/**
+ * Atomic JSON files: state.json (profile + program) and log.json (session history).
+ * AtomicFile writes to a temp file and renames, so a crash never leaves half a file.
+ */
+class Store(private val dir: File) {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; coerceInputValues = true }
+
+    suspend fun load(): Saved = read("state.json", Saved.serializer()) ?: Saved()
+    suspend fun save(s: Saved) = write("state.json", Saved.serializer(), s)
+
+    suspend fun sessions(): List<SessionLog> = read("log.json", ListSerializer(SessionLog.serializer())) ?: emptyList()
+    suspend fun appendSession(log: SessionLog) = write("log.json", ListSerializer(SessionLog.serializer()), sessions() + log)
+
+    /** Everything as one JSON document, for backup through the system file picker. */
+    suspend fun exportAll(fuel: app.kasrazen.data.fuel.FuelDump? = null): String = json.encodeToString(Backup.serializer(), Backup(load(), sessions(), fuel = fuel))
+
+    /** Throws if [text] is not a Kasrazen backup; nothing is written in that case. */
+    suspend fun importAll(text: String): Backup {
+        val b = json.decodeFromString(Backup.serializer(), text)
+        require(b.saved.onboarded && b.saved.program != null) { "not a Kasrazen backup" }
+        save(b.saved)
+        write("log.json", ListSerializer(SessionLog.serializer()), b.sessions)
+        return b
+    }
+
+    @Serializable
+    data class Backup(val saved: Saved, val sessions: List<SessionLog>, val format: Int = 1, val fuel: app.kasrazen.data.fuel.FuelDump? = null)
+
+    private suspend fun <T> read(name: String, ser: KSerializer<T>): T? = withContext(Dispatchers.IO) {
+        val f = AtomicFile(File(dir, name))
+        if (!f.baseFile.exists()) return@withContext null
+        runCatching { json.decodeFromString(ser, f.readFully().decodeToString()) }.getOrNull()
+    }
+
+    private suspend fun <T> write(name: String, ser: KSerializer<T>, value: T) = withContext(Dispatchers.IO) {
+        dir.mkdirs()
+        val f = AtomicFile(File(dir, name))
+        val out = f.startWrite()
+        try {
+            out.write(json.encodeToString(ser, value).encodeToByteArray())
+            f.finishWrite(out)
+        } catch (e: Exception) {
+            f.failWrite(out); throw e
+        }
+    }
+}

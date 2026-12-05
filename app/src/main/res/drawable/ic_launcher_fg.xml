@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A keycap with a rising step mark: progress, one step at a time. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#D9D0C3" android:pathData="M34,40h40a8,8 0 0 1 8,8v24a8,8 0 0 1 -8,8h-40a8,8 0 0 1 -8,-8v-24a8,8 0 0 1 8,-8z" />
+    <path android:fillColor="#FBF8F3" android:strokeColor="#161514" android:strokeWidth="1.5"
+        android:pathData="M34,34h40a8,8 0 0 1 8,8v24a8,8 0 0 1 -8,8h-40a8,8 0 0 1 -8,-8v-24a8,8 0 0 1 8,-8z" />
+    <path android:fillColor="#161514" android:pathData="M38,62h10v-7h10v-7h12v18h-32z" />
+    <path android:fillColor="#F5C542" android:pathData="M58,48h12v6h-12z" />
+</vector>

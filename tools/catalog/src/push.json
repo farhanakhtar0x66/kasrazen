@@ -1,0 +1,1182 @@
+{
+ "family": "PUSH",
+ "chains": [
+  {
+   "chain": "pushup",
+   "name": "Push-up",
+   "slot": "H_PUSH",
+   "m": {
+    "pectoralis": 1,
+    "triceps": 0.5,
+    "deltoids": 0.5,
+    "transversus": 0.5
+   },
+   "contra": [
+    "WRIST"
+   ],
+   "cues": [
+    "Body in one straight line, squeeze glutes",
+    "Elbows about 45° from your sides",
+    "Chest to a fist's height off the floor, then press all the way up"
+   ],
+   "steps": [
+    [
+     "wall_pushup",
+     "Wall Push-up",
+     0.5,
+     {
+      "contra": [],
+      "anim": 1,
+      "cues": [
+       "Hands on the wall at shoulder height",
+       "Step back until it feels like work",
+       "Lead with the chest, not the head"
+      ]
+     }
+    ],
+    [
+     "incline_pushup",
+     "Incline Push-up",
+     "r8",
+     {
+      "sheet": "Incline Push Up",
+      "eq": [],
+      "anim": 1,
+      "cues": [
+       "Hands on a counter, table or step",
+       "Lower the surface as you get stronger",
+       "Body stays a plank the whole way"
+      ]
+     }
+    ],
+    [
+     "pushup",
+     "Push-up",
+     "r9",
+     {
+      "sheet": "Push Up",
+      "alt": [
+       "knuckle_pushup"
+      ],
+      "anim": 1
+     }
+    ],
+    [
+     "wide_pushup",
+     "Wide Push-up",
+     1.8,
+     {
+      "alt": [
+       "knuckle_pushup"
+      ],
+      "anim": 1,
+      "cues": [
+       "Hands one and a half shoulder widths apart",
+       "Keep elbows over wrists at the bottom",
+       "More chest, less triceps"
+      ]
+     }
+    ],
+    [
+     "diamond_pushup",
+     "Diamond Push-up",
+     "r10",
+     {
+      "sheet": "Diamond Push Up",
+      "m": {
+       "triceps": 1,
+       "pectoralis": 0.5,
+       "deltoids": 0.5
+      },
+      "alt": [
+       "knuckle_diamond_pushup"
+      ],
+      "anim": 1,
+      "cues": [
+       "Thumbs and index fingers touch under your chest",
+       "Elbows track back, close to the ribs",
+       "Full lockout at the top"
+      ]
+     }
+    ],
+    [
+     "decline_pushup",
+     "Decline Push-up",
+     3.5,
+     {
+      "m": {
+       "pectoralis": 1,
+       "deltoids": 1,
+       "triceps": 0.5
+      },
+      "anim": 1,
+      "cues": [
+       "Feet on a chair or step",
+       "Don't let the hips sag",
+       "Higher feet = more shoulder"
+      ]
+     }
+    ],
+    [
+     "pp_pushup",
+     "Pseudo Planche Push-up",
+     "r17",
+     {
+      "sheet": "PP Push Up",
+      "m": {
+       "deltoids": 1,
+       "pectoralis": 1,
+       "triceps": 0.5,
+       "biceps": 0.5
+      },
+      "anim": 1,
+      "cues": [
+       "Hands by your hips, fingers turned out",
+       "Lean the shoulders well past the hands",
+       "Keep the lean as you press"
+      ]
+     }
+    ],
+    [
+     "uneven_pushup",
+     "Uneven Push-up",
+     6.2,
+     {
+      "contra": [
+       "WRIST"
+      ],
+      "metric": "REPS_PER_SIDE",
+      "m": {
+       "pectoralis": 1,
+       "triceps": 0.5,
+       "deltoids": 0.5
+      },
+      "cues": [
+       "One hand on a thick book, one on the floor",
+       "Lower evenly, low hand does most work",
+       "Switch sides each set"
+      ]
+     }
+    ],
+    [
+     "partial_archer_pushup",
+     "Partial Archer Push-up",
+     7.3,
+     {
+      "contra": [
+       "WRIST"
+      ],
+      "metric": "REPS_PER_SIDE",
+      "m": {
+       "pectoralis": 1,
+       "triceps": 0.5,
+       "deltoids": 0.5
+      },
+      "cues": [
+       "Hands wide, shift toward one side",
+       "Assisting arm bends a little",
+       "Straighten it more as you get stronger"
+      ]
+     }
+    ],
+    [
+     "archer_pushup",
+     "Archer Push-up",
+     "r25",
+     {
+      "sheet": "Archer Push Up",
+      "anim": 1,
+      "cues": [
+       "Very wide hands, shift onto one arm",
+       "The other arm stays straight",
+       "Alternate sides each rep"
+      ],
+      "video": "rvHTofenk-Y"
+     }
+    ],
+    [
+     "sliding_pushup",
+     "Sliding Push-up",
+     9.5,
+     {
+      "eq": [
+       "FLOOR_SMOOTH"
+      ],
+      "cues": [
+       "One hand on a towel or slider",
+       "Slide it out as you lower",
+       "Pull it back in as you press"
+      ]
+     }
+    ],
+    [
+     "side_to_side_pushup",
+     "Side-to-Side Push-up",
+     9.8,
+     {
+      "cues": [
+       "Lower over one hand, slide across low",
+       "Press up from the other side",
+       "Hips stay level"
+      ]
+     }
+    ],
+    [
+     "incline_oa_pushup",
+     "Incline One-Arm Push-up",
+     "r32",
+     {
+      "sheet": "Incline OA PU",
+      "cues": [
+       "Hand on a sturdy table, feet wide",
+       "Free hand behind your back",
+       "Lower the surface over time"
+      ]
+     }
+    ],
+    [
+     "straddle_oa_pushup",
+     "Straddle One-Arm Push-up",
+     "r33",
+     {
+      "sheet": "Straddle OA PU",
+      "cues": [
+       "Feet very wide for balance",
+       "Hand under the chest",
+       "Don't twist the hips"
+      ]
+     }
+    ],
+    [
+     "one_arm_pushup",
+     "One-Arm Push-up",
+     "r35",
+     {
+      "sheet": "One Arm Push Up",
+      "cues": [
+       "Feet wider than shoulders",
+       "Squeeze everything, no rotation",
+       "Chest close to the hand at the bottom"
+      ]
+     }
+    ],
+    [
+     "decline_one_arm_pushup",
+     "Decline One-Arm Push-up",
+     16.0,
+     {
+      "cues": [
+       "Feet on a step, wide stance",
+       "Hold the body square",
+       "Slow on the way down"
+      ]
+     }
+    ],
+    [
+     "wall_pp_pushup",
+     "Wall Pseudo Planche Push-up",
+     "r43",
+     {
+      "sheet": "Wall PP Push Up",
+      "cues": [
+       "Feet against a wall, hands by the hips",
+       "Lean far forward",
+       "Press without losing the lean"
+      ]
+     }
+    ],
+    [
+     "wall_maltese_pushup",
+     "Wall Maltese Push-up",
+     "r44",
+     {
+      "sheet": "Wall Maltese PU",
+      "cues": [
+       "Hands wide and low by the hips",
+       "Feet supported on the wall",
+       "Arms stay nearly straight"
+      ]
+     }
+    ],
+    [
+     "crucifix_pushup",
+     "Crucifix Push-up",
+     17.5,
+     {
+      "cues": [
+       "Arms out wide like a cross",
+       "Lower slowly, chest to floor",
+       "Press with straight-ish arms"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "pushup_knuckle",
+   "name": "Wrist-friendly Push-up",
+   "slot": "H_PUSH",
+   "m": {
+    "pectoralis": 1,
+    "triceps": 0.5,
+    "deltoids": 0.5
+   },
+   "eq": [],
+   "cues": [
+    "Make fists, knuckles flat, wrists straight",
+    "Use a folded towel under the knuckles",
+    "Same straight body line"
+   ],
+   "steps": [
+    [
+     "knuckle_pushup",
+     "Knuckle Push-up",
+     1.5,
+     {}
+    ],
+    [
+     "knuckle_diamond_pushup",
+     "Close-grip Knuckle Push-up",
+     3.0,
+     {
+      "m": {
+       "triceps": 1,
+       "pectoralis": 0.5
+      }
+     }
+    ],
+    [
+     "knuckle_pp_pushup",
+     "Pseudo-planche Knuckle Push-up",
+     5.0,
+     {
+      "cues": [
+       "Fists by the lower ribs, lean the shoulders past them",
+       "Keep the lean all the way down",
+       "Wrists stay straight on the knuckles"
+      ]
+     }
+    ],
+    [
+     "knuckle_archer_pushup",
+     "Archer Knuckle Push-up",
+     6.5,
+     {
+      "cues": [
+       "Wide fists, shift over one side",
+       "The other arm stays straight and helps",
+       "Hips stay level"
+      ]
+     }
+    ],
+    [
+     "knuckle_oa_pushup_negative",
+     "One-arm Knuckle Push-up Negative",
+     8.0,
+     {
+      "m": {
+       "pectoralis": 1,
+       "triceps": 1,
+       "obliques": 0.5
+      },
+      "cues": [
+       "Feet wide, free hand behind the back",
+       "Lower slowly over 3–5 seconds",
+       "Use both fists to come back up"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "ring_pushup",
+   "name": "Ring Push-up",
+   "slot": "H_PUSH",
+   "m": {
+    "pectoralis": 1,
+    "triceps": 0.5,
+    "deltoids": 0.5,
+    "transversus": 0.5
+   },
+   "eq": [
+    "RINGS_STRAPS"
+   ],
+   "cues": [
+    "Rings a few inches off the floor",
+    "Stop them drifting out",
+    "Turn the rings out at the top"
+   ],
+   "steps": [
+    [
+     "ring_wide_pushup",
+     "Ring Wide Push-up",
+     "r22",
+     {
+      "sheet": "Ring Wide PU",
+      "alt": [
+       "wide_pushup"
+      ]
+     }
+    ],
+    [
+     "ring_pushup",
+     "Ring Push-up",
+     "r23",
+     {
+      "sheet": "Ring Push Up",
+      "alt": [
+       "pushup"
+      ]
+     }
+    ],
+    [
+     "ring_archer_pushup",
+     "Ring Archer Push-up",
+     "r26",
+     {
+      "sheet": "Ring Archer PU",
+      "alt": [
+       "archer_pushup"
+      ]
+     }
+    ],
+    [
+     "rto_pushup",
+     "Rings Turned Out Push-up",
+     "r28",
+     {
+      "sheet": "RTO Push Up",
+      "alt": [
+       "diamond_pushup"
+      ]
+     }
+    ],
+    [
+     "rto_archer_pushup",
+     "RTO Archer Push-up",
+     "r29",
+     {
+      "sheet": "RTO Archer PU",
+      "alt": [
+       "archer_pushup"
+      ]
+     }
+    ],
+    [
+     "rto_pp_pushup",
+     "RTO Pseudo Planche Push-up",
+     "r30",
+     {
+      "sheet": "RTO PP PU",
+      "alt": [
+       "pp_pushup"
+      ]
+     }
+    ],
+    [
+     "ring_straddle_oa_pushup",
+     "Ring Straddle One-Arm Push-up",
+     "r34",
+     {
+      "sheet": "Ring Str OA PU",
+      "alt": [
+       "straddle_oa_pushup"
+      ]
+     }
+    ],
+    [
+     "rto_maltese_pushup",
+     "RTO Maltese Push-up",
+     "r41",
+     {
+      "sheet": "RTO Maltese PU",
+      "alt": [
+       "wall_maltese_pushup"
+      ]
+     }
+    ],
+    [
+     "ring_wall_pp_pushup",
+     "Ring Wall Pseudo Planche Push-up",
+     "r42",
+     {
+      "sheet": "Ring Wall PP PU",
+      "alt": [
+       "wall_pp_pushup"
+      ]
+     }
+    ],
+    [
+     "ring_oa_pushup",
+     "Ring One-Arm Push-up",
+     "r46",
+     {
+      "sheet": "Ring OA Push Up",
+      "alt": [
+       "one_arm_pushup"
+      ]
+     }
+    ],
+    [
+     "ring_wall_maltese_pushup",
+     "Ring Wall Maltese Push-up",
+     "r48",
+     {
+      "sheet": "Ring Wall Maltese PU",
+      "alt": [
+       "wall_maltese_pushup"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "flye",
+   "name": "Flye",
+   "slot": "H_PUSH",
+   "m": {
+    "pectoralis": 1,
+    "biceps": 0.5,
+    "deltoids": 0.5
+   },
+   "cues": [
+    "Arms nearly straight, soft elbows",
+    "Open wide under control",
+    "Squeeze the chest to bring hands together"
+   ],
+   "steps": [
+    [
+     "sliding_flye",
+     "Sliding Floor Flye",
+     5.0,
+     {
+      "eq": [
+       "FLOOR_SMOOTH"
+      ],
+      "cues": [
+       "Kneel, hands on two towels",
+       "Slide hands apart slowly",
+       "Squeeze them back together"
+      ]
+     }
+    ],
+    [
+     "ring_flye",
+     "Ring Flye",
+     8.5,
+     {
+      "eq": [
+       "RINGS_STRAPS"
+      ],
+      "alt": [
+       "sliding_flye"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "power_pushup",
+   "name": "Explosive Push-up",
+   "slot": "H_PUSH",
+   "m": {
+    "pectoralis": 1,
+    "triceps": 0.5,
+    "deltoids": 0.5
+   },
+   "contra": [
+    "WRIST",
+    "IMPACT"
+   ],
+   "cues": [
+    "Lower under control",
+    "Push the floor away as hard as you can",
+    "Land with soft elbows"
+   ],
+   "steps": [
+    [
+     "explosive_pushup",
+     "Explosive Push-up",
+     3.0,
+     {}
+    ],
+    [
+     "clap_pushup",
+     "Clap Push-up",
+     5.0,
+     {}
+    ],
+    [
+     "depth_pushup",
+     "Depth Push-up",
+     7.0,
+     {
+      "eq": [
+       "STEP_BOX"
+      ],
+      "alt": [
+       "clap_pushup"
+      ],
+      "cues": [
+       "Hands on two low blocks",
+       "Drop to the floor between them",
+       "Explode straight back up"
+      ]
+     }
+    ],
+    [
+     "extended_pushup",
+     "Extended Push-up",
+     9.0,
+     {
+      "cues": [
+       "Hands far in front of your head",
+       "Huge lever, short range",
+       "Brace the whole body"
+      ]
+     }
+    ],
+    [
+     "aztec_pushup",
+     "Aztec Push-up",
+     13.0,
+     {
+      "m": {
+       "pectoralis": 1,
+       "upper_abs": 1,
+       "deltoids": 0.5
+      },
+      "cues": [
+       "Explode up, pike in the air",
+       "Touch your toes",
+       "Land and absorb"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "planche",
+   "name": "Planche",
+   "slot": "SKILL",
+   "m": {
+    "deltoids": 1,
+    "pectoralis": 0.5,
+    "biceps": 0.5,
+    "transversus": 1
+   },
+   "metric": "HOLD",
+   "contra": [
+    "WRIST"
+   ],
+   "cues": [
+    "Arms locked straight",
+    "Protract: push the floor away, round the upper back",
+    "Lean forward until it's hard to hold"
+   ],
+   "steps": [
+    [
+     "planche_lean",
+     "Planche Lean",
+     "r13",
+     {
+      "sheet": "Planche Lean",
+      "anim": 1
+     }
+    ],
+    [
+     "frog_stand",
+     "Frog Stand / Crow Pose",
+     "r14",
+     {
+      "sheet": "Frog Stand / Crow Pose",
+      "anim": 1,
+      "cues": [
+       "Knees rest on the backs of the arms",
+       "Look slightly forward",
+       "Shift weight until the feet float"
+      ]
+     }
+    ],
+    [
+     "eight_angle_pose",
+     "Eight-Angle Pose",
+     4.5,
+     {
+      "m": {
+       "triceps": 1,
+       "obliques": 1,
+       "deltoids": 0.5
+      },
+      "cues": [
+       "Hook one leg over the arm",
+       "Cross the ankles, legs to the side",
+       "Lean forward, lift the hips"
+      ]
+     }
+    ],
+    [
+     "crane_pose",
+     "Crane Pose (straight-arm)",
+     "r17",
+     {
+      "sheet": "Straight Arm Frog Stand / Crane Pose",
+      "cues": [
+       "Knees high on straight arms",
+       "Push the floor away",
+       "Hips up and back"
+      ]
+     }
+    ],
+    [
+     "pendant_pose",
+     "Pendant Pose",
+     5.5,
+     {
+      "m": {
+       "triceps": 1,
+       "lower_abs": 1,
+       "deltoids": 0.5
+      },
+      "cues": [
+       "Kneel, hands beside the knees",
+       "Cross the ankles, tuck tight",
+       "Press and swing the body up"
+      ]
+     }
+    ],
+    [
+     "tuck_planche",
+     "Tuck Planche",
+     "r28",
+     {
+      "sheet": "Tuck Planche"
+     }
+    ],
+    [
+     "adv_tuck_planche",
+     "Advanced Tuck Planche",
+     "r36",
+     {
+      "sheet": "Adv Tuck PL",
+      "cues": [
+       "Back flat, hips at shoulder height",
+       "Knees tucked but back level",
+       "Lean more than you think"
+      ]
+     }
+    ],
+    [
+     "straddle_planche",
+     "Straddle Planche",
+     "r37",
+     {
+      "sheet": "Str Planche"
+     }
+    ],
+    [
+     "one_leg_planche",
+     "One-Leg Planche",
+     "r41",
+     {
+      "sheet": "One Leg Planche"
+     }
+    ],
+    [
+     "full_planche",
+     "Planche",
+     "r42",
+     {
+      "sheet": "Planche"
+     }
+    ],
+    [
+     "sa_planche_to_hs",
+     "Straight-Arm Straddle Planche to Handstand",
+     "r43",
+     {
+      "sheet": "SA Str PL to HS",
+      "metric": "REPS"
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "planche_pushup",
+   "name": "Planche Push-up",
+   "slot": "SKILL",
+   "m": {
+    "deltoids": 1,
+    "pectoralis": 1,
+    "triceps": 1,
+    "transversus": 0.5
+   },
+   "contra": [
+    "WRIST"
+   ],
+   "cues": [
+    "Start from the planche position",
+    "Bend the elbows, keep the lean",
+    "Press back to straight arms"
+   ],
+   "steps": [
+    [
+     "tuck_planche_pushup",
+     "Tuck Planche Push-up",
+     "r33",
+     {
+      "sheet": "Tuck Planche PU",
+      "pre": [
+       "tuck_planche"
+      ]
+     }
+    ],
+    [
+     "adv_tuck_planche_pushup",
+     "Advanced Tuck Planche Push-up",
+     "r34",
+     {
+      "sheet": "Adv Tuck PL PU"
+     }
+    ],
+    [
+     "straddle_planche_pushup",
+     "Straddle Planche Push-up",
+     "r45",
+     {
+      "sheet": "Str Planche PU"
+     }
+    ],
+    [
+     "one_leg_planche_pushup",
+     "One-Leg Planche Push-up",
+     "r46",
+     {
+      "sheet": "OL Planche PU"
+     }
+    ],
+    [
+     "planche_pushup",
+     "Planche Push-up",
+     "r48",
+     {
+      "sheet": "Planche Push Up"
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "ring_planche",
+   "name": "Ring Planche",
+   "slot": "SKILL",
+   "m": {
+    "deltoids": 1,
+    "pectoralis": 0.5,
+    "biceps": 0.5,
+    "transversus": 1
+   },
+   "metric": "HOLD",
+   "eq": [
+    "RINGS_STRAPS"
+   ],
+   "contra": [
+    "WRIST"
+   ],
+   "cues": [
+    "Rings turned out, arms locked",
+    "Stop the rings from shaking out",
+    "Same lean as the floor version"
+   ],
+   "steps": [
+    [
+     "ring_frog_stand",
+     "Ring Frog Stand",
+     "r19",
+     {
+      "sheet": "Ring Frog Stand",
+      "alt": [
+       "frog_stand"
+      ]
+     }
+    ],
+    [
+     "ring_sa_frog_stand",
+     "Ring Straight-Arm Frog Stand",
+     "r32",
+     {
+      "sheet": "Ring SA Frog Stand",
+      "alt": [
+       "crane_pose"
+      ]
+     }
+    ],
+    [
+     "ring_tuck_planche",
+     "Ring Tuck Planche",
+     "r33",
+     {
+      "sheet": "Ring Tuck Planche",
+      "alt": [
+       "tuck_planche"
+      ]
+     }
+    ],
+    [
+     "ring_tuck_planche_pushup",
+     "Ring Tuck Planche Push-up",
+     "r36",
+     {
+      "sheet": "Ring Tuck PL PU",
+      "metric": "REPS",
+      "alt": [
+       "tuck_planche_pushup"
+      ]
+     }
+    ],
+    [
+     "ring_adv_tuck_planche",
+     "Ring Advanced Tuck Planche",
+     "r38",
+     {
+      "sheet": "Ring Adv Tuck PL",
+      "alt": [
+       "adv_tuck_planche"
+      ]
+     }
+    ],
+    [
+     "ring_straddle_planche",
+     "Ring Straddle Planche",
+     "r41",
+     {
+      "sheet": "Ring Straddle PL",
+      "alt": [
+       "straddle_planche"
+      ],
+      "video": "fQLbU-1N5bA"
+     }
+    ],
+    [
+     "ring_one_leg_planche",
+     "Ring One-Leg Planche",
+     "r42",
+     {
+      "sheet": "Ring One Leg PL",
+      "alt": [
+       "one_leg_planche"
+      ]
+     }
+    ],
+    [
+     "ring_adv_tuck_planche_pushup",
+     "Ring Advanced Tuck Planche Push-up",
+     "r44",
+     {
+      "sheet": "Ring Adv Tuck PL PU",
+      "metric": "REPS",
+      "alt": [
+       "adv_tuck_planche_pushup"
+      ]
+     }
+    ],
+    [
+     "ring_straddle_planche_pushup",
+     "Ring Straddle Planche Push-up",
+     "r45",
+     {
+      "sheet": "Ring Straddle PL PU",
+      "metric": "REPS",
+      "alt": [
+       "straddle_planche_pushup"
+      ]
+     }
+    ],
+    [
+     "ring_planche",
+     "Ring Planche",
+     "r48",
+     {
+      "sheet": "Ring Planche",
+      "alt": [
+       "full_planche"
+      ]
+     }
+    ],
+    [
+     "ring_one_leg_planche_pushup",
+     "Ring One-Leg Planche Push-up",
+     "r50",
+     {
+      "sheet": "Ring OL Planche PU",
+      "metric": "REPS",
+      "alt": [
+       "one_leg_planche_pushup"
+      ]
+     }
+    ],
+    [
+     "ring_planche_pushup",
+     "Ring Planche Push-up",
+     "r51",
+     {
+      "sheet": "Ring Planche Push Up",
+      "metric": "REPS",
+      "alt": [
+       "planche_pushup"
+      ]
+     }
+    ],
+    [
+     "maltese",
+     "Maltese",
+     "r51",
+     {
+      "sheet": "Maltese",
+      "only": "Rings-only elite hold; there is no floor equivalent."
+     }
+    ],
+    [
+     "inverted_cross",
+     "Inverted Cross",
+     "r51",
+     {
+      "sheet": "Inverted Cross",
+      "only": "Rings-only elite hold; there is no floor equivalent."
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "elbow_lever",
+   "name": "Elbow Lever",
+   "slot": "SKILL",
+   "m": {
+    "transversus": 1,
+    "triceps": 0.5,
+    "obliques": 0.5
+   },
+   "metric": "HOLD",
+   "contra": [
+    "WRIST",
+    "ELBOW"
+   ],
+   "cues": [
+    "Elbows dig into the hips",
+    "Lean forward until the legs float",
+    "Body straight like a plank"
+   ],
+   "steps": [
+    [
+     "straddle_elbow_lever",
+     "Straddle Elbow Lever",
+     "r21",
+     {
+      "sheet": "Straddle Elbow Lever"
+     }
+    ],
+    [
+     "one_leg_elbow_lever",
+     "One-Leg Elbow Lever",
+     "r22",
+     {
+      "sheet": "One Leg Elbow Lever"
+     }
+    ],
+    [
+     "elbow_lever",
+     "Elbow Lever",
+     "r23",
+     {
+      "sheet": "Elbow Lever"
+     }
+    ],
+    [
+     "ring_elbow_lever",
+     "Ring Elbow Lever",
+     "r28",
+     {
+      "sheet": "Ring Elbow Lever",
+      "eq": [
+       "RINGS_STRAPS"
+      ],
+      "alt": [
+       "elbow_lever"
+      ]
+     }
+    ],
+    [
+     "oa_straddle_elbow_lever",
+     "One-Arm Straddle Elbow Lever",
+     "r29",
+     {
+      "sheet": "OA Straddle Elbow Lever"
+     }
+    ],
+    [
+     "oa_elbow_lever",
+     "One-Arm Elbow Lever",
+     "r30",
+     {
+      "sheet": "One Arm Elbow Lever"
+     }
+    ],
+    [
+     "oa_elbow_lever_press",
+     "One-Arm Elbow Lever Press to One-Arm Handstand",
+     "r50",
+     {
+      "sheet": "OA Elbow Lever Press to OA HS",
+      "metric": "REPS",
+      "pre": [
+       "straight_oa_handstand"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "fingertip",
+   "name": "Fingertip Push-up",
+   "slot": "GRIP",
+   "m": {
+    "forearms": 1,
+    "pectoralis": 0.5,
+    "triceps": 0.5
+   },
+   "contra": [
+    "WRIST"
+   ],
+   "cues": [
+    "Fingers spread, tips only",
+    "Keep the fingers slightly bent, never collapse",
+    "Start from the knees if needed"
+   ],
+   "steps": [
+    [
+     "fingertip_pushup",
+     "Fingertip Push-up",
+     4.0,
+     {}
+    ],
+    [
+     "two_finger_pushup",
+     "Two-Finger Push-up",
+     11.0,
+     {}
+    ],
+    [
+     "lalanne_pushup",
+     "Lalanne Fingertip Push-up",
+     18.0,
+     {
+      "cues": [
+       "Arms far out in front, on the fingertips",
+       "Body straight, huge lever",
+       "Build up from extended push-ups first"
+      ]
+     }
+    ]
+   ]
+  }
+ ]
+}

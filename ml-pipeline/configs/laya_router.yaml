@@ -1,0 +1,57 @@
+# Laya-style photo router: one quick look decides what the camera is pointing at, before the 2.6 GB food model loads.
+# Built from SmolVLM-256M-Instruct (Apache 2.0). laya-vision itself is non-commercial, so only its recipe is reused.
+# Hardware: PyTorch on the Mac (MPS); everything fits in 16 GB.
+
+base: HuggingFaceTB/SmolVLM-256M-Instruct
+work: work/laya
+
+# The app's routes (fuel/Route.kt), in that order. The option text is what the model reads, one line each.
+routes:
+  PLATED_MEAL: "a meal or food on a plate, bowl or table, ready to eat"
+  BARCODE_PACKAGE: "a packaged product, its barcode or the front of a box, bottle or wrapper"
+  NUTRITION_LABEL: "a nutrition facts table or ingredient list printed on a pack"
+  BLURRY_UNUSABLE: "too blurry, dark or close up to tell what it is"
+  NOT_FOOD: "something that is not food or a food package"
+question: "What is this photo of? Pick the line that fits best."
+
+data:
+  jsonl: work/laya/router.jsonl
+  images: data/raw
+  # Folders of example photos per route (any nesting). Plated photos can also come from the food dataset.
+  folders:
+    PLATED_MEAL: [data/raw/router/plated]
+    BARCODE_PACKAGE: [data/raw/router/packages]
+    NUTRITION_LABEL: [data/raw/router/labels]
+    BLURRY_UNUSABLE: [data/raw/router/blurry]
+    NOT_FOOD: [data/raw/router/not_food]
+  food_records: work/data/records.jsonl   # photos from the food dataset count as PLATED_MEAL
+  food_images: data/raw                   # what food record image paths are relative to
+  food_records_max: 1500
+  per_route_max: 1500                     # 2–5k images in total is plenty for a 5-way router
+  synthetic_blur: 0.25                    # this share of plated/package photos also appears blurred as BLURRY_UNUSABLE
+  label_smoothing: 0.05                   # hard labels become soft targets for soft-CE
+
+model:
+  keep_layers: 10                         # of the 30 text layers (8–12)
+  layer_pick: first                       # first | spread
+  image_size: 512                         # one 512 px tile, no splitting: 64 image tokens
+  train_connector: false                  # false = connector frozen too, so image features are cached once (fast)
+  score_weight: 0.3                       # weight of the photo-quality score head's loss
+
+train:
+  epochs: 6
+  batch_size: 16
+  lr: 1.0e-4
+  head_lr: 1.0e-3
+  weight_decay: 0.01
+  seed: 17
+  device: auto                            # auto → mps on the Mac, cuda on Colab, else cpu
+  out: work/laya/router.pt
+
+export:
+  out: work/laya/export
+  formats: [onnx_int8, onnx_int4, litert_int8]
+  max_mb: 150
+  max_ms: 50
+  bench_runs: 50
+  threads: 4

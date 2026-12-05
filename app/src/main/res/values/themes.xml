@@ -1,0 +1,11 @@
+<resources>
+    <!-- No Material: a bare window in paper so there is no white flash before Compose draws. -->
+    <style name="Theme.Kasrazen" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="paper">#EEE8DF</color>
+    <color name="ink">#161514</color>
+    <color name="graphite">#1A1918</color>
+</resources>

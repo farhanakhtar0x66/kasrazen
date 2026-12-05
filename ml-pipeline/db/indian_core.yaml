@@ -1,0 +1,767 @@
+# Kasrazen Indian core: the foods an Indian home actually logs, ranked first in search.
+#
+# Each entry is one of:
+#   from:  {pack, name}  an existing USDA row, renamed and given Indian aliases and portions
+#   indb:  CODE          an INDB recipe row, optionally with `n:` overriding its values
+#   n:     {...}         a Kasrazen estimate per 100 g (home recipe, standard yields); quality 1
+#
+# Portions use Indian measures. Katori = the standard 150 ml steel bowl:
+# ~150 g for dal, curry, sabzi, raita and dahi; ~120 g for cooked rice (rice is lighter per ml).
+# `main` marks the portion the log sheet starts at.
+#
+# Estimates must stay Atwater-consistent (4P + 4C + 9F + 2fiber within 12 % of kcal); build_db.py checks.
+
+foods:
+  # ---------- Rice & grains ----------
+  - name: Rice, plain (boiled chawal)
+    from: {pack: usda_sr, name: "Rice, white, long-grain, regular, enriched, cooked"}
+    aliases: [chawal, bhaat, bhat, steamed rice, plain rice, sada chawal, white rice, annam, sadam, choru]
+    portions: [[1 katori, 120], [1 plate, 200, main], [1 cup, 158]]
+    prep: boiled
+    rank: 100
+  - name: Rice, brown (boiled)
+    from: {pack: usda_sr, name: "Rice, brown, long-grain, cooked"}
+    aliases: [brown chawal, brown rice]
+    portions: [[1 katori, 120], [1 plate, 200, main]]
+    prep: boiled
+    rank: 60
+  - name: Jeera rice
+    indb: BFP134
+    aliases: [jeera rice, zeera rice, cumin rice, jeera pulao]
+    portions: [[1 katori, 120], [1 plate, 200, main]]
+    rank: 70
+  - name: Veg pulao
+    indb: ASC115
+    aliases: [pulao, pulav, vegetable pulao, veg pulav]
+    portions: [[1 katori, 120], [1 plate, 220, main]]
+    rank: 65
+  - name: Chicken biryani
+    n: {kcal: 170, protein: 9.0, carbs: 20.5, fat: 5.6, fiber: 0.8, sugar: 1.2, sodium: 330}
+    aliases: [biryani, biriyani, chicken biriyani, murgh biryani, dum biryani]
+    portions: [[1 plate, 300, main], [1 katori, 150]]
+    rank: 80
+  - name: Veg biryani
+    indb: ASC123
+    aliases: [vegetable biryani, veg biriyani]
+    portions: [[1 plate, 300, main], [1 katori, 150]]
+    rank: 55
+  - name: Mutton biryani
+    indb: ASC122
+    aliases: [gosht biryani, lamb biryani]
+    portions: [[1 plate, 300, main]]
+    rank: 55
+  - name: Khichdi (rice and moong dal)
+    n: {kcal: 128, protein: 4.8, carbs: 20.5, fat: 2.9, fiber: 2.0, sugar: 0.5, sodium: 240}
+    aliases: [khichri, khichadi, dal khichdi, moong dal khichdi]
+    portions: [[1 katori, 150], [1 plate, 250, main]]
+    rank: 70
+  - name: Curd rice
+    indb: ASC126
+    aliases: [dahi chawal, dahi bhaat, thayir sadam, mosaru anna, perugu annam]
+    portions: [[1 katori, 150], [1 plate, 250, main]]
+    rank: 60
+  - name: Lemon rice
+    indb: ASC124
+    aliases: [chitranna, nimbu chawal, elumichai sadam]
+    portions: [[1 plate, 200, main]]
+    rank: 45
+
+  # ---------- Breads ----------
+  - name: Roti / chapati (plain, no ghee)
+    n: {kcal: 264, protein: 8.6, carbs: 49.0, fat: 2.4, fiber: 7.0, sugar: 1.5, sodium: 280}
+    aliases: [roti, chapati, chapatti, phulka, fulka, rotli, poli, wheat roti, atta roti]
+    portions: [[1 medium roti, 40, main], [1 small roti, 30], [1 large roti, 55]]
+    prep: baked
+    rank: 100
+  - name: Roti with ghee
+    n: {kcal: 320, protein: 8.0, carbs: 45.5, fat: 9.2, fiber: 6.5, sugar: 1.4, sodium: 260}
+    aliases: [ghee roti, chapati with ghee, butter roti, chupadi roti]
+    portions: [[1 medium roti, 44, main]]
+    prep: baked
+    rank: 70
+  - name: Paratha (plain)
+    n: {kcal: 326, protein: 7.2, carbs: 45.0, fat: 12.8, fiber: 6.0, sugar: 1.4, sodium: 300}
+    aliases: [parantha, plain paratha, lachha paratha, tawa paratha]
+    portions: [[1 paratha, 80, main]]
+    prep: fried
+    rank: 75
+  - name: Aloo paratha
+    indb: ASC098
+    aliases: [aloo parantha, potato paratha, aloo ka paratha]
+    portions: [[1 paratha, 120, main]]
+    prep: fried
+    rank: 75
+  - name: Paneer paratha
+    indb: ASC105
+    aliases: [paneer parantha]
+    portions: [[1 paratha, 120, main]]
+    rank: 50
+  - name: Methi thepla
+    indb: OSR104
+    aliases: [thepla]
+    portions: [[1 thepla, 45, main]]
+    rank: 40
+  - name: Naan
+    from: {pack: fndds, name: "Bread, naan"}
+    aliases: [nan, plain naan, tandoori naan]
+    portions: [[1 naan, 90, main], [1 large naan, 120]]
+    prep: baked
+    rank: 65
+  - name: Butter naan
+    n: {kcal: 330, protein: 9.5, carbs: 48.0, fat: 10.8, fiber: 2.2, sugar: 3.5, sodium: 480}
+    aliases: [butter nan, makhani naan]
+    portions: [[1 naan, 95, main]]
+    prep: baked
+    rank: 55
+  - name: Poori
+    n: {kcal: 350, protein: 7.0, carbs: 44.0, fat: 16.5, fiber: 4.5, sugar: 1.0, sodium: 290}
+    aliases: [puri, puris, pooris]
+    portions: [[1 poori, 25, main]]
+    prep: fried
+    rank: 60
+  - name: Bhatura
+    n: {kcal: 335, protein: 7.5, carbs: 45.0, fat: 14.0, fiber: 1.8, sugar: 1.5, sodium: 350}
+    aliases: [bhature, bhatoora]
+    portions: [[1 bhatura, 70, main]]
+    prep: fried
+    rank: 50
+  - name: Bread, white (slice)
+    from: {pack: usda_sr, name: "Bread, white, commercially prepared (includes soft bread crumbs)"}
+    aliases: [white bread, bread slice, pav bread]
+    portions: [[1 slice, 25, main]]
+    rank: 50
+  - name: Bread, brown / whole wheat (slice)
+    from: {pack: usda_sr, name: "Bread, whole-wheat, commercially prepared"}
+    aliases: [brown bread, atta bread, whole wheat bread]
+    portions: [[1 slice, 28, main]]
+    rank: 50
+  - name: Pav
+    n: {kcal: 285, protein: 8.8, carbs: 52.0, fat: 4.2, fiber: 2.2, sugar: 5.0, sodium: 470}
+    aliases: [pao, ladi pav, bun]
+    portions: [[1 pav, 40, main]]
+    rank: 45
+
+  # ---------- South Indian & breakfast ----------
+  - name: Idli
+    from: {pack: fndds, name: "Idli"}
+    aliases: [idly, idlis]
+    portions: [[1 idli, 40, main]]
+    prep: steamed
+    rank: 80
+  - name: Dosa, plain
+    n: {kcal: 168, protein: 3.9, carbs: 28.0, fat: 4.4, fiber: 1.2, sugar: 0.4, sodium: 250}
+    aliases: [dosai, sada dosa, plain dosa]
+    portions: [[1 dosa, 90, main]]
+    rank: 75
+  - name: Masala dosa
+    indb: ASC146
+    aliases: [masala dosai]
+    portions: [[1 dosa, 160, main]]
+    rank: 70
+  - name: Uttapam
+    indb: BFP152
+    aliases: [uthappam, uttappa, oothappam]
+    portions: [[1 uttapam, 130, main]]
+    rank: 45
+  - name: Medu vada
+    n: {kcal: 295, protein: 9.0, carbs: 25.0, fat: 17.5, fiber: 4.0, sugar: 0.5, sodium: 380}
+    aliases: [vada, wada, uzhunnu vada, medu wada, vadai]
+    portions: [[1 vada, 45, main]]
+    prep: fried
+    rank: 55
+  - name: Sambar
+    indb: ASC167
+    aliases: [sambhar, saambar, sambaar]
+    portions: [[1 katori, 150, main]]
+    prep: curry
+    rank: 75
+  - name: Coconut chutney
+    n: {kcal: 220, protein: 3.0, carbs: 8.5, fat: 19.5, fiber: 5.0, sugar: 3.0, sodium: 300}
+    aliases: [nariyal chutney, thengai chutney]
+    portions: [[1 tbsp, 20, main], [1 small katori, 60]]
+    rank: 50
+  - name: Poha
+    indb: BFP045
+    aliases: [pohe, aval, avalakki, kanda poha, chivda poha, beaten rice]
+    portions: [[1 plate, 150, main], [1 katori, 100]]
+    rank: 75
+  - name: Upma
+    indb: BFP039
+    aliases: [rava upma, suji upma, uppittu, sooji upma]
+    portions: [[1 plate, 180, main], [1 katori, 120]]
+    rank: 70
+  - name: Besan cheela
+    n: {kcal: 195, protein: 9.0, carbs: 22.0, fat: 7.8, fiber: 4.5, sugar: 1.5, sodium: 320}
+    aliases: [besan chilla, chilla, cheela, gram flour pancake, pudla]
+    portions: [[1 cheela, 70, main]]
+    rank: 50
+  - name: Moong dal cheela
+    indb: BFP046
+    aliases: [moong chilla, moong dal chilla]
+    portions: [[1 cheela, 80, main]]
+    rank: 45
+  - name: Dhokla
+    indb: BFP573
+    aliases: [khaman, khaman dhokla]
+    portions: [[1 piece, 35, main]]
+    prep: steamed
+    rank: 50
+  - name: Oats porridge (with milk)
+    n: {kcal: 105, protein: 4.6, carbs: 15.0, fat: 2.8, fiber: 1.6, sugar: 5.5, sodium: 45}
+    aliases: [oats, oatmeal, daliya oats, masala oats]
+    portions: [[1 bowl, 250, main]]
+    rank: 50
+
+  # ---------- Dal, beans & legumes (katori = 150 g) ----------
+  - name: Rajma (kidney bean curry)
+    indb: ASC165
+    aliases: [rajma, rajmah, rajma masala, rajma curry, kidney beans curry, red beans curry, rajma sabzi]
+    portions: [[1 katori, 150, main], [1 bowl, 250]]
+    prep: curry
+    rank: 100
+  - name: Chole (chickpea curry)
+    indb: ASC162
+    aliases: [chole, chhole, chana masala, chana curry, kabuli chana, safed chana, pindi chole]
+    portions: [[1 katori, 150, main], [1 bowl, 250]]
+    prep: curry
+    rank: 95
+  - name: Dal tadka (toor / arhar)
+    n: {kcal: 112, protein: 5.6, carbs: 14.0, fat: 3.6, fiber: 3.0, sugar: 1.2, sodium: 290}
+    aliases: [dal, daal, dhal, toor dal, tur dal, arhar dal, yellow dal, dal fry, tadka dal, pappu, varan]
+    portions: [[1 katori, 150, main], [1 bowl, 250]]
+    prep: curry
+    rank: 100
+  - name: Moong dal
+    n: {kcal: 98, protein: 5.8, carbs: 12.8, fat: 2.6, fiber: 2.4, sugar: 0.8, sodium: 280}
+    aliases: [moong daal, yellow moong dal, dhuli moong dal, mung dal, pesara pappu]
+    portions: [[1 katori, 150, main]]
+    prep: curry
+    rank: 80
+  - name: Masoor dal
+    n: {kcal: 104, protein: 6.4, carbs: 13.5, fat: 2.7, fiber: 2.8, sugar: 0.9, sodium: 280}
+    aliases: [masoor daal, red lentil dal, lal masoor]
+    portions: [[1 katori, 150, main]]
+    prep: curry
+    rank: 70
+  - name: Chana dal
+    indb: OSR142
+    aliases: [chana daal, bengal gram dal, cholar dal]
+    portions: [[1 katori, 150, main]]
+    prep: curry
+    rank: 60
+  - name: Dal makhani
+    n: {kcal: 135, protein: 5.2, carbs: 13.5, fat: 6.6, fiber: 4.0, sugar: 1.5, sodium: 330}
+    aliases: [daal makhani, maa ki dal, kaali dal, black dal]
+    portions: [[1 katori, 150, main], [1 bowl, 250]]
+    prep: curry
+    rank: 80
+  - name: Kadhi (with pakoras)
+    n: {kcal: 120, protein: 3.6, carbs: 9.0, fat: 7.8, fiber: 1.2, sugar: 2.5, sodium: 330}
+    aliases: [kadhi pakora, kadi, punjabi kadhi, besan kadhi]
+    portions: [[1 katori, 150, main]]
+    prep: curry
+    rank: 65
+  - name: Sprouts (boiled moong)
+    from: {pack: usda_sr, name: "Mung beans, mature seeds, sprouted, cooked, boiled, drained, without salt"}
+    aliases: [moong sprouts, sprouts salad, ankurit moong, sprouted moong]
+    portions: [[1 katori, 100, main]]
+    prep: boiled
+    rank: 50
+  - name: Kala chana (boiled)
+    from: {pack: usda_sr, name: "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt"}
+    aliases: [black chana, kala chana boiled, chickpeas boiled, chana boiled]
+    portions: [[1 katori, 120, main]]
+    prep: boiled
+    rank: 50
+
+  # ---------- Dairy ----------
+  - name: Dahi (curd, whole milk)
+    from: {pack: usda_sr, name: "Yogurt, plain, whole milk"}
+    aliases: [dahi, curd, yogurt, yoghurt, plain curd, homemade curd, thayir, mosaru, perugu]
+    portions: [[1 katori, 150, main], [1 small katori, 100], [1 tbsp, 15], [1 cup, 245]]
+    rank: 100
+  - name: Dahi (curd, toned / low-fat milk)
+    from: {pack: usda_sr, name: "Yogurt, plain, low fat"}
+    aliases: [low fat dahi, toned milk curd, low fat curd, skimmed curd]
+    portions: [[1 katori, 150, main], [1 small katori, 100]]
+    rank: 70
+  - name: Greek yogurt / hung curd
+    from: {pack: usda_sr, name: "Yogurt, Greek, plain, whole milk"}
+    aliases: [hung curd, greek dahi, chakka, greek yoghurt]
+    portions: [[1 katori, 150, main], [1 cup, 200]]
+    rank: 50
+  - name: Raita (cucumber)
+    indb: ASC273
+    aliases: [raita, kheera raita, cucumber raita, kakdi raita]
+    portions: [[1 katori, 150, main], [1 small katori, 100]]
+    rank: 75
+  - name: Boondi raita
+    n: {kcal: 105, protein: 3.6, carbs: 8.5, fat: 6.3, fiber: 0.5, sugar: 4.0, sodium: 280}
+    aliases: [bundi raita]
+    portions: [[1 katori, 150, main]]
+    rank: 55
+  - name: Paneer
+    n: {kcal: 265, protein: 18.3, carbs: 1.2, fat: 20.8, fiber: 0, sugar: 1.2, sodium: 30}
+    aliases: [cottage cheese, indian cottage cheese, chhena, panir]
+    portions: [[1 cube (20 g), 20], [100 g, 100, main], [1 katori cubes, 120]]
+    rank: 90
+  - name: Paneer, low-fat
+    n: {kcal: 180, protein: 22.0, carbs: 4.0, fat: 8.5, fiber: 0, sugar: 3.0, sodium: 40}
+    aliases: [low fat paneer, skim paneer, toned milk paneer]
+    portions: [[100 g, 100, main]]
+    rank: 50
+  - name: Milk, whole (full cream)
+    from: {pack: usda_sr, name: "Milk, whole, 3.25% milkfat, with added vitamin D"}
+    aliases: [doodh, full cream milk, whole milk, milk]
+    portions: [[1 glass, 250, main], [1 cup, 150]]
+    rank: 85
+  - name: Milk, toned (3 % fat)
+    n: {kcal: 58, protein: 3.2, carbs: 4.7, fat: 3.0, fiber: 0, sugar: 4.7, sodium: 45}
+    aliases: [toned milk, toned doodh, amul taaza]
+    portions: [[1 glass, 250, main], [1 cup, 150]]
+    rank: 80
+  - name: Milk, double toned / skimmed
+    from: {pack: usda_sr, name: "Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D"}
+    aliases: [double toned milk, skimmed milk, skim milk, low fat milk]
+    portions: [[1 glass, 250, main]]
+    rank: 60
+  - name: Chai (milk tea with sugar)
+    n: {kcal: 52, protein: 1.7, carbs: 7.6, fat: 1.7, fiber: 0, sugar: 7.2, sodium: 25}
+    aliases: [chai, cha, chaha, tea, masala chai, adrak chai, milk tea, cutting chai]
+    portions: [[1 cup, 120, main], [1 cutting, 70], [1 mug, 200]]
+    rank: 90
+  - name: Coffee (milk coffee with sugar)
+    n: {kcal: 60, protein: 2.2, carbs: 7.8, fat: 2.2, fiber: 0, sugar: 7.5, sodium: 30}
+    aliases: [filter coffee, kaapi, milk coffee, nescafe with milk]
+    portions: [[1 cup, 150, main]]
+    rank: 60
+  - name: Lassi, sweet
+    n: {kcal: 95, protein: 3.0, carbs: 13.5, fat: 3.2, fiber: 0, sugar: 13.0, sodium: 45}
+    aliases: [meethi lassi, lassi, sweet lassi, punjabi lassi]
+    portions: [[1 glass, 250, main]]
+    rank: 60
+  - name: Chaas (buttermilk)
+    n: {kcal: 25, protein: 1.5, carbs: 2.0, fat: 1.1, fiber: 0, sugar: 2.0, sodium: 180}
+    aliases: [chaas, chhaas, chhach, mattha, majjige, buttermilk, salted lassi, neer mor]
+    portions: [[1 glass, 250, main]]
+    rank: 65
+  - name: Ghee
+    from: {pack: usda_sr, name: "Butter oil, anhydrous"}
+    aliases: [desi ghee, clarified butter, cow ghee, neyyi, tuppa]
+    portions: [[1 tsp, 5, main], [1 tbsp, 13]]
+    rank: 85
+  - name: Butter
+    from: {pack: usda_sr, name: "Butter, salted"}
+    aliases: [makhan, amul butter, white butter]
+    portions: [[1 tsp, 5], [1 tbsp, 14, main], [1 cube (10 g), 10]]
+    rank: 60
+
+  # ---------- Sabzi & paneer curries (katori = 150 g) ----------
+  - name: Paneer butter masala
+    indb: ASC222
+    aliases: [paneer makhani, paneer makhanwala, butter paneer]
+    portions: [[1 katori, 150, main], [1 bowl, 250]]
+    prep: curry
+    rank: 80
+  - name: Palak paneer
+    n: {kcal: 140, protein: 6.8, carbs: 5.2, fat: 10.3, fiber: 1.8, sugar: 1.5, sodium: 330}
+    aliases: [saag paneer, spinach paneer]
+    portions: [[1 katori, 150, main]]
+    prep: curry
+    rank: 75
+  - name: Matar paneer
+    indb: ASC191
+    aliases: [mutter paneer, peas paneer]
+    portions: [[1 katori, 150, main]]
+    prep: curry
+    rank: 70
+  - name: Kadai paneer
+    indb: ASC226
+    aliases: [kadhai paneer, karahi paneer]
+    portions: [[1 katori, 150, main]]
+    prep: curry
+    rank: 65
+  - name: Paneer bhurji
+    n: {kcal: 230, protein: 13.5, carbs: 5.0, fat: 17.5, fiber: 1.0, sugar: 2.0, sodium: 300}
+    aliases: [paneer bhurjee, scrambled paneer]
+    portions: [[1 katori, 120, main]]
+    rank: 55
+  - name: Paneer tikka
+    n: {kcal: 215, protein: 13.0, carbs: 6.0, fat: 15.5, fiber: 1.0, sugar: 2.5, sodium: 350}
+    aliases: [paneer tikka dry, tandoori paneer]
+    portions: [[1 piece, 30], [1 plate (6 pieces), 180, main]]
+    prep: grilled
+    rank: 60
+  - name: Aloo gobi
+    indb: ASC171
+    aliases: [aloo gobhi, gobi aloo, potato cauliflower sabzi]
+    portions: [[1 katori, 150, main]]
+    rank: 70
+  - name: Aloo sabzi (dry)
+    indb: ASC178
+    aliases: [aloo ki sabzi, sukhe aloo, jeera aloo, aloo fry, batata bhaji, potato sabzi]
+    portions: [[1 katori, 150, main]]
+    rank: 70
+  - name: Aloo matar
+    indb: ASC190
+    aliases: [aloo mutter, potato peas curry]
+    portions: [[1 katori, 150, main]]
+    prep: curry
+    rank: 60
+  - name: Bhindi sabzi
+    indb: BFP269
+    aliases: [bhindi fry, bhindi masala, okra sabzi, bendakaya fry, bhendi]
+    portions: [[1 katori, 120, main]]
+    rank: 65
+  - name: Baingan bharta
+    indb: ASC177
+    aliases: [baingan ka bharta, brinjal bharta, vangyache bharit]
+    portions: [[1 katori, 150, main]]
+    rank: 55
+  - name: Mixed veg sabzi
+    n: {kcal: 95, protein: 2.4, carbs: 9.0, fat: 5.6, fiber: 2.8, sugar: 3.0, sodium: 280}
+    aliases: [sabzi, sabji, subzi, mix veg, mixed vegetable curry, vegetable curry, tarkari, poriyal, palya]
+    portions: [[1 katori, 150, main]]
+    rank: 75
+  - name: Palak aloo
+    indb: BFP257
+    aliases: [aloo palak, spinach potato]
+    portions: [[1 katori, 150, main]]
+    rank: 45
+  - name: Green salad (kachumber)
+    n: {kcal: 25, protein: 1.0, carbs: 4.6, fat: 0.2, fiber: 1.5, sugar: 2.8, sodium: 120}
+    aliases: [salad, kachumber, cucumber tomato onion salad, green salad]
+    portions: [[1 katori, 100, main]]
+    prep: raw
+    rank: 60
+
+  # ---------- Non-veg ----------
+  - name: Egg, boiled
+    from: {pack: usda_sr, name: "Egg, whole, cooked, hard-boiled"}
+    aliases: [anda, ubla anda, boiled egg, egg]
+    portions: [[1 egg, 50, main]]
+    prep: boiled
+    rank: 90
+  - name: Egg omelette (masala)
+    n: {kcal: 185, protein: 11.0, carbs: 2.2, fat: 14.8, fiber: 0.4, sugar: 1.2, sodium: 380}
+    aliases: [omelette, omelet, masala omelette, anda omelette, egg omlet]
+    portions: [[1 omelette (2 eggs), 120, main], [1 omelette (1 egg), 65]]
+    prep: fried
+    rank: 75
+  - name: Egg bhurji
+    indb: BFP052
+    aliases: [anda bhurji, scrambled egg indian]
+    portions: [[1 katori, 120, main]]
+    rank: 55
+  - name: Egg curry
+    indb: BFP240
+    aliases: [anda curry, egg masala]
+    portions: [[1 katori (with 2 eggs), 200, main]]
+    prep: curry
+    rank: 60
+  - name: Chicken curry (home style)
+    n: {kcal: 155, protein: 14.0, carbs: 4.0, fat: 9.2, fiber: 0.8, sugar: 1.8, sodium: 360}
+    aliases: [chicken curry, murgh curry, chicken masala, kozhi curry, chicken gravy, chicken salan]
+    portions: [[1 katori, 150, main], [1 bowl, 250]]
+    prep: curry
+    rank: 85
+  - name: Butter chicken
+    n: {kcal: 175, protein: 12.5, carbs: 6.0, fat: 11.2, fiber: 0.8, sugar: 3.5, sodium: 420}
+    aliases: [murgh makhani, chicken makhani]
+    portions: [[1 katori, 150, main], [1 bowl, 250]]
+    prep: curry
+    rank: 75
+  - name: Chicken tikka
+    n: {kcal: 150, protein: 23.0, carbs: 3.0, fat: 5.2, fiber: 0.4, sugar: 1.5, sodium: 450}
+    aliases: [chicken tikka dry, murgh tikka, chicken kebab]
+    portions: [[1 piece, 30], [1 plate (6 pieces), 180, main]]
+    prep: grilled
+    rank: 65
+  - name: Tandoori chicken
+    n: {kcal: 150, protein: 22.5, carbs: 2.5, fat: 5.6, fiber: 0.3, sugar: 1.2, sodium: 430}
+    aliases: [tandoori murgh, chicken tandoori]
+    portions: [[1 leg piece, 120], [half chicken, 300, main]]
+    prep: grilled
+    rank: 60
+  - name: Chicken breast, cooked (grilled)
+    from: {pack: usda_sr, name: "Chicken, broilers or fryers, breast, meat only, cooked, roasted"}
+    aliases: [chicken breast, grilled chicken, boiled chicken, chicken]
+    portions: [[100 g, 100, main], [1 breast, 170]]
+    prep: grilled
+    rank: 80
+  - name: Mutton curry
+    n: {kcal: 192, protein: 14.5, carbs: 3.8, fat: 13.2, fiber: 0.6, sugar: 1.5, sodium: 380}
+    aliases: [mutton, gosht curry, lamb curry, goat curry, mutton masala, rogan josh]
+    portions: [[1 katori, 150, main], [1 bowl, 250]]
+    prep: curry
+    rank: 65
+  - name: Fish curry
+    indb: ASC246
+    aliases: [machli curry, meen curry, macher jhol, fish gravy]
+    portions: [[1 katori, 150, main]]
+    prep: curry
+    rank: 60
+  - name: Fish fry
+    n: {kcal: 215, protein: 21.0, carbs: 6.0, fat: 12.0, fiber: 0.5, sugar: 0.3, sodium: 420}
+    aliases: [fried fish, tawa fish, machli fry, meen varuval, rava fish fry]
+    portions: [[1 piece, 80, main]]
+    prep: fried
+    rank: 55
+  - name: Keema (minced mutton)
+    indb: ASC229
+    aliases: [kheema, matar keema, keema matar, qeema]
+    portions: [[1 katori, 150, main]]
+    rank: 45
+
+  # ---------- Snacks & street food ----------
+  - name: Samosa
+    from: {pack: fndds, name: "Samosa"}
+    aliases: [aloo samosa, samosas, singara]
+    portions: [[1 samosa, 100, main], [1 small samosa, 50]]
+    prep: fried
+    rank: 75
+  - name: Pakora (mixed veg)
+    n: {kcal: 290, protein: 7.5, carbs: 27.0, fat: 17.0, fiber: 4.0, sugar: 2.0, sodium: 400}
+    aliases: [pakoda, pakode, bhajji, bajji, bhajiya, onion pakora, kanda bhaji]
+    portions: [[1 piece, 20], [1 plate, 120, main]]
+    prep: fried
+    rank: 60
+  - name: Vada pav
+    n: {kcal: 280, protein: 6.5, carbs: 38.0, fat: 11.5, fiber: 2.5, sugar: 3.0, sodium: 520}
+    aliases: [wada pav, vadapav]
+    portions: [[1 vada pav, 140, main]]
+    rank: 55
+  - name: Pav bhaji (bhaji only)
+    n: {kcal: 120, protein: 2.8, carbs: 14.0, fat: 6.2, fiber: 3.0, sugar: 3.5, sodium: 420}
+    aliases: [pav bhaji, bhaji]
+    portions: [[1 katori, 150, main]]
+    rank: 55
+  - name: Pani puri
+    n: {kcal: 190, protein: 4.0, carbs: 30.0, fat: 6.0, fiber: 2.5, sugar: 6.0, sodium: 480}
+    aliases: [golgappa, gol gappa, puchka, panipuri]
+    portions: [[1 puri, 18], [1 plate (6), 108, main]]
+    rank: 45
+  - name: Bhel puri
+    n: {kcal: 190, protein: 5.0, carbs: 30.0, fat: 5.5, fiber: 3.0, sugar: 6.0, sodium: 450}
+    aliases: [bhel, bhelpuri, jhalmuri]
+    portions: [[1 plate, 150, main]]
+    rank: 40
+  - name: Namkeen / bhujia
+    n: {kcal: 540, protein: 13.0, carbs: 42.0, fat: 35.5, fiber: 6.0, sugar: 2.5, sodium: 900}
+    aliases: [namkeen, bhujia, aloo bhujia, mixture, chivda, sev]
+    portions: [[1 handful, 30, main], [1 small packet, 40]]
+    rank: 50
+  - name: Peanuts, roasted
+    from: {pack: usda_sr, name: "Peanuts, all types, dry-roasted, with salt"}
+    aliases: [moongphali, mungfali, groundnut, shengdana, roasted peanuts]
+    portions: [[1 handful, 30, main], [1 tbsp, 9]]
+    rank: 55
+  - name: Makhana, roasted
+    n: {kcal: 380, protein: 9.5, carbs: 70.0, fat: 6.5, fiber: 7.0, sugar: 0.5, sodium: 250}
+    aliases: [phool makhana, fox nuts, lotus seeds roasted]
+    portions: [[1 bowl, 25, main]]
+    rank: 45
+
+  # ---------- Sweets ----------
+  - name: Gulab jamun
+    n: {kcal: 330, protein: 5.0, carbs: 48.0, fat: 13.2, fiber: 0.5, sugar: 38.0, sodium: 60}
+    aliases: [gulaab jamun, gulab jamoon]
+    portions: [[1 piece, 40, main]]
+    rank: 55
+  - name: Jalebi
+    n: {kcal: 400, protein: 2.6, carbs: 62.0, fat: 16.0, fiber: 0.6, sugar: 45.0, sodium: 20}
+    aliases: [jilebi, imarti]
+    portions: [[1 piece, 30, main], [100 g, 100]]
+    prep: fried
+    rank: 50
+  - name: Kheer
+    n: {kcal: 135, protein: 3.8, carbs: 19.0, fat: 4.8, fiber: 0.2, sugar: 13.0, sodium: 50}
+    aliases: [chawal ki kheer, payasam, payesh, rice kheer]
+    portions: [[1 katori, 150, main]]
+    rank: 50
+  - name: Gajar halwa
+    indb: ASC295
+    aliases: [gajar ka halwa, carrot halwa]
+    portions: [[1 katori, 120, main]]
+    rank: 45
+  - name: Suji halwa / sheera
+    indb: ASC293
+    aliases: [sooji halwa, rava sheera, kesari, sheera]
+    portions: [[1 katori, 120, main]]
+    rank: 45
+  - name: Ladoo (besan)
+    n: {kcal: 475, protein: 8.5, carbs: 52.0, fat: 26.0, fiber: 3.0, sugar: 33.0, sodium: 20}
+    aliases: [laddu, ladu, besan ladoo, motichoor ladoo, boondi ladoo]
+    portions: [[1 ladoo, 35, main]]
+    rank: 45
+
+  # ---------- Fruit & basics ----------
+  - name: Banana
+    from: {pack: usda_sr, name: "Bananas, raw"}
+    aliases: [kela, kele, banana]
+    portions: [[1 medium banana, 118, main], [1 small banana, 90]]
+    prep: raw
+    rank: 85
+  - name: Apple
+    from: {pack: usda_sr, name: "Apples, raw, with skin"}
+    aliases: [seb, saeb]
+    portions: [[1 medium apple, 180, main]]
+    prep: raw
+    rank: 70
+  - name: Mango
+    from: {pack: usda_sr, name: "Mangos, raw"}
+    aliases: [aam, keri]
+    portions: [[1 medium mango, 200, main], [1 katori pieces, 165]]
+    prep: raw
+    rank: 60
+  - name: Papaya
+    from: {pack: usda_sr, name: "Papayas, raw"}
+    aliases: [papita]
+    portions: [[1 katori pieces, 145, main]]
+    prep: raw
+    rank: 50
+  - name: Cooking oil (any vegetable oil)
+    from: {pack: usda_sr, name: "Oil, soybean, salad or cooking"}
+    aliases: [oil, tel, refined oil, mustard oil, sunflower oil, groundnut oil, sarson ka tel]
+    portions: [[1 tsp, 4.5, main], [1 tbsp, 13.6]]
+    rank: 70
+  - name: Sugar
+    from: {pack: usda_sr, name: "Sugars, granulated"}
+    aliases: [cheeni, shakkar, chini]
+    portions: [[1 tsp, 4, main], [1 tbsp, 12.5]]
+    rank: 70
+  - name: Jaggery
+    n: {kcal: 383, protein: 0.4, carbs: 95.0, fat: 0.1, fiber: 0, sugar: 85.0, sodium: 30}
+    aliases: [gur, gud, bellam, vellam]
+    portions: [[1 small piece, 10, main]]
+    rank: 50
+  - name: Whey protein (scoop)
+    n: {kcal: 400, protein: 78.0, carbs: 9.0, fat: 5.5, fiber: 0, sugar: 5.0, sodium: 300}
+    aliases: [whey, protein powder, protein shake, whey protein]
+    portions: [[1 scoop, 32, main]]
+    rank: 65
+
+# Plates people eat as one thing. Searching the combo name logs every item at these grams.
+combos:
+  - name: Rajma chawal
+    aliases: [rajma rice, rajma chawal plate]
+    items: [["Rajma (kidney bean curry)", 150, 1 katori], ["Rice, plain (boiled chawal)", 200, 1 plate]]
+  - name: Rajma chawal with dahi
+    aliases: [rajma rice dahi, rajma chawal curd, rajma rice curd, rajma rice with dahi]
+    items: [["Rajma (kidney bean curry)", 150, 1 katori], ["Rice, plain (boiled chawal)", 200, 1 plate], ["Dahi (curd, whole milk)", 150, 1 katori]]
+  - name: Dal chawal
+    aliases: [dal rice, daal chawal, dal bhaat, pappu annam]
+    items: [["Dal tadka (toor / arhar)", 150, 1 katori], ["Rice, plain (boiled chawal)", 200, 1 plate]]
+  - name: Chole chawal
+    aliases: [chole rice, chana chawal]
+    items: [["Chole (chickpea curry)", 150, 1 katori], ["Rice, plain (boiled chawal)", 200, 1 plate]]
+  - name: Chole bhature
+    aliases: [chole bhatura, chhole bhature]
+    items: [["Chole (chickpea curry)", 150, 1 katori], ["Bhatura", 140, 2 bhature]]
+  - name: Kadhi chawal
+    aliases: [kadhi rice, kadi chawal]
+    items: [["Kadhi (with pakoras)", 150, 1 katori], ["Rice, plain (boiled chawal)", 200, 1 plate]]
+  - name: Dal roti
+    aliases: [dal chapati, dal with roti]
+    items: [["Dal tadka (toor / arhar)", 150, 1 katori], ["Roti / chapati (plain, no ghee)", 80, 2 roti]]
+  - name: Thali (dal, sabzi, rice, 2 roti, dahi)
+    aliases: [veg thali, thali, home thali, full meal]
+    items: [["Dal tadka (toor / arhar)", 150, 1 katori], ["Mixed veg sabzi", 150, 1 katori], ["Rice, plain (boiled chawal)", 120, 1 katori],
+            ["Roti / chapati (plain, no ghee)", 80, 2 roti], ["Dahi (curd, whole milk)", 100, 1 small katori]]
+  - name: Idli sambar
+    aliases: [idli sambhar, idly sambar]
+    items: [["Idli", 120, 3 idli], ["Sambar", 150, 1 katori], ["Coconut chutney", 30, 1.5 tbsp]]
+  - name: Masala dosa with sambar
+    aliases: [dosa sambar, masala dosa sambar chutney]
+    items: [["Masala dosa", 160, 1 dosa], ["Sambar", 150, 1 katori], ["Coconut chutney", 30, 1.5 tbsp]]
+  - name: Aloo paratha with dahi
+    aliases: [aloo paratha curd, aloo parantha dahi]
+    items: [["Aloo paratha", 240, 2 paratha], ["Dahi (curd, whole milk)", 100, 1 small katori]]
+  - name: Pav bhaji plate
+    aliases: [pav bhaji with pav]
+    items: [["Pav bhaji (bhaji only)", 150, 1 katori], ["Pav", 80, 2 pav], ["Butter", 10, 2 tsp]]
+  - name: Chicken curry rice
+    aliases: [chicken rice, chicken curry chawal]
+    items: [["Chicken curry (home style)", 150, 1 katori], ["Rice, plain (boiled chawal)", 200, 1 plate]]
+  - name: Curd rice with pickle
+    aliases: [thayir sadam pickle]
+    items: [["Curd rice", 250, 1 plate]]
+
+# Words folded to one spelling before indexing and searching (both sides), so Hinglish, regional
+# and English names meet. Left side → right side.
+synonyms:
+  rajmah: rajma
+  chawal: rice
+  chaawal: rice
+  bhaat: rice
+  bhat: rice
+  annam: rice
+  sadam: rice
+  curd: dahi
+  yogurt: dahi
+  yoghurt: dahi
+  thayir: dahi
+  daal: dal
+  dhal: dal
+  chhole: chole
+  chola: chole
+  channa: chana
+  chapati: roti
+  chapatti: roti
+  chappatti: roti
+  phulka: roti
+  fulka: roti
+  parantha: paratha
+  puri: poori
+  aloo: potato
+  alu: potato
+  batata: potato
+  gobi: cauliflower
+  gobhi: cauliflower
+  phoolgobhi: cauliflower
+  palak: spinach
+  saag: spinach
+  bhindi: okra
+  bhendi: okra
+  baingan: brinjal
+  eggplant: brinjal
+  matar: peas
+  mutter: peas
+  anda: egg
+  ande: egg
+  eggs: egg
+  murgh: chicken
+  murg: chicken
+  kozhi: chicken
+  gosht: mutton
+  lamb: mutton
+  machli: fish
+  machhli: fish
+  meen: fish
+  sabji: sabzi
+  subzi: sabzi
+  subji: sabzi
+  sabjee: sabzi
+  biriyani: biryani
+  khichri: khichdi
+  khichadi: khichdi
+  pakoda: pakora
+  pakode: pakora
+  idly: idli
+  sambhar: sambar
+  doodh: milk
+  makhan: butter
+  cheeni: sugar
+  chini: sugar
+  gur: jaggery
+  gud: jaggery
+  kela: banana
+  seb: apple
+  aam: mango
+  tel: oil
+  ghi: ghee
+  chhach: chaas
+  chhaas: chaas
+  buttermilk: chaas
+  omelet: omelette
+  omlet: omelette

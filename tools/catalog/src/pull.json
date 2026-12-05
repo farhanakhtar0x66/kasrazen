@@ -1,0 +1,1237 @@
+{
+ "family": "PULL",
+ "chains": [
+  {
+   "chain": "pullup",
+   "name": "Pull-up",
+   "slot": "V_PULL",
+   "m": {
+    "traps_lats": 1,
+    "biceps": 0.5,
+    "forearms": 0.5
+   },
+   "eq": [
+    "PULLUP_BAR"
+   ],
+   "cues": [
+    "Start from a dead hang, shoulders engaged",
+    "Pull the elbows down to the ribs",
+    "Chin over the bar, lower all the way"
+   ],
+   "steps": [
+    [
+     "scapular_pull",
+     "Scapular Pull",
+     "r8",
+     {
+      "sheet": "Scapular Pull",
+      "alt": [
+       "prone_lat_pulldown"
+      ],
+      "anim": 1,
+      "cues": [
+       "Hang with straight arms",
+       "Pull the shoulder blades down and back",
+       "Body rises a few centimetres, arms stay straight"
+      ]
+     }
+    ],
+    [
+     "arch_hang",
+     "Arch Hang",
+     "r9",
+     {
+      "sheet": "Arch Hang",
+      "metric": "HOLD",
+      "alt": [
+       "prone_lat_pulldown"
+      ],
+      "anim": 1,
+      "cues": [
+       "Pull shoulders down, chest up",
+       "Slight arch, arms straight",
+       "Hold and breathe"
+      ]
+     }
+    ],
+    [
+     "pullup_negative",
+     "Pull-up Negative",
+     "r10",
+     {
+      "sheet": "Pull Up Negative",
+      "alt": [
+       "floor_slide_pulldown"
+      ],
+      "anim": 1,
+      "cues": [
+       "Jump or step to the top",
+       "Lower in 3–5 seconds",
+       "All the way to straight arms"
+      ]
+     }
+    ],
+    [
+     "chin_up",
+     "Chin-up",
+     2.1,
+     {
+      "m": {
+       "biceps": 1,
+       "traps_lats": 1
+      },
+      "alt": [
+       "band_lat_pulldown"
+      ],
+      "anim": 1,
+      "cues": [
+       "Palms face you, shoulder width",
+       "Pull the chest to the bar",
+       "Full hang at the bottom"
+      ]
+     }
+    ],
+    [
+     "pullup",
+     "Pull-up",
+     "r11",
+     {
+      "sheet": "Pull Up",
+      "alt": [
+       "band_lat_pulldown"
+      ],
+      "anim": 1
+     }
+    ],
+    [
+     "l_sit_pullup",
+     "L-Sit Pull-up",
+     "r17",
+     {
+      "sheet": "L-Sit Pull Up",
+      "m": {
+       "traps_lats": 1,
+       "lower_abs": 1,
+       "biceps": 0.5
+      },
+      "video": "QHVbofO5SN8"
+     }
+    ],
+    [
+     "c2b_pullup",
+     "Chest-to-Bar Pull-up",
+     "r19",
+     {
+      "sheet": "C2B Pull Up"
+     }
+    ],
+    [
+     "typewriter_pullup",
+     "Typewriter Pull-up",
+     "r37",
+     {
+      "sheet": "Typewriter Pull Up"
+     }
+    ],
+    [
+     "archer_pullup",
+     "Archer Pull-up",
+     "r38",
+     {
+      "sheet": "Archer Pull Up"
+     }
+    ],
+    [
+     "oa_pullup_negative",
+     "One-Arm Pull-up Negative",
+     "r39",
+     {
+      "sheet": "OA Pull Up Neg"
+     }
+    ],
+    [
+     "one_arm_pullup",
+     "One-Arm Pull-up",
+     "r41",
+     {
+      "sheet": "One Arm Pull Up"
+     }
+    ],
+    [
+     "high_one_arm_pullup",
+     "High One-Arm Pull-up",
+     "r48",
+     {
+      "sheet": "High One Arm Pull Up"
+     }
+    ]
+   ],
+   "only": "Past the first steps, vertical pulling needs a bar; the home pulling ladder covers the basics."
+  },
+  {
+   "chain": "pullup_variety",
+   "name": "Pull-up Variations",
+   "slot": "V_PULL",
+   "m": {
+    "traps_lats": 1,
+    "biceps": 0.5,
+    "forearms": 0.5
+   },
+   "eq": [
+    "PULLUP_BAR"
+   ],
+   "cues": [
+    "Same strict form as a pull-up",
+    "No swinging unless the move asks for it",
+    "Lower under control"
+   ],
+   "steps": [
+    [
+     "narrow_pullup",
+     "Narrow Pull-up",
+     2.6,
+     {
+      "m": {
+       "biceps": 1,
+       "traps_lats": 1
+      },
+      "alt": [
+       "band_lat_pulldown"
+      ]
+     }
+    ],
+    [
+     "wide_pullup",
+     "Wide Pull-up",
+     3.2,
+     {
+      "alt": [
+       "band_lat_pulldown"
+      ]
+     }
+    ],
+    [
+     "chin_up_knee_raise",
+     "Chin-up Knee Raise",
+     4.0,
+     {
+      "m": {
+       "biceps": 1,
+       "traps_lats": 0.5,
+       "lower_abs": 1
+      },
+      "cues": [
+       "Hold the top of a chin-up",
+       "Raise the knees to the chest",
+       "Lower the knees, keep the chin up"
+      ]
+     }
+    ],
+    [
+     "explosive_pullup",
+     "Explosive Pull-up",
+     6.0,
+     {
+      "cues": [
+       "Pull as fast as you can",
+       "Chest towards the bar",
+       "Lower slowly"
+      ]
+     }
+    ],
+    [
+     "uneven_pullup",
+     "Uneven Pull-up",
+     7.5,
+     {
+      "cues": [
+       "One hand on the bar, one on a towel or lower grip",
+       "Pull mostly with the top hand",
+       "Switch sides"
+      ]
+     }
+    ],
+    [
+     "towel_pullup",
+     "Towel Pull-up",
+     8.0,
+     {
+      "m": {
+       "forearms": 1,
+       "traps_lats": 1,
+       "biceps": 0.5
+      },
+      "cues": [
+       "Hang two towels over the bar",
+       "Grip the towels hard",
+       "Pull up as normal"
+      ]
+     }
+    ],
+    [
+     "switchgrip_pullup",
+     "Switch-Grip Pull-up",
+     8.5,
+     {
+      "cues": [
+       "At the top, switch hands in the air",
+       "Overhand to underhand",
+       "Catch and lower"
+      ]
+     }
+    ],
+    [
+     "around_the_world_pullup",
+     "Around-the-World Pull-up",
+     9.5,
+     {
+      "cues": [
+       "Pull to one hand, then across",
+       "Trace a circle with the chin",
+       "Lower on the other side"
+      ]
+     }
+    ],
+    [
+     "clap_pullup",
+     "Clap Pull-up",
+     13.0,
+     {
+      "contra": [
+       "IMPACT"
+      ],
+      "cues": [
+       "Explode high enough to let go",
+       "Clap and re-grip",
+       "Learn explosive pull-ups first"
+      ]
+     }
+    ]
+   ],
+   "only": "Pull-up variations need a bar."
+  },
+  {
+   "chain": "pull_home",
+   "name": "Home Pulling (no bar)",
+   "slot": "V_PULL",
+   "m": {
+    "traps_lats": 1,
+    "biceps": 0.5
+   },
+   "cues": [
+    "No bar yet? These build the same muscles",
+    "Squeeze the shoulder blades every rep",
+    "A cheap doorway bar unlocks the full pull-up ladder"
+   ],
+   "steps": [
+    [
+     "prone_lat_pulldown",
+     "Prone Lat Pull-down",
+     0.5,
+     {
+      "cues": [
+       "Lie face down, arms overhead",
+       "Lift the arms and pull elbows to the ribs",
+       "Squeeze at the bottom, reach back out"
+      ]
+     }
+    ],
+    [
+     "reverse_snow_angels",
+     "Reverse Snow Angels",
+     1.0,
+     {
+      "m": {
+       "traps_lats": 1,
+       "erector_spinae": 0.5
+      },
+      "cues": [
+       "Face down, arms by the hips",
+       "Sweep the arms overhead off the floor",
+       "Sweep back slowly"
+      ]
+     }
+    ],
+    [
+     "back_widow",
+     "Back Widow",
+     1.6,
+     {
+      "m": {
+       "traps_lats": 1,
+       "erector_spinae": 0.5
+      },
+      "cues": [
+       "Lie on your back, knees bent",
+       "Drive elbows into the floor",
+       "Lift the upper back up off the floor"
+      ]
+     }
+    ],
+    [
+     "floor_slide_pulldown",
+     "Floor Slide Pull",
+     3.0,
+     {
+      "eq": [
+       "FLOOR_SMOOTH"
+      ],
+      "cues": [
+       "Lie face down on a smooth floor, hands on towels ahead",
+       "Pull your body forward to the hands",
+       "Elbows in, chest up"
+      ]
+     }
+    ],
+    [
+     "band_lat_pulldown",
+     "Band Lat Pull-down",
+     3.5,
+     {
+      "eq": [
+       "BANDS"
+      ],
+      "alt": [
+       "floor_slide_pulldown"
+      ],
+      "cues": [
+       "Anchor the band high (door anchor)",
+       "Kneel and pull the elbows to the ribs",
+       "Control the way back"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "muscle_up",
+   "name": "Muscle-up",
+   "slot": "SKILL",
+   "m": {
+    "traps_lats": 1,
+    "triceps": 1,
+    "pectoralis": 0.5,
+    "biceps": 0.5
+   },
+   "eq": [
+    "PULLUP_BAR"
+   ],
+   "contra": [
+    "ELBOW",
+    "SHOULDER"
+   ],
+   "only": "Muscle-ups need a bar or rings.",
+   "cues": [
+    "Pull high and fast, chest to the bar",
+    "Lean the shoulders over the bar",
+    "Press out to a straight-arm support"
+   ],
+   "steps": [
+    [
+     "mu_negative",
+     "Muscle-up Negative",
+     "r20",
+     {
+      "sheet": "MU Neg",
+      "pre": [
+       "c2b_pullup",
+       "dip"
+      ]
+     }
+    ],
+    [
+     "kipping_muscle_up",
+     "Kipping Muscle-up",
+     "r21",
+     {
+      "sheet": "Kipping MU"
+     }
+    ],
+    [
+     "pullover",
+     "Pullover",
+     "r28",
+     {
+      "sheet": "Pullover"
+     }
+    ],
+    [
+     "muscle_up",
+     "Muscle-up",
+     "r30",
+     {
+      "sheet": "Muscle Up"
+     }
+    ],
+    [
+     "wide_muscle_up",
+     "Wide Muscle-up",
+     "r31",
+     {
+      "sheet": "Wide Muscle Up"
+     }
+    ],
+    [
+     "strict_bar_muscle_up",
+     "Strict Bar Muscle-up",
+     "r32",
+     {
+      "sheet": "Strict Bar MU"
+     }
+    ],
+    [
+     "l_sit_muscle_up",
+     "L-Sit Muscle-up",
+     "r33",
+     {
+      "sheet": "L-Sit Muscle Up"
+     }
+    ],
+    [
+     "oa_straight_muscle_up",
+     "One-Arm Straight Muscle-up",
+     "r43",
+     {
+      "sheet": "OA Straight MU"
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "ring_pullup",
+   "name": "Ring Pull-up",
+   "slot": "V_PULL",
+   "m": {
+    "traps_lats": 1,
+    "biceps": 0.5,
+    "lower_abs": 0.5
+   },
+   "eq": [
+    "RINGS_STRAPS"
+   ],
+   "cues": [
+    "Let the rings rotate naturally",
+    "Pull the rings to the armpits",
+    "Lower to full hang"
+   ],
+   "steps": [
+    [
+     "ring_l_sit_pullup",
+     "Ring L-Sit Pull-up",
+     "r14",
+     {
+      "sheet": "Ring L-Sit Pull Up",
+      "alt": [
+       "l_sit_pullup"
+      ]
+     }
+    ],
+    [
+     "ring_wide_pullup",
+     "Ring Wide Pull-up",
+     "r35",
+     {
+      "sheet": "Ring Wide Pull Up",
+      "alt": [
+       "wide_pullup"
+      ]
+     }
+    ],
+    [
+     "ring_wide_l_pullup",
+     "Ring Wide L-Sit Pull-up",
+     "r36",
+     {
+      "sheet": "Ring Wide L-Pull Up",
+      "alt": [
+       "l_sit_pullup"
+      ]
+     }
+    ]
+   ],
+   "only": "Ring pull-ups need rings."
+  },
+  {
+   "chain": "row",
+   "name": "Row",
+   "slot": "H_PULL",
+   "m": {
+    "traps_lats": 1,
+    "biceps": 0.5,
+    "erector_spinae": 0.5
+   },
+   "eq": [
+    "TABLE"
+   ],
+   "cues": [
+    "Under a sturdy table, low bar or rings",
+    "Body straight, heels on the floor",
+    "Pull the chest to the edge, squeeze the shoulder blades"
+   ],
+   "steps": [
+    [
+     "vertical_row",
+     "Vertical Row",
+     "r8",
+     {
+      "sheet": "Vertical Row",
+      "alt": [
+       "towel_door_row"
+      ],
+      "anim": 1
+     }
+    ],
+    [
+     "incline_row",
+     "Incline Row",
+     "r9",
+     {
+      "sheet": "Incline Row",
+      "alt": [
+       "towel_door_row"
+      ],
+      "anim": 1
+     }
+    ],
+    [
+     "row",
+     "Row",
+     "r10",
+     {
+      "sheet": "Row",
+      "alt": [
+       "towel_door_row"
+      ],
+      "anim": 1
+     }
+    ],
+    [
+     "wide_row",
+     "Wide Row",
+     "r11",
+     {
+      "sheet": "Wide Row",
+      "alt": [
+       "towel_door_row"
+      ],
+      "anim": 1,
+      "video": "2tUV4_Yjdwo"
+     }
+    ],
+    [
+     "archer_row",
+     "Archer Row",
+     "r19",
+     {
+      "sheet": "Archer Row",
+      "alt": [
+       "towel_door_row_one_arm"
+      ]
+     }
+    ],
+    [
+     "archer_in_row",
+     "Archer-In Row",
+     "r28",
+     {
+      "sheet": "Archer-In Row",
+      "alt": [
+       "towel_door_row_one_arm"
+      ]
+     }
+    ],
+    [
+     "straddle_oa_row",
+     "Straddle One-Arm Row",
+     "r29",
+     {
+      "sheet": "Str OA Row",
+      "alt": [
+       "towel_door_row_one_arm"
+      ]
+     }
+    ],
+    [
+     "one_arm_row",
+     "One-Arm Row",
+     "r30",
+     {
+      "sheet": "One Arm Row",
+      "alt": [
+       "towel_door_row_one_arm"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "row_home",
+   "name": "Door Row",
+   "slot": "H_PULL",
+   "m": {
+    "traps_lats": 1,
+    "biceps": 0.5
+   },
+   "cues": [
+    "Towel or sheet looped round both handles of a closed door",
+    "Make sure the door opens away from you and the latch is shut",
+    "Lean back, pull the chest to the door"
+   ],
+   "steps": [
+    [
+     "towel_door_row",
+     "Towel Door Row",
+     1.5,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "towel_door_row_steep",
+     "Steep Towel Door Row",
+     2.5,
+     {
+      "cues": [
+       "Walk the feet closer to the door",
+       "Lean back further, body straight",
+       "Pull the chest to the hands"
+      ]
+     }
+    ],
+    [
+     "towel_door_row_pause",
+     "Paused Towel Door Row",
+     3.5,
+     {
+      "cues": [
+       "Steep angle, pull all the way in",
+       "Hold 2 seconds at the top",
+       "Lower over 3 seconds"
+      ]
+     }
+    ],
+    [
+     "archer_towel_door_row",
+     "Archer Towel Door Row",
+     4.5,
+     {
+      "cues": [
+       "One hand pulls, the other only guides",
+       "Keep the hips square to the door",
+       "Switch sides each set"
+      ],
+      "metric": "REPS_PER_SIDE"
+     }
+    ],
+    [
+     "towel_door_row_one_arm",
+     "One-Arm Towel Door Row",
+     6.0,
+     {
+      "cues": [
+       "One hand on the towel",
+       "Don't rotate the torso",
+       "Walk the feet closer to make it harder"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "front_lever",
+   "name": "Front Lever",
+   "slot": "SKILL",
+   "m": {
+    "traps_lats": 1,
+    "lower_abs": 1,
+    "transversus": 0.5
+   },
+   "metric": "HOLD",
+   "eq": [
+    "PULLUP_BAR"
+   ],
+   "only": "Levers need something to hang from.",
+   "cues": [
+    "Arms straight, pull the bar down to the hips",
+    "Hips level with the shoulders",
+    "Squeeze glutes, point the toes"
+   ],
+   "steps": [
+    [
+     "l_hang",
+     "L-Hang",
+     "r14",
+     {
+      "sheet": "L-Hang"
+     }
+    ],
+    [
+     "tuck_front_lever",
+     "Tuck Front Lever",
+     "r19",
+     {
+      "sheet": "Tuck Font Lever"
+     }
+    ],
+    [
+     "front_lever_negative",
+     "Front Lever Negative",
+     9.0,
+     {
+      "metric": "REPS",
+      "cues": [
+       "From an inverted hang",
+       "Lower slowly through the lever",
+       "Keep the body rigid"
+      ]
+     }
+    ],
+    [
+     "adv_tuck_front_lever",
+     "Advanced Tuck Front Lever",
+     "r28",
+     {
+      "sheet": "Adv Tuck Front Lever",
+      "video": "D-dOt8Ey5Ig"
+     }
+    ],
+    [
+     "one_leg_front_lever",
+     "One-Leg Front Lever",
+     "r35",
+     {
+      "sheet": "One Leg Front Lever"
+     }
+    ],
+    [
+     "straddle_front_lever",
+     "Straddle Front Lever",
+     "r36",
+     {
+      "sheet": "Straddle Font Lever"
+     }
+    ],
+    [
+     "front_lever",
+     "Front Lever",
+     "r37",
+     {
+      "sheet": "Front Lever",
+      "video": "7jGhQ2N7UeM"
+     }
+    ],
+    [
+     "fl_to_inverted",
+     "Front Lever to Inverted",
+     "r41",
+     {
+      "sheet": "FL to Inverted",
+      "metric": "REPS"
+     }
+    ],
+    [
+     "hanging_pull_fl_to_inverted",
+     "Hanging Pull Front Lever to Inverted",
+     "r42",
+     {
+      "sheet": "Hanging Pull FL to Inv",
+      "metric": "REPS"
+     }
+    ],
+    [
+     "pull_360",
+     "360° Pull",
+     "r43",
+     {
+      "sheet": "360° Pull",
+      "metric": "REPS"
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "fl_row",
+   "name": "Front Lever Row",
+   "slot": "H_PULL",
+   "m": {
+    "traps_lats": 1,
+    "lower_abs": 1,
+    "biceps": 0.5
+   },
+   "eq": [
+    "PULLUP_BAR"
+   ],
+   "only": "Front lever rows need a bar or rings.",
+   "cues": [
+    "Hold the lever shape",
+    "Pull the bar to the hips",
+    "Lower back to straight arms"
+   ],
+   "steps": [
+    [
+     "tuck_ice_cream_maker",
+     "Tuck Ice Cream Maker",
+     "r35",
+     {
+      "sheet": "Tuck ICM",
+      "pre": [
+       "tuck_front_lever"
+      ]
+     }
+    ],
+    [
+     "tuck_fl_row",
+     "Tuck Front Lever Row",
+     "r36",
+     {
+      "sheet": "Tuck FL Row"
+     }
+    ],
+    [
+     "adv_tuck_fl_row",
+     "Advanced Tuck Front Lever Row",
+     "r37",
+     {
+      "sheet": "Adv Tuck FL Row"
+     }
+    ],
+    [
+     "straddle_fl_row",
+     "Straddle Front Lever Row",
+     "r41",
+     {
+      "sheet": "Straddle FL Row"
+     }
+    ],
+    [
+     "front_lever_row",
+     "Front Lever Row",
+     "r42",
+     {
+      "sheet": "Front Lever Row"
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "back_lever",
+   "name": "Back Lever",
+   "slot": "SKILL",
+   "m": {
+    "traps_lats": 1,
+    "biceps": 1,
+    "pectoralis": 0.5,
+    "erector_spinae": 0.5
+   },
+   "metric": "HOLD",
+   "eq": [
+    "PULLUP_BAR"
+   ],
+   "contra": [
+    "SHOULDER",
+    "ELBOW"
+   ],
+   "only": "Levers need something to hang from.",
+   "cues": [
+    "Rings or bar, arms straight",
+    "Shoulders pulled down and back",
+    "Lean forward until the body is level"
+   ],
+   "steps": [
+    [
+     "inverted_hang",
+     "Inverted Hang",
+     0.8,
+     {
+      "cues": [
+       "Hang upside down, legs straight up",
+       "Arms straight",
+       "Breathe and hold"
+      ]
+     }
+    ],
+    [
+     "german_hang",
+     "German Hang",
+     "r8",
+     {
+      "sheet": "German Hang",
+      "cues": [
+       "Pass the legs through to hang behind",
+       "Go only as deep as it's comfortable",
+       "Feet on the floor to start"
+      ]
+     }
+    ],
+    [
+     "tuck_skin_the_cat",
+     "Tuck Skin the Cat",
+     "r9",
+     {
+      "sheet": "Tuck Skin the Cat",
+      "metric": "REPS"
+     }
+    ],
+    [
+     "adv_tuck_skin_the_cat",
+     "Advanced Tuck Skin the Cat",
+     "r10",
+     {
+      "sheet": "Adv Tuck Skin the Cat",
+      "metric": "REPS"
+     }
+    ],
+    [
+     "pike_skin_the_cat",
+     "Pike Skin the Cat",
+     "r11",
+     {
+      "sheet": "Pike Skin the Cat",
+      "metric": "REPS"
+     }
+    ],
+    [
+     "tuck_back_lever",
+     "Tuck Back Lever",
+     "r14",
+     {
+      "sheet": "Tuck Back Lever"
+     }
+    ],
+    [
+     "adv_tuck_back_lever",
+     "Advanced Tuck Back Lever",
+     "r15",
+     {
+      "sheet": "Adv Tuck Back Lever"
+     }
+    ],
+    [
+     "one_leg_back_lever",
+     "One-Leg Back Lever",
+     "r30",
+     {
+      "sheet": "One Leg Back Lever"
+     }
+    ],
+    [
+     "straddle_back_lever",
+     "Straddle Back Lever",
+     "r31",
+     {
+      "sheet": "Straddle Back Lever"
+     }
+    ],
+    [
+     "back_lever",
+     "Back Lever",
+     "r32",
+     {
+      "sheet": "Back Lever"
+     }
+    ],
+    [
+     "back_lever_pullout",
+     "Back Lever Pullout",
+     "r33",
+     {
+      "sheet": "Back Lever Pullout",
+      "metric": "REPS"
+     }
+    ],
+    [
+     "german_hang_pullout",
+     "German Hang Pullout",
+     "r45",
+     {
+      "sheet": "German Hang Pullout",
+      "metric": "REPS"
+     }
+    ],
+    [
+     "bent_arm_pullup_to_bl",
+     "Bent-Arm Pull-up to Back Lever",
+     "r46",
+     {
+      "sheet": "Bent Arm Pull Up to BL",
+      "metric": "REPS"
+     }
+    ],
+    [
+     "hs_lower_to_bl",
+     "Handstand Lower to Back Lever",
+     "r47",
+     {
+      "sheet": "Handstand Lower to BL",
+      "metric": "REPS",
+      "pre": [
+       "handstand"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "iron_cross",
+   "name": "Iron Cross",
+   "slot": "SKILL",
+   "m": {
+    "traps_lats": 1,
+    "pectoralis": 1,
+    "biceps": 1,
+    "deltoids": 0.5
+   },
+   "metric": "HOLD",
+   "eq": [
+    "RINGS_STRAPS"
+   ],
+   "contra": [
+    "SHOULDER",
+    "ELBOW"
+   ],
+   "only": "Crosses are rings-only.",
+   "cues": [
+    "Only with strong, healthy elbows",
+    "Rings turned out, arms dead straight",
+    "Use bands for assistance"
+   ],
+   "steps": [
+    [
+     "iron_cross_progression",
+     "Iron Cross Progression",
+     "r45",
+     {
+      "sheet": "Iron Cross Progression",
+      "pre": [
+       "back_lever",
+       "one_leg_front_lever",
+       "rto_75_dip",
+       "ring_strap_hspu",
+       "adv_tuck_planche"
+      ]
+     }
+    ],
+    [
+     "assisted_iron_cross",
+     "Assisted Iron Cross",
+     17.6,
+     {
+      "cues": [
+       "Feet on a box or band under them",
+       "Lower into the cross",
+       "Take weight off as you get stronger"
+      ]
+     }
+    ],
+    [
+     "iron_cross",
+     "Iron Cross",
+     "r46",
+     {
+      "sheet": "Iron Cross"
+     }
+    ],
+    [
+     "iron_cross_to_bl",
+     "Iron Cross to Back Lever",
+     "r47",
+     {
+      "sheet": "Iron Cross to BL",
+      "metric": "REPS"
+     }
+    ],
+    [
+     "victorian_cross",
+     "Victorian Cross",
+     20.0,
+     {}
+    ]
+   ]
+  },
+  {
+   "chain": "biceps",
+   "name": "Biceps",
+   "slot": "H_PULL",
+   "m": {
+    "biceps": 1,
+    "forearms": 0.5
+   },
+   "cues": [
+    "Elbows stay still by your sides",
+    "Squeeze at the top",
+    "Slow on the way down"
+   ],
+   "steps": [
+    [
+     "towel_curl",
+     "Towel Isometric Curl",
+     1.0,
+     {
+      "metric": "HOLD",
+      "cues": [
+       "Stand on the middle of a towel",
+       "Curl up against it as hard as you can",
+       "Hold the squeeze"
+      ]
+     }
+    ],
+    [
+     "table_curl",
+     "Table-edge Bodyweight Curl",
+     4.0,
+     {
+      "eq": [
+       "TABLE"
+      ],
+      "alt": [
+       "towel_curl"
+      ],
+      "cues": [
+       "Underhand grip on a sturdy table edge",
+       "Lean back, body straight",
+       "Curl the body up with the biceps"
+      ]
+     }
+    ],
+    [
+     "ring_curl",
+     "Ring Curl",
+     6.0,
+     {
+      "eq": [
+       "RINGS_STRAPS"
+      ],
+      "alt": [
+       "table_curl"
+      ],
+      "cues": [
+       "Lean back, palms up",
+       "Curl the rings to the forehead",
+       "Elbows stay high"
+      ]
+     }
+    ],
+    [
+     "pelican_pushup",
+     "Pelican Curl",
+     12.0,
+     {
+      "eq": [
+       "RINGS_STRAPS"
+      ],
+      "contra": [
+       "ELBOW",
+       "SHOULDER"
+      ],
+      "only": "Pelican curls need rings.",
+      "cues": [
+       "Face down on rings, arms behind",
+       "Lower with straight arms, then curl up",
+       "Advanced: biceps tendon load"
+      ]
+     }
+    ]
+   ]
+  }
+ ]
+}

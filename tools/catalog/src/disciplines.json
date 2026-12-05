@@ -1,0 +1,895 @@
+{
+ "family": "RUN",
+ "chains": [
+  {
+   "chain": "run",
+   "name": "Running",
+   "family": "RUN",
+   "slot": "RUN",
+   "m": {
+    "quadriceps": 0.5,
+    "calves": 1,
+    "hamstrings": 0.5,
+    "glutes": 0.5
+   },
+   "metric": "DISTANCE_TIME",
+   "contra": [
+    "IMPACT"
+   ],
+   "cues": [
+    "Easy pace: you could hold a conversation",
+    "Short, quick steps, land under the hips",
+    "Walk breaks are part of the plan, not failure"
+   ],
+   "steps": [
+    [
+     "jogging",
+     "Jogging (run/walk)",
+     1.5,
+     {
+      "goal": 600,
+      "anim": 1,
+      "cues": [
+       "Alternate jogging and walking",
+       "Bouts get longer each session",
+       "Goal: 10 minutes non-stop"
+      ]
+     }
+    ],
+    [
+     "run_3k",
+     "3 km",
+     3.0,
+     {
+      "goal": 1200,
+      "cues": [
+       "About 20 minutes non-stop",
+       "Keep the easy pace",
+       "Finish feeling you could do more"
+      ]
+     }
+    ],
+    [
+     "run_5k",
+     "5 km",
+     4.5,
+     {
+      "goal": 1800,
+      "cues": [
+       "About 30 minutes non-stop",
+       "Same easy pace, longer",
+       "Optional: time trial when the app says"
+      ]
+     }
+    ],
+    [
+     "run_10k",
+     "10 km",
+     7.0,
+     {
+      "goal": 3600
+     }
+    ],
+    [
+     "half_marathon",
+     "Half Marathon",
+     10.0,
+     {
+      "goal": 7200,
+      "cues": [
+       "Long run once a week",
+       "Fuel and water on runs over an hour",
+       "Weekly volume grows slowly"
+      ]
+     }
+    ],
+    [
+     "marathon",
+     "Marathon",
+     13.0,
+     {
+      "goal": 14400,
+      "cues": [
+       "Long run builds towards 3 hours",
+       "Practise race-day food",
+       "Rest weeks matter"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "stances",
+   "name": "Stances",
+   "family": "MARTIAL",
+   "slot": "MARTIAL",
+   "m": {
+    "quadriceps": 1,
+    "glutes": 0.5,
+    "calves": 0.5
+   },
+   "metric": "HOLD",
+   "cues": [
+    "Weight where the stance says",
+    "Back straight, eyes forward",
+    "Breathe slowly"
+   ],
+   "steps": [
+    [
+     "one_leg_stand",
+     "One-Leg Stand",
+     0.5,
+     {
+      "metric": "HOLD_PER_SIDE",
+      "anim": 1
+     }
+    ],
+    [
+     "front_stance",
+     "Front Stance",
+     1.0,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "combat_stance",
+     "Combat Stance",
+     1.2,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "back_stance",
+     "Back Stance",
+     1.5,
+     {}
+    ],
+    [
+     "crouch_stance",
+     "Crouch Stance",
+     2.0,
+     {}
+    ],
+    [
+     "cross_stance",
+     "Cross Stance",
+     2.5,
+     {}
+    ],
+    [
+     "rider_stance",
+     "Horse-Rider Stance",
+     3.0,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "kata",
+     "Kata",
+     5.0,
+     {
+      "metric": "ROUNDS",
+      "cues": [
+       "A fixed sequence of moves",
+       "Precision first, then speed",
+       "Learn one from a club or video"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "strikes",
+   "name": "Punches",
+   "family": "MARTIAL",
+   "slot": "MARTIAL",
+   "m": {
+    "deltoids": 1,
+    "pectoralis": 0.5,
+    "obliques": 0.5,
+    "calves": 0.5
+   },
+   "cues": [
+    "Hands back to guard after every punch",
+    "Turn the hip and the back foot",
+    "Snap, don't push"
+   ],
+   "steps": [
+    [
+     "jab",
+     "Jab",
+     0.8,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "straight_punch",
+     "Straight (Cross)",
+     1.2,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "hook_punch",
+     "Hook",
+     1.8,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "shadow_boxing",
+     "Shadow Boxing",
+     3.0,
+     {
+      "metric": "ROUNDS",
+      "anim": 1,
+      "cues": [
+       "Move and punch in combinations",
+       "Keep the guard up",
+       "Rounds with short rests"
+      ]
+     }
+    ],
+    [
+     "boxing_bag",
+     "Boxing Bag",
+     4.0,
+     {
+      "metric": "ROUNDS",
+      "eq": [
+       "BAG"
+      ],
+      "alt": [
+       "shadow_boxing"
+      ],
+      "cues": [
+       "Wrap your hands",
+       "Punch through the bag, not at it",
+       "Move around it"
+      ]
+     }
+    ],
+    [
+     "sparring",
+     "Sparring",
+     7.0,
+     {
+      "metric": "ROUNDS",
+      "only": "Sparring needs a club, a coach and a partner.",
+      "safety": "Only spar under a coach with proper gear.",
+      "cues": [
+       "Light contact to start",
+       "Mouthguard and headgear",
+       "Control over power"
+      ]
+     }
+    ],
+    [
+     "tournament",
+     "Tournament",
+     10.0,
+     {
+      "metric": "ROUNDS",
+      "only": "Competing happens through a club.",
+      "safety": "Enter only through your club.",
+      "cues": [
+       "Your coach decides when you're ready",
+       "Mark it done once you've competed",
+       "Recover properly afterwards"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "kicks",
+   "name": "Kicks",
+   "family": "MARTIAL",
+   "slot": "MARTIAL",
+   "m": {
+    "quadriceps": 1,
+    "glutes": 1,
+    "obliques": 0.5,
+    "hamstrings": 0.5
+   },
+   "metric": "REPS_PER_SIDE",
+   "contra": [
+    "KNEE"
+   ],
+   "cues": [
+    "Chamber the knee first",
+    "Pivot on the standing foot",
+    "Re-chamber before landing"
+   ],
+   "steps": [
+    [
+     "front_kick_45",
+     "45° Front Kick",
+     1.5,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "front_kick",
+     "Front Snap Kick",
+     2.5,
+     {}
+    ],
+    [
+     "front_kick_90",
+     "90° Front Kick",
+     3.0,
+     {}
+    ],
+    [
+     "side_kick_45",
+     "45° Side Kick",
+     3.0,
+     {}
+    ],
+    [
+     "roundhouse_kick",
+     "Roundhouse Kick",
+     4.0,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "side_kick_90",
+     "90° Side Kick",
+     5.0,
+     {}
+    ],
+    [
+     "wheel_kick",
+     "Wheel Kick",
+     8.0,
+     {
+      "cues": [
+       "Spin on the front foot",
+       "Heel sweeps through the target",
+       "Spot the target over the shoulder"
+      ]
+     }
+    ],
+    [
+     "tornado_kick",
+     "Tornado Kick",
+     10.0,
+     {
+      "contra": [
+       "KNEE",
+       "IMPACT"
+      ],
+      "pre": [
+       "roundhouse_kick",
+       "wheel_kick"
+      ],
+      "cues": [
+       "Spin, jump, roundhouse",
+       "Learn on a soft mat",
+       "Land on the kicking leg's side"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "acro",
+   "name": "Acrobatics",
+   "family": "ACRO",
+   "slot": "ACRO",
+   "m": {
+    "transversus": 1,
+    "deltoids": 0.5,
+    "quadriceps": 0.5
+   },
+   "metric": "SKILL_ATTEMPTS",
+   "contra": [
+    "IMPACT"
+   ],
+   "cues": [
+    "Soft surface: grass or mats, never concrete",
+    "Each attempt counts only if it's clean and controlled",
+    "Stop when tired; that's when injuries happen"
+   ],
+   "steps": [
+    [
+     "learning_to_fall",
+     "Learning to Fall",
+     1.0,
+     {
+      "contra": [],
+      "safety": "Practise on grass or a mat.",
+      "cues": [
+       "Tuck the chin",
+       "Round the back and roll",
+       "Slap the ground with the arms"
+      ]
+     }
+    ],
+    [
+     "forward_roll",
+     "Forward Roll",
+     2.0,
+     {
+      "pre": [
+       "learning_to_fall"
+      ],
+      "anim": 1,
+      "cues": [
+       "Hands down, chin tucked",
+       "Roll over the back of the shoulders, not the head",
+       "Stand up without hands"
+      ]
+     }
+    ],
+    [
+     "v_cartwheel",
+     "Cartwheel Prep (V-cartwheel)",
+     3.0,
+     {
+      "pre": [
+       "forward_roll"
+      ],
+      "cues": [
+       "Hands one after another along a line",
+       "Kick the legs over in a V shape",
+       "Land one foot at a time"
+      ]
+     }
+    ],
+    [
+     "cartwheel",
+     "Cartwheel",
+     4.0,
+     {
+      "pre": [
+       "v_cartwheel"
+      ],
+      "anim": 1,
+      "cues": [
+       "Hand, hand, foot, foot along a line",
+       "Legs straight and wide",
+       "Look at the hands"
+      ]
+     }
+    ],
+    [
+     "aerial_cartwheel",
+     "Aerial Cartwheel",
+     9.0,
+     {
+      "pre": [
+       "cartwheel",
+       "squat_jump"
+      ],
+      "safety": "Learn with a coach or spotter on mats.",
+      "cues": [
+       "Strong run-up and hurdle",
+       "Kick the back leg hard",
+       "Hands only near the ground at first"
+      ]
+     }
+    ],
+    [
+     "handspring",
+     "Front Handspring",
+     10.0,
+     {
+      "pre": [
+       "cartwheel",
+       "handstand"
+      ],
+      "safety": "Learn with a coach or spotter on mats.",
+      "cues": [
+       "Hurdle into a long handstand",
+       "Block through the shoulders",
+       "Land on both feet, arms up"
+      ]
+     }
+    ],
+    [
+     "front_flip",
+     "Front Flip",
+     12.0,
+     {
+      "pre": [
+       "forward_roll",
+       "tuck_jump",
+       "handspring"
+      ],
+      "safety": "Only with a coach, into a pit or onto thick mats first.",
+      "cues": [
+       "Jump up, not forward",
+       "Tuck tight and fast",
+       "Spot the landing"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "balance",
+   "name": "Balance & Agility",
+   "family": "ACRO",
+   "slot": "ACRO",
+   "m": {
+    "calves": 1,
+    "quadriceps": 0.5,
+    "glutes": 0.5
+   },
+   "cues": [
+    "Eyes on a fixed point",
+    "Light on the feet",
+    "Quality over speed"
+   ],
+   "steps": [
+    [
+     "jumping_jacks",
+     "Jumping Jacks",
+     0.5,
+     {
+      "contra": [
+       "IMPACT"
+      ],
+      "anim": 1
+     }
+    ],
+    [
+     "jump_rope",
+     "Jump Rope",
+     1.0,
+     {
+      "metric": "ROUNDS",
+      "eq": [
+       "JUMP_ROPE"
+      ],
+      "alt": [
+       "jumping_jacks"
+      ],
+      "contra": [
+       "IMPACT"
+      ],
+      "cues": [
+       "Wrists turn the rope",
+       "Small jumps, stay on the balls of the feet",
+       "Rounds of steady skipping"
+      ]
+     }
+    ],
+    [
+     "swallow_pose",
+     "Swallow Pose (Arabesque)",
+     1.5,
+     {
+      "metric": "HOLD_PER_SIDE",
+      "m": {
+       "glutes": 1,
+       "hamstrings": 0.5
+      },
+      "cues": [
+       "Stand on one leg",
+       "Tip forward, back leg up",
+       "Body like a T"
+      ]
+     }
+    ],
+    [
+     "skater_hops",
+     "Skater Hops",
+     2.0,
+     {
+      "metric": "REPS_PER_SIDE",
+      "contra": [
+       "IMPACT"
+      ],
+      "cues": [
+       "Leap sideways onto one foot",
+       "Stick the landing",
+       "Leap back"
+      ]
+     }
+    ],
+    [
+     "one_leg_jump_rope",
+     "One-Leg Jump Rope",
+     3.0,
+     {
+      "metric": "ROUNDS",
+      "eq": [
+       "JUMP_ROPE"
+      ],
+      "alt": [
+       "skater_hops"
+      ],
+      "contra": [
+       "IMPACT"
+      ]
+     }
+    ],
+    [
+     "slackline",
+     "Slackline",
+     4.0,
+     {
+      "metric": "SKILL_ATTEMPTS",
+      "eq": [
+       "SLACKLINE"
+      ],
+      "only": "Needs a slackline.",
+      "cues": [
+       "Low line, knee height",
+       "Bent knees, arms up",
+       "Count clean walks end to end"
+      ]
+     }
+    ],
+    [
+     "parkour",
+     "Parkour Basics",
+     8.0,
+     {
+      "metric": "SKILL_ATTEMPTS",
+      "pre": [
+       "forward_roll",
+       "box_jump"
+      ],
+      "contra": [
+       "IMPACT"
+      ],
+      "safety": "Start low and learn to roll out of landings.",
+      "cues": [
+       "Precision jumps, vaults, rolls",
+       "Low obstacles first",
+       "Land quietly"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "hang",
+   "name": "Hang & Grip",
+   "family": "GRIP",
+   "slot": "GRIP",
+   "m": {
+    "forearms": 1,
+    "traps_lats": 0.5
+   },
+   "metric": "HOLD",
+   "eq": [
+    "PULLUP_BAR"
+   ],
+   "cues": [
+    "Squeeze the bar hard",
+    "Shoulders slightly engaged",
+    "Breathe"
+   ],
+   "steps": [
+    [
+     "grip_squeeze",
+     "Towel Wring",
+     0.5,
+     {
+      "eq": [],
+      "metric": "REPS",
+      "cues": [
+       "Twist a wet or dry towel hard",
+       "Both directions",
+       "Or use a hand gripper"
+      ]
+     }
+    ],
+    [
+     "dead_hang",
+     "Dead Hang",
+     1.0,
+     {
+      "alt": [
+       "grip_squeeze"
+      ],
+      "anim": 1
+     }
+    ],
+    [
+     "monkey_bars",
+     "Monkey Bars",
+     4.0,
+     {
+      "metric": "REPS",
+      "only": "Needs monkey bars (a playground works).",
+      "cues": [
+       "Swing with the body",
+       "Reach and grab",
+       "Count bars crossed"
+      ]
+     }
+    ],
+    [
+     "fingertip_hang",
+     "Fingertip Hang",
+     6.0,
+     {
+      "alt": [
+       "fingertip_pushup"
+      ],
+      "contra": [
+       "WRIST"
+      ],
+      "cues": [
+       "Fingers only over the bar or a ledge",
+       "Feet on a chair to take weight",
+       "Short holds"
+      ]
+     }
+    ],
+    [
+     "rope_pullup",
+     "Rope Pull-up",
+     9.0,
+     {
+      "metric": "REPS",
+      "eq": [
+       "ROPE"
+      ],
+      "alt": [
+       "towel_pullup"
+      ],
+      "m": {
+       "forearms": 1,
+       "traps_lats": 1,
+       "biceps": 0.5
+      },
+      "only": "Needs a climbing rope."
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "climbing",
+   "name": "Climbing",
+   "family": "GRIP",
+   "slot": "GRIP",
+   "m": {
+    "forearms": 1,
+    "traps_lats": 1,
+    "biceps": 0.5
+   },
+   "metric": "SKILL_ATTEMPTS",
+   "cues": [
+    "Legs push, arms hold",
+    "Straight arms when you can",
+    "Count routes climbed cleanly"
+   ],
+   "steps": [
+    [
+     "gym_climbing",
+     "Climbing Gym",
+     4.0,
+     {
+      "eq": [
+       "CLIMB_WALL"
+      ],
+      "only": "Needs a climbing gym or wall.",
+      "safety": "Learn belaying or bouldering falls from staff."
+     }
+    ],
+    [
+     "rope_climbing",
+     "Rope Climb",
+     8.0,
+     {
+      "eq": [
+       "ROPE"
+      ],
+      "metric": "REPS",
+      "alt": [
+       "towel_pullup"
+      ],
+      "safety": "Climb down, never slide.",
+      "only": "Needs a climbing rope."
+     }
+    ],
+    [
+     "mountain_climbing",
+     "Outdoor Climbing",
+     10.0,
+     {
+      "eq": [
+       "CLIMB_WALL"
+      ],
+      "only": "Outdoor climbing needs gear and a guide or club.",
+      "safety": "Go with a guide or club."
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "warmup",
+   "name": "Warm-up",
+   "family": "WARMUP",
+   "slot": "WARMUP",
+   "m": {},
+   "metric": "REPS",
+   "cues": [
+    "Easy effort, just getting warm",
+    "Move through full range",
+    "5 minutes is enough"
+   ],
+   "steps": [
+    [
+     "shoulder_band_work",
+     "Shoulder Band Work",
+     0.1,
+     {
+      "sheet_video": "Vwn5hSf3WEg",
+      "cues": [
+       "Band or towel dislocates",
+       "Wide grip, straight arms",
+       "Slow circles over the head"
+      ]
+     }
+    ],
+    [
+     "squat_sky_reach",
+     "Squat Sky Reach",
+     0.1,
+     {
+      "sheet_video": "lbozu0DPcYI@42",
+      "cues": [
+       "Deep squat, hold the toes",
+       "Reach one arm up at a time",
+       "Stand up tall"
+      ]
+     }
+    ],
+    [
+     "wrist_prep",
+     "Wrist Prep",
+     0.1,
+     {
+      "sheet_video": "mSZWSQSSEjE",
+      "cues": [
+       "Circles and gentle leans",
+       "Fingers forward, sideways, back",
+       "Never into pain"
+      ]
+     }
+    ],
+    [
+     "bodyline_drills",
+     "Bodyline Drills",
+     0.1,
+     {
+      "cues": [
+       "Hollow and arch holds",
+       "Plank and reverse plank",
+       "20–30 seconds each"
+      ]
+     }
+    ],
+    [
+     "down_up_dog",
+     "Downward Dog to Upward Dog",
+     0.1,
+     {
+      "cues": [
+       "Hips high, push the floor away",
+       "Roll through to upward dog",
+       "Breathe with each move"
+      ]
+     }
+    ]
+   ]
+  }
+ ]
+}

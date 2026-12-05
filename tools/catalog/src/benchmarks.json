@@ -1,0 +1,115 @@
+[
+ {
+  "id": "sprint_60m",
+  "name": "60 m Sprint",
+  "slot": "SPRINT",
+  "male": [
+   10.0,
+   8.9,
+   8.0,
+   7.3
+  ],
+  "female": [
+   11.5,
+   10.2,
+   9.2,
+   8.3
+  ],
+  "ageModel": "sprint",
+  "note": "Hand-timed from a standing start adds about 0.2 s."
+ },
+ {
+  "id": "sprint_100m",
+  "name": "100 m Sprint",
+  "slot": "SPRINT",
+  "male": [
+   15.5,
+   13.5,
+   12.2,
+   11.2
+  ],
+  "female": [
+   18.0,
+   15.8,
+   14.2,
+   12.8
+  ],
+  "ageModel": "sprint",
+  "note": "Hand-timed from a standing start adds about 0.2 s."
+ },
+ {
+  "id": "sprint_200m",
+  "name": "200 m Sprint",
+  "slot": "SPRINT",
+  "male": [
+   32.0,
+   28.0,
+   25.0,
+   23.0
+  ],
+  "female": [
+   37.0,
+   32.5,
+   29.0,
+   26.0
+  ],
+  "ageModel": "sprint"
+ },
+ {
+  "id": "swim_50_free",
+  "name": "50 m Freestyle",
+  "slot": "SWIM",
+  "male": [
+   60.0,
+   45.0,
+   35.0,
+   28.0
+  ],
+  "female": [
+   68.0,
+   51.0,
+   40.0,
+   31.0
+  ],
+  "ageModel": "swim",
+  "note": "25 m pool, push start."
+ },
+ {
+  "id": "swim_100_free",
+  "name": "100 m Freestyle",
+  "slot": "SWIM",
+  "male": [
+   135.0,
+   100.0,
+   80.0,
+   63.0
+  ],
+  "female": [
+   150.0,
+   115.0,
+   92.0,
+   72.0
+  ],
+  "ageModel": "swim",
+  "note": "25 m pool, push start."
+ },
+ {
+  "id": "swim_400_free",
+  "name": "400 m Freestyle",
+  "slot": "SWIM",
+  "male": [
+   600.0,
+   450.0,
+   360.0,
+   290.0
+  ],
+  "female": [
+   660.0,
+   500.0,
+   400.0,
+   320.0
+  ],
+  "ageModel": "swim",
+  "note": "25 m pool, push start."
+ }
+]

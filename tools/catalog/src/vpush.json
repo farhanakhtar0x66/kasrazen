@@ -1,0 +1,788 @@
+{
+ "family": "PUSH",
+ "chains": [
+  {
+   "chain": "handstand",
+   "name": "Handstand",
+   "slot": "SKILL",
+   "m": {
+    "deltoids": 1,
+    "triceps": 0.5,
+    "transversus": 0.5,
+    "forearms": 0.5
+   },
+   "metric": "HOLD",
+   "contra": [
+    "WRIST",
+    "SHOULDER"
+   ],
+   "cues": [
+    "Push tall through the shoulders",
+    "Ribs in, glutes squeezed, one straight line",
+    "Balance with the fingers, not the arms"
+   ],
+   "steps": [
+    [
+     "wall_plank",
+     "Wall Plank",
+     "r8",
+     {
+      "sheet": "Wall Plank",
+      "anim": 1,
+      "cues": [
+       "Feet on the wall, hands on the floor",
+       "Walk the feet up only as high as you control",
+       "Push the floor away"
+      ]
+     }
+    ],
+    [
+     "wall_headstand",
+     "Wall Headstand",
+     "r9",
+     {
+      "sheet": "Wall Headstand",
+      "anim": 1,
+      "cues": [
+       "Hands and head make a triangle",
+       "Most weight on the hands, not the neck",
+       "Kick up gently against the wall"
+      ]
+     }
+    ],
+    [
+     "wall_handstand",
+     "Wall Handstand",
+     "r10",
+     {
+      "sheet": "Wall Handstand",
+      "anim": 1,
+      "cues": [
+       "Chest facing the wall works best",
+       "Hands a palm-width from the wall",
+       "Stay straight, don't bend at the hips"
+      ],
+      "video": "udZZb1mif_I"
+     }
+    ],
+    [
+     "handstand",
+     "Freestanding Handstand",
+     "r11",
+     {
+      "sheet": "Handstand",
+      "anim": 1,
+      "cues": [
+       "Kick up softly, many times",
+       "Fingers press to stop overbalancing",
+       "Learn to cartwheel out before you try"
+      ]
+     }
+    ],
+    [
+     "tuck_handstand",
+     "Tuck Handstand",
+     "r38",
+     {
+      "sheet": "Tuck Handstand"
+     }
+    ],
+    [
+     "oa_handstand_progression",
+     "One-Arm Handstand Progression",
+     "r39",
+     {
+      "sheet": "OA HS Progression",
+      "cues": [
+       "Shift weight over one hand",
+       "Lift the other to the fingertips",
+       "Wide straddle helps"
+      ]
+     }
+    ],
+    [
+     "straddle_oa_handstand",
+     "Straddle One-Arm Handstand",
+     "r41",
+     {
+      "sheet": "Straddle OA HS"
+     }
+    ],
+    [
+     "straight_oa_handstand",
+     "Straight One-Arm Handstand",
+     "r42",
+     {
+      "sheet": "Straight OA HS"
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "hspu",
+   "name": "Handstand Push-up",
+   "slot": "V_PUSH",
+   "m": {
+    "deltoids": 1,
+    "triceps": 1,
+    "pectoralis": 0.5
+   },
+   "contra": [
+    "WRIST",
+    "SHOULDER"
+   ],
+   "cues": [
+    "Hands just wider than shoulders",
+    "Head and hands make a tripod at the bottom",
+    "Press up and slightly back"
+   ],
+   "steps": [
+    [
+     "floor_shoulder_press",
+     "Kneeling Pike Press",
+     1.5,
+     {
+      "anim": 1,
+      "cues": [
+       "Hands down, knees down, hips high",
+       "Lower the head between the hands",
+       "Press back up"
+      ]
+     }
+    ],
+    [
+     "downward_dog_pushup",
+     "Downward Dog Push-up",
+     3.0,
+     {
+      "contra": [
+       "WRIST",
+       "SHOULDER"
+      ],
+      "m": {
+       "deltoids": 1,
+       "triceps": 1,
+       "pectoralis": 0.5
+      },
+      "cues": [
+       "Hips high, feet wide, hands shoulder-width",
+       "Bend the elbows to lower the head",
+       "Push the floor away"
+      ]
+     }
+    ],
+    [
+     "partial_pike_pushup",
+     "Partial Pike Push-up",
+     4.5,
+     {
+      "contra": [
+       "WRIST",
+       "SHOULDER"
+      ],
+      "m": {
+       "deltoids": 1,
+       "triceps": 1,
+       "pectoralis": 0.5
+      },
+      "cues": [
+       "Feet closer, hips over the shoulders",
+       "Lower halfway to the floor",
+       "Go deeper week by week"
+      ]
+     }
+    ],
+    [
+     "pike_pushup",
+     "Pike Push-up",
+     "r19",
+     {
+      "sheet": "Pike Push Up",
+      "anim": 1,
+      "cues": [
+       "Hips high, body an upside-down V",
+       "Lower the head in front of the hands",
+       "Press back up to straight arms"
+      ],
+      "video": "x7_I5SUAd00"
+     }
+    ],
+    [
+     "decline_pike_pushup",
+     "Decline Pike Push-up",
+     "r20",
+     {
+      "sheet": "Decline Pike PU",
+      "anim": 1,
+      "cues": [
+       "Feet on a chair, hips over the shoulders",
+       "Lower the head forward of the hands",
+       "More vertical = harder"
+      ]
+     }
+    ],
+    [
+     "wall_headstand_pushup_negative",
+     "Wall Headstand Push-up Negative",
+     "r24",
+     {
+      "sheet": "Wall HeS PU Neg"
+     }
+    ],
+    [
+     "wall_headstand_pushup",
+     "Wall Headstand Push-up",
+     "r25",
+     {
+      "sheet": "Wall HeS PU"
+     }
+    ],
+    [
+     "wall_hspu",
+     "Wall Handstand Push-up",
+     "r28",
+     {
+      "sheet": "Wall HS PU"
+     }
+    ],
+    [
+     "headstand_pushup",
+     "Headstand Push-up",
+     "r29",
+     {
+      "sheet": "Headstand PU",
+      "video": "t5yVzPOLS5U"
+     }
+    ],
+    [
+     "hspu",
+     "Freestanding Handstand Push-up",
+     "r30",
+     {
+      "sheet": "HS PU",
+      "pre": [
+       "handstand"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "ring_handstand",
+   "name": "Ring Handstand",
+   "slot": "SKILL",
+   "m": {
+    "deltoids": 1,
+    "triceps": 1,
+    "transversus": 0.5
+   },
+   "eq": [
+    "RINGS_STRAPS"
+   ],
+   "contra": [
+    "WRIST",
+    "SHOULDER"
+   ],
+   "cues": [
+    "Rings low, straps on the outside",
+    "Turn the rings out at the top",
+    "Squeeze the rings into the straps for stability"
+   ],
+   "steps": [
+    [
+     "ring_shoulder_stand",
+     "Ring Shoulder Stand",
+     "r32",
+     {
+      "sheet": "Ring Shld Stand",
+      "metric": "HOLD",
+      "alt": [
+       "wall_headstand"
+      ]
+     }
+    ],
+    [
+     "ring_handstand",
+     "Ring Handstand",
+     "r33",
+     {
+      "sheet": "Ring HS",
+      "metric": "HOLD",
+      "alt": [
+       "handstand"
+      ]
+     }
+    ],
+    [
+     "ring_wide_hspu",
+     "Ring Wide Handstand Push-up",
+     "r35",
+     {
+      "sheet": "Ring Wide HS PU",
+      "alt": [
+       "wall_hspu"
+      ]
+     }
+    ],
+    [
+     "ring_strap_hspu",
+     "Ring Strap Handstand Push-up",
+     "r36",
+     {
+      "sheet": "Ring Strap HS PU",
+      "alt": [
+       "wall_hspu"
+      ]
+     }
+    ],
+    [
+     "ring_hspu",
+     "Ring Handstand Push-up",
+     "r44",
+     {
+      "sheet": "Ring HS Push Up",
+      "alt": [
+       "hspu"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "dip",
+   "name": "Dip",
+   "slot": "DIP",
+   "m": {
+    "triceps": 1,
+    "pectoralis": 0.5,
+    "deltoids": 0.5
+   },
+   "eq": [
+    "PARALLEL_BARS"
+   ],
+   "contra": [
+    "SHOULDER"
+   ],
+   "cues": [
+    "Shoulders down, away from the ears",
+    "Lower until the shoulder is just below the elbow",
+    "Lean slightly forward, lock out at the top"
+   ],
+   "steps": [
+    [
+     "bench_dip",
+     "Bench Dip",
+     0.9,
+     {
+      "eq": [
+       "CHAIR_BENCH"
+      ],
+      "alt": [
+       "floor_dip"
+      ],
+      "anim": 1,
+      "cues": [
+       "Hands on a chair behind you",
+       "Keep the back close to the chair",
+       "Elbows point back, not out"
+      ]
+     }
+    ],
+    [
+     "support_hold",
+     "Support Hold",
+     "r8",
+     {
+      "sheet": "Sup Hold",
+      "metric": "HOLD",
+      "alt": [
+       "chair_support_hold"
+      ],
+      "anim": 1,
+      "cues": [
+       "Arms locked straight at your sides",
+       "Shoulders pushed down",
+       "Body still and tall"
+      ]
+     }
+    ],
+    [
+     "dip_negative",
+     "Dip Negative",
+     "r9",
+     {
+      "sheet": "Dip Neg",
+      "alt": [
+       "chair_dip_negative"
+      ],
+      "anim": 1,
+      "cues": [
+       "Jump to the top",
+       "Lower in 3–5 seconds",
+       "Step down and repeat"
+      ]
+     }
+    ],
+    [
+     "dip",
+     "Dip",
+     "r10",
+     {
+      "sheet": "Dip",
+      "alt": [
+       "chair_dip"
+      ],
+      "anim": 1
+     }
+    ],
+    [
+     "russian_dip",
+     "Russian Dip",
+     2.2,
+     {
+      "cues": [
+       "Lower to the elbows on the bars",
+       "Roll forward and back up",
+       "Smooth, no bouncing"
+      ]
+     }
+    ],
+    [
+     "tuck_l_sit_dip",
+     "Tuck L-Sit Dip",
+     "r11",
+     {
+      "sheet": "Tuck L-Sit Dip",
+      "m": {
+       "triceps": 1,
+       "lower_abs": 0.5,
+       "pectoralis": 0.5
+      }
+     }
+    ],
+    [
+     "l_sit_dip",
+     "L-Sit Dip",
+     "r12",
+     {
+      "sheet": "L-Sit Dip",
+      "m": {
+       "triceps": 1,
+       "lower_abs": 1,
+       "pectoralis": 0.5
+      }
+     }
+    ],
+    [
+     "bulgarian_dip",
+     "Bulgarian Dip",
+     "r26",
+     {
+      "sheet": "Bulgarian Dip",
+      "cues": [
+       "Hands wider than the bars, outside them",
+       "Go deep, chest stretched",
+       "Control the bottom"
+      ]
+     }
+    ],
+    [
+     "korean_dip",
+     "Korean Dip",
+     10.0,
+     {
+      "eq": [
+       "PULLUP_BAR"
+      ],
+      "alt": [
+       "chair_dip"
+      ],
+      "cues": [
+       "Bar behind you, hands behind the back",
+       "Lower until the arms are bent",
+       "Shoulder mobility first"
+      ]
+     }
+    ],
+    [
+     "cross_dip",
+     "Cross Dip",
+     12.0,
+     {
+      "cues": [
+       "Hands on two bars set very wide",
+       "Lower between them",
+       "Advanced shoulder load, warm up well"
+      ]
+     }
+    ],
+    [
+     "impossible_dip",
+     "Impossible Dip",
+     14.0,
+     {
+      "cues": [
+       "Lower until the forearms rest on the bars",
+       "Press back up from the forearms",
+       "Very hard on the elbows, go slowly"
+      ]
+     }
+    ]
+   ],
+   "only": "Deeper dip variations need bars; chair dips cover the basics."
+  },
+  {
+   "chain": "dip_home",
+   "name": "Chair Dip",
+   "slot": "DIP",
+   "m": {
+    "triceps": 1,
+    "pectoralis": 0.5,
+    "deltoids": 0.5
+   },
+   "contra": [
+    "SHOULDER"
+   ],
+   "cues": [
+    "Two sturdy chairs, backs facing in, test them first",
+    "Shoulders down, chest up",
+    "Control the way down"
+   ],
+   "steps": [
+    [
+     "floor_dip",
+     "Floor Dip",
+     0.8,
+     {
+      "cues": [
+       "Sit, hands behind you, fingers forward",
+       "Lift the hips",
+       "Bend and straighten the elbows"
+      ]
+     }
+    ],
+    [
+     "single_leg_floor_dip",
+     "Single-leg Floor Dip",
+     1.0,
+     {
+      "cues": [
+       "Floor dip with one leg straight out",
+       "Keep the hips up the whole time",
+       "Switch legs every set"
+      ]
+     }
+    ],
+    [
+     "chair_support_hold",
+     "Chair Support Hold",
+     1.2,
+     {
+      "eq": [
+       "CHAIR_BENCH"
+      ],
+      "metric": "HOLD",
+      "alt": [
+       "floor_dip"
+      ]
+     }
+    ],
+    [
+     "chair_dip_negative",
+     "Chair Dip Negative",
+     2.4,
+     {
+      "eq": [
+       "CHAIR_BENCH"
+      ],
+      "alt": [
+       "floor_dip"
+      ]
+     }
+    ],
+    [
+     "chair_dip",
+     "Chair Dip",
+     3.0,
+     {
+      "eq": [
+       "CHAIR_BENCH"
+      ],
+      "alt": [
+       "floor_dip"
+      ]
+     }
+    ],
+    [
+     "sphinx_pushup",
+     "Sphinx Push-up",
+     3.5,
+     {
+      "contra": [
+       "WRIST",
+       "ELBOW"
+      ],
+      "alt": [
+       "chair_dip"
+      ],
+      "cues": [
+       "Start on forearms, elbows under the shoulders",
+       "Press up until the arms are straight",
+       "Body stays in one straight line"
+      ]
+     }
+    ],
+    [
+     "tiger_bend_pushup",
+     "Tiger Bend Push-up",
+     6.0,
+     {
+      "contra": [
+       "WRIST",
+       "ELBOW"
+      ],
+      "cues": [
+       "From a push-up, lower onto the forearms",
+       "Push back up to straight arms",
+       "Start from the knees if needed"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "ring_dip",
+   "name": "Ring Dip",
+   "slot": "DIP",
+   "m": {
+    "triceps": 1,
+    "pectoralis": 1,
+    "deltoids": 0.5
+   },
+   "eq": [
+    "RINGS_STRAPS"
+   ],
+   "contra": [
+    "SHOULDER"
+   ],
+   "cues": [
+    "Rings close to the body",
+    "Turn the rings out at the top",
+    "Don't let the rings drift wide"
+   ],
+   "steps": [
+    [
+     "ring_support_hold",
+     "Ring Support Hold",
+     "r21",
+     {
+      "sheet": "Ring Sup Hold",
+      "metric": "HOLD",
+      "alt": [
+       "support_hold"
+      ]
+     }
+    ],
+    [
+     "rto_support_hold",
+     "RTO Support Hold",
+     "r22",
+     {
+      "sheet": "RTO Sup Hold",
+      "metric": "HOLD",
+      "alt": [
+       "support_hold"
+      ]
+     }
+    ],
+    [
+     "ring_dip_negative",
+     "Ring Dip Negative",
+     "r23",
+     {
+      "sheet": "Ring Dip Neg",
+      "alt": [
+       "dip_negative"
+      ]
+     }
+    ],
+    [
+     "ring_dip",
+     "Ring Dip",
+     "r24",
+     {
+      "sheet": "Ring Dip",
+      "alt": [
+       "dip"
+      ],
+      "video": "nN0Y_fcYFF0"
+     }
+    ],
+    [
+     "rto_dip",
+     "RTO Dip",
+     "r25",
+     {
+      "sheet": "RTO Dip",
+      "alt": [
+       "dip"
+      ]
+     }
+    ],
+    [
+     "ring_l_sit_dip",
+     "Ring L-Sit Dip",
+     "r32",
+     {
+      "sheet": "Ring L-Sit Dip",
+      "alt": [
+       "l_sit_dip"
+      ]
+     }
+    ],
+    [
+     "ring_wide_dip",
+     "Ring Wide Dip",
+     "r33",
+     {
+      "sheet": "Ring Wide Dip",
+      "alt": [
+       "bulgarian_dip"
+      ]
+     }
+    ],
+    [
+     "rto_45_dip",
+     "RTO 45° Dip",
+     "r34",
+     {
+      "sheet": "RTO 45° Dip",
+      "alt": [
+       "bulgarian_dip"
+      ]
+     }
+    ],
+    [
+     "rto_75_dip",
+     "RTO 75° Dip",
+     "r35",
+     {
+      "sheet": "RTO 75° Dip",
+      "only": "Deep turned-out ring dips have no bar equivalent."
+     }
+    ],
+    [
+     "rto_90_dip",
+     "RTO 90° Dip",
+     "r41",
+     {
+      "sheet": "RTO 90° Dip",
+      "only": "Deep turned-out ring dips have no bar equivalent.",
+      "video": "YEVNj_camq8"
+     }
+    ]
+   ],
+   "only": "Ring dips need rings."
+  }
+ ]
+}

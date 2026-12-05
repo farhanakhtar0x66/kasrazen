@@ -1,0 +1,688 @@
+{
+ "family": "SWIM",
+ "chains": [
+  {
+   "chain": "swim_warmup",
+   "name": "Swim Warm-up",
+   "family": "WARMUP",
+   "slot": "WARMUP",
+   "warmupFor": "SWIM",
+   "m": {},
+   "metric": "REPS",
+   "cues": [
+    "Easy effort",
+    "Loosen the shoulders before you get in",
+    "5–10 minutes"
+   ],
+   "steps": [
+    [
+     "arm_circles_dry",
+     "Arm Circles, Forward & Back",
+     0.1,
+     {
+      "range": [
+       10,
+       10
+      ],
+      "cues": [
+       "Big slow circles",
+       "Both directions",
+       "Then small fast ones"
+      ]
+     }
+    ],
+    [
+     "streamline_stretch",
+     "Streamline Stretch",
+     0.1,
+     {
+      "metric": "HOLD",
+      "range": [
+       20,
+       20
+      ],
+      "cues": [
+       "Hands stacked, arms squeeze the ears",
+       "Reach tall",
+       "Ribs down"
+      ]
+     }
+    ],
+    [
+     "easy_swim_100",
+     "Easy Swim, 100 m",
+     0.1,
+     {
+      "eq": [
+       "POOL"
+      ],
+      "only": "Swimming needs a pool or safe open water.",
+      "range": [
+       1,
+       2
+      ],
+      "cues": [
+       "Any stroke, very easy",
+       "Long and smooth",
+       "Breathe calmly"
+      ]
+     }
+    ],
+    [
+     "easy_kick_25",
+     "Easy Kick, 25 m",
+     0.1,
+     {
+      "eq": [
+       "POOL"
+      ],
+      "only": "Swimming needs a pool or safe open water.",
+      "range": [
+       2,
+       4
+      ],
+      "cues": [
+       "Kickboard or arms in front",
+       "Kick from the hips",
+       "Small fast kicks"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "swim_drills",
+   "name": "Swim Technique Drills",
+   "family": "SWIM",
+   "slot": "WARMUP",
+   "warmupFor": "SWIM",
+   "m": {
+    "traps_lats": 0.5,
+    "deltoids": 0.5
+   },
+   "metric": "REPS",
+   "eq": [
+    "POOL"
+   ],
+   "only": "Swimming needs a pool or safe open water.",
+   "range": [
+    2,
+    4
+   ],
+   "cues": [
+    "Slow and precise",
+    "25 m each",
+    "Rest at the wall between lengths"
+   ],
+   "steps": [
+    [
+     "bobbing_bubbles",
+     "Bobbing & Bubbles",
+     0.3,
+     {
+      "range": [
+       5,
+       10
+      ],
+      "cues": [
+       "Hold the wall in shallow water",
+       "Breathe in, sink, hum bubbles out",
+       "Come up and repeat"
+      ]
+     }
+    ],
+    [
+     "push_glide_drill",
+     "Push & Glide",
+     0.6,
+     {
+      "cues": [
+       "Push off the wall in streamline",
+       "Face down, glide as far as you can",
+       "Stand up when you slow"
+      ]
+     }
+    ],
+    [
+     "streamline_kick",
+     "Streamline Kick, 25 m",
+     1.0,
+     {
+      "m": {
+       "lower_abs": 1,
+       "glutes": 0.5,
+       "quadriceps": 0.5
+      },
+      "cues": [
+       "Arms in streamline",
+       "Kick from the hips, ankles loose",
+       "Breathe when you need to"
+      ]
+     }
+    ],
+    [
+     "side_kick",
+     "Side Kick, 25 m",
+     1.8,
+     {
+      "m": {
+       "lower_abs": 1,
+       "glutes": 0.5,
+       "quadriceps": 0.5
+      },
+      "cues": [
+       "On your side, bottom arm forward",
+       "Face looks down, rotate to breathe",
+       "Steady kick"
+      ]
+     }
+    ],
+    [
+     "catch_up",
+     "Catch-up Drill, 25 m",
+     2.2,
+     {
+      "cues": [
+       "One hand waits in front",
+       "The other arm strokes and touches it",
+       "Then switch"
+      ]
+     }
+    ],
+    [
+     "open_turn",
+     "Open Turn",
+     2.8,
+     {
+      "cues": [
+       "Touch with both hands",
+       "Tuck, turn and push off on your side",
+       "Glide before the first stroke"
+      ]
+     }
+    ],
+    [
+     "fingertip_drag",
+     "Fingertip Drag, 25 m",
+     3.0,
+     {
+      "cues": [
+       "High elbow on recovery",
+       "Fingertips skim the water",
+       "Relaxed hand"
+      ]
+     }
+    ],
+    [
+     "single_arm_free",
+     "Single-arm Freestyle, 25 m",
+     3.5,
+     {
+      "cues": [
+       "One arm strokes, other stays in front",
+       "Breathe to the working side",
+       "Switch arms each length"
+      ]
+     }
+    ],
+    [
+     "fist_drill",
+     "Fist Drill, 25 m",
+     4.0,
+     {
+      "cues": [
+       "Swim with closed fists",
+       "Feel the forearm catch water",
+       "Open hands for the last 5 m"
+      ]
+     }
+    ],
+    [
+     "bilateral_breathing",
+     "Bilateral Breathing, 25 m",
+     4.5,
+     {
+      "cues": [
+       "Breathe every third stroke",
+       "Exhale fully under water",
+       "Head turns, not lifts"
+      ]
+     }
+    ],
+    [
+     "sculling",
+     "Sculling, 25 m",
+     5.0,
+     {
+      "cues": [
+       "Arms in front, small figure-8 movements",
+       "Feel pressure on the palms",
+       "Pull-buoy or light kick"
+      ]
+     }
+    ],
+    [
+     "flip_turn",
+     "Flip Turn",
+     6.0,
+     {
+      "cues": [
+       "Last stroke, chin to chest, somersault",
+       "Feet plant on the wall, push off on the back",
+       "Rotate onto the front while gliding"
+      ]
+     }
+    ],
+    [
+     "underwater_dolphin",
+     "Underwater Dolphin Kick, 15 m",
+     7.0,
+     {
+      "m": {
+       "lower_abs": 1,
+       "glutes": 0.5,
+       "transversus": 0.5
+      },
+      "cues": [
+       "Streamline, undulate from the chest",
+       "Small, fast kicks",
+       "Surface before you need air"
+      ]
+     }
+    ],
+    [
+     "dive_start",
+     "Dive Start",
+     7.5,
+     {
+      "safety": "Deep water: only where you can stand or with a lifeguard present.",
+      "cues": [
+       "Deep end only, 2.7 m or more",
+       "Hands lead, enter through one hole",
+       "Shallow angle, then glide"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "swim",
+   "name": "Swimming",
+   "slot": "SWIM",
+   "m": {
+    "traps_lats": 1,
+    "deltoids": 0.5,
+    "transversus": 0.5
+   },
+   "metric": "DISTANCE_TIME",
+   "eq": [
+    "POOL"
+   ],
+   "only": "Swimming needs a pool or safe open water.",
+   "cues": [
+    "Breathe out under water, in when you turn",
+    "Long body, head in line",
+    "Rest at the wall between lengths"
+   ],
+   "steps": [
+    [
+     "swim_basics",
+     "Water Confidence",
+     0.3,
+     {
+      "metric": "SKILL_ATTEMPTS",
+      "cues": [
+       "Shallow end, hold the wall",
+       "Walk, then put your face in",
+       "Stay where you can stand"
+      ]
+     }
+    ],
+    [
+     "face_in_water",
+     "Face In & Bubbles",
+     0.5,
+     {
+      "metric": "SKILL_ATTEMPTS",
+      "cues": [
+       "Breathe in, face in, blow bubbles out",
+       "Count to five",
+       "Come up calmly"
+      ]
+     }
+    ],
+    [
+     "floating",
+     "Float on Front & Back",
+     0.7,
+     {
+      "metric": "SKILL_ATTEMPTS",
+      "cues": [
+       "Spread out like a star",
+       "Relax: lungs float you",
+       "Back: ears in the water, belly up"
+      ]
+     }
+    ],
+    [
+     "push_glide",
+     "Push & Glide",
+     0.9,
+     {
+      "metric": "SKILL_ATTEMPTS",
+      "cues": [
+       "Push off the wall in streamline",
+       "Glide face down",
+       "Stand up safely when you slow"
+      ]
+     }
+    ],
+    [
+     "kick_board",
+     "Kick with a Board",
+     1.1,
+     {
+      "goal": 100,
+      "m": {
+       "lower_abs": 1,
+       "glutes": 0.5,
+       "quadriceps": 0.5
+      },
+      "cues": [
+       "Hold the board's top edge",
+       "Kick from the hips",
+       "Toes pointed, small kicks"
+      ]
+     }
+    ],
+    [
+     "treading_water",
+     "Treading Water",
+     1.3,
+     {
+      "metric": "HOLD",
+      "range": [
+       20,
+       60
+      ],
+      "safety": "Deep water: only where you can stand or with a lifeguard present.",
+      "cues": [
+       "Upright, slow eggbeater or scissor kick",
+       "Hands scull back and forth",
+       "Stay calm and breathe"
+      ]
+     }
+    ],
+    [
+     "breaststroke",
+     "Breaststroke",
+     1.6,
+     {
+      "goal": 200,
+      "cues": [
+       "Pull, breathe, kick, glide",
+       "Feet turn out for the kick",
+       "Glide before the next stroke"
+      ]
+     }
+    ],
+    [
+     "front_crawl",
+     "Front Crawl, 200 m",
+     2.5,
+     {
+      "goal": 200,
+      "anim": 1,
+      "cues": [
+       "Long body, face down",
+       "Rotate to breathe",
+       "Exhale fully under water"
+      ]
+     }
+    ],
+    [
+     "front_crawl_400",
+     "Front Crawl, 400 m",
+     3.2,
+     {
+      "goal": 400,
+      "cues": [
+       "Steady, even pace",
+       "Breathe every 2 or 3 strokes",
+       "Long reach, full push back"
+      ]
+     }
+    ],
+    [
+     "backstroke",
+     "Backstroke",
+     3.6,
+     {
+      "goal": 400,
+      "cues": [
+       "Ears in the water, eyes up",
+       "Pinkie enters first",
+       "Steady kick, rotate the shoulders"
+      ]
+     }
+    ],
+    [
+     "sidestroke",
+     "Sidestroke",
+     4.0,
+     {
+      "goal": 400,
+      "cues": [
+       "On your side, lower arm leads",
+       "Scissor kick",
+       "Glide after each kick"
+      ]
+     }
+    ],
+    [
+     "combat_sidestroke",
+     "Combat Sidestroke",
+     5.0,
+     {
+      "goal": 400,
+      "cues": [
+       "Breaststroke pull, scissor kick",
+       "Rotate to the side to breathe",
+       "Long, efficient glide"
+      ]
+     }
+    ],
+    [
+     "front_crawl_800",
+     "Front Crawl, 800 m",
+     5.8,
+     {
+      "goal": 800,
+      "cues": [
+       "Even pace from the start",
+       "Relax the kick, save the legs",
+       "Count strokes per length"
+      ]
+     }
+    ],
+    [
+     "swim_25_sprints",
+     "25 m Sprints",
+     6.5,
+     {
+      "metric": "REPS",
+      "range": [
+       6,
+       12
+      ],
+      "rest": 45,
+      "repSec": 25,
+      "cues": [
+       "Fast from the push-off",
+       "Hold your stroke rate",
+       "Full 45 s rest"
+      ]
+     }
+    ],
+    [
+     "front_crawl_1500",
+     "1500 m Continuous",
+     7.5,
+     {
+      "goal": 1500,
+      "ms": 1,
+      "cues": [
+       "The swimming mile",
+       "Steady breathing rhythm",
+       "Flip turns save time"
+      ]
+     }
+    ],
+    [
+     "butterfly",
+     "Butterfly, 100 m",
+     8.5,
+     {
+      "goal": 100,
+      "m": {
+       "traps_lats": 1,
+       "deltoids": 1,
+       "pectoralis": 0.5,
+       "lower_abs": 0.5
+      },
+      "cues": [
+       "Chest presses, hips follow",
+       "Two kicks per stroke",
+       "Breathe forward, low"
+      ]
+     }
+    ],
+    [
+     "swim_100_repeats",
+     "100 m Repeats on a Send-off",
+     9.5,
+     {
+      "metric": "REPS",
+      "range": [
+       6,
+       10
+      ],
+      "rest": 20,
+      "repSec": 100,
+      "cues": [
+       "Leave the wall on a set clock time",
+       "Same time every rep",
+       "Shorten the send-off as you improve"
+      ]
+     }
+    ],
+    [
+     "open_water_mile",
+     "Open-water Mile",
+     10.5,
+     {
+      "goal": 1600,
+      "safety": "Open water: never alone. Bright cap, tow float, a buddy or kayak, and know the conditions.",
+      "cues": [
+       "Sight every 6–9 strokes",
+       "Swim straight, breathe both sides",
+       "Plan your entry and exit"
+      ]
+     }
+    ],
+    [
+     "individual_medley",
+     "200 m Individual Medley",
+     11.5,
+     {
+      "goal": 200,
+      "cues": [
+       "Fly, back, breast, free: 50 m each",
+       "Practise each switch turn",
+       "Even effort across strokes"
+      ]
+     }
+    ],
+    [
+     "swim_3k",
+     "3 km Continuous",
+     12.5,
+     {
+      "goal": 3000,
+      "cues": [
+       "Fuel and hydrate before",
+       "Even pace",
+       "Long, relaxed stroke"
+      ]
+     }
+    ],
+    [
+     "threshold_set",
+     "Threshold Set, 10 × 100 m",
+     14.0,
+     {
+      "metric": "REPS",
+      "range": [
+       8,
+       12
+      ],
+      "rest": 15,
+      "repSec": 90,
+      "cues": [
+       "Hard but sustainable",
+       "Only 15 s rest",
+       "Pace stays even to the last rep"
+      ]
+     }
+    ],
+    [
+     "race_pace_50",
+     "Race-pace 50 m Repeats",
+     15.5,
+     {
+      "metric": "REPS",
+      "range": [
+       6,
+       10
+      ],
+      "rest": 60,
+      "repSec": 35,
+      "cues": [
+       "Your 100 m race speed",
+       "Dive or push start",
+       "Time every rep"
+      ]
+     }
+    ],
+    [
+     "swim_5k",
+     "5 km",
+     17.0,
+     {
+      "goal": 5000,
+      "cues": [
+       "Long aerobic swim",
+       "Feed every 30–40 minutes",
+       "Technique stays clean"
+      ]
+     }
+    ],
+    [
+     "open_water_10k",
+     "Open-water 10 km",
+     19.5,
+     {
+      "goal": 10000,
+      "ms": 1,
+      "safety": "Open water: never alone. Bright cap, tow float, a buddy or kayak, and know the conditions.",
+      "cues": [
+       "Marathon swim: supported only",
+       "Feeding plan and support boat",
+       "Grease against chafing"
+      ]
+     }
+    ]
+   ]
+  }
+ ]
+}

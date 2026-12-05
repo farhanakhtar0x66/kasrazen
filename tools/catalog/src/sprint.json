@@ -1,0 +1,800 @@
+{
+ "family": "RUN",
+ "chains": [
+  {
+   "chain": "sprint_warmup",
+   "name": "Sprint Warm-up",
+   "family": "WARMUP",
+   "slot": "WARMUP",
+   "warmupFor": "SPRINT",
+   "m": {},
+   "metric": "REPS",
+   "cues": [
+    "Easy effort, build gradually",
+    "Every movement through full range",
+    "About 10 minutes in total"
+   ],
+   "steps": [
+    [
+     "easy_jog_warmup",
+     "Easy Jog, 5 min",
+     0.1,
+     {
+      "metric": "HOLD",
+      "range": [
+       300,
+       300
+      ],
+      "cues": [
+       "Slow enough to chat",
+       "Relaxed shoulders",
+       "Breathe through the nose if you can"
+      ]
+     }
+    ],
+    [
+     "leg_swings",
+     "Leg Swings, Front & Side",
+     0.1,
+     {
+      "metric": "REPS_PER_SIDE",
+      "range": [
+       10,
+       10
+      ],
+      "cues": [
+       "Hold a wall or fence",
+       "Swing loosely, growing range",
+       "Keep the standing leg straight"
+      ]
+     }
+    ],
+    [
+     "walking_lunge_reach",
+     "Walking Lunge with Reach",
+     0.1,
+     {
+      "metric": "REPS_PER_SIDE",
+      "range": [
+       6,
+       6
+      ],
+      "cues": [
+       "Long step, back knee low",
+       "Reach both arms overhead",
+       "Stand tall between steps"
+      ]
+     }
+    ],
+    [
+     "hip_openers",
+     "Hip Openers, In & Out",
+     0.1,
+     {
+      "metric": "REPS_PER_SIDE",
+      "range": [
+       8,
+       8
+      ],
+      "cues": [
+       "Knee up, circle it out",
+       "Then circle it in",
+       "Stand tall, slow and controlled"
+      ]
+     }
+    ],
+    [
+     "light_pogos",
+     "Light Ankle Pogos",
+     0.1,
+     {
+      "range": [
+       20,
+       20
+      ],
+      "contra": [
+       "IMPACT"
+      ],
+      "cues": [
+       "Small quick bounces",
+       "Stiff ankles, stay on the balls of the feet",
+       "Barely leave the ground"
+      ]
+     }
+    ],
+    [
+     "build_up_runs",
+     "Build-up Runs, 60 m",
+     0.1,
+     {
+      "range": [
+       2,
+       3
+      ],
+      "cues": [
+       "Start at a jog",
+       "Build smoothly to about 80%",
+       "Walk back to recover"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "sprint_drills",
+   "name": "Sprint Drills",
+   "family": "RUN",
+   "slot": "WARMUP",
+   "warmupFor": "SPRINT",
+   "m": {
+    "calves": 0.5,
+    "hamstrings": 0.5,
+    "lower_abs": 0.5
+   },
+   "metric": "REPS",
+   "range": [
+    2,
+    3
+   ],
+   "cues": [
+    "Tall posture, hips high",
+    "Quick, light contacts under the hips",
+    "Quality over speed: 20 m each"
+   ],
+   "steps": [
+    [
+     "a_march",
+     "A-March, 20 m",
+     1.0,
+     {
+      "cues": [
+       "Knee to hip height, toes up",
+       "Opposite arm drives",
+       "Step down under the hip"
+      ]
+     }
+    ],
+    [
+     "butt_kicks",
+     "Butt Kicks, 20 m",
+     1.5,
+     {
+      "cues": [
+       "Heel pulls up under the hips",
+       "Quick, light feet",
+       "Torso tall, not leaning back"
+      ]
+     }
+    ],
+    [
+     "a_skip",
+     "A-Skip, 20 m",
+     2.0,
+     {
+      "cues": [
+       "Skip with an A-march rhythm",
+       "Punch the foot down under you",
+       "Arms match the legs"
+      ]
+     }
+    ],
+    [
+     "high_knees",
+     "High Knees, 20 m",
+     2.2,
+     {
+      "contra": [
+       "IMPACT"
+      ],
+      "cues": [
+       "Fast rhythm, knees to hip height",
+       "Stay on the balls of the feet",
+       "Short ground contacts"
+      ]
+     }
+    ],
+    [
+     "carioca",
+     "Carioca, 20 m Each Way",
+     2.5,
+     {
+      "cues": [
+       "Sideways, hips rotate",
+       "Crossover steps in front and behind",
+       "Shoulders stay square"
+      ]
+     }
+    ],
+    [
+     "wall_switch",
+     "Wall Drill: A-Position Switches",
+     3.0,
+     {
+      "cues": [
+       "Lean into a wall at about 45°",
+       "One knee up, switch fast",
+       "Body straight from head to heel"
+      ]
+     }
+    ],
+    [
+     "b_march",
+     "B-March, 20 m",
+     3.5,
+     {
+      "cues": [
+       "Knee up, extend the leg out",
+       "Paw it back down under the hip",
+       "Slow and precise"
+      ]
+     }
+    ],
+    [
+     "straight_leg_bound",
+     "Straight-leg Bounds, 20 m",
+     4.0,
+     {
+      "contra": [
+       "IMPACT"
+      ],
+      "cues": [
+       "Legs almost straight",
+       "Pull the ground back under you",
+       "Stay tall"
+      ]
+     }
+    ],
+    [
+     "b_skip",
+     "B-Skip, 20 m",
+     4.5,
+     {
+      "contra": [
+       "IMPACT"
+      ],
+      "cues": [
+       "A-skip plus the leg reaching out",
+       "Paw down and back",
+       "Stay relaxed"
+      ]
+     }
+    ],
+    [
+     "ankle_dribbles",
+     "Ankle Dribbles, 20 m",
+     5.0,
+     {
+      "cues": [
+       "Tiny steps over the opposite ankle",
+       "Rolling, quick rhythm",
+       "Arms relaxed"
+      ]
+     }
+    ],
+    [
+     "fast_leg",
+     "Fast-leg Drill, 20 m",
+     6.0,
+     {
+      "contra": [
+       "IMPACT"
+      ],
+      "cues": [
+       "Jog, then one fast cycle every third step",
+       "Heel to hip, then strike down",
+       "Alternate legs"
+      ]
+     }
+    ],
+    [
+     "wicket_runs",
+     "Wicket Runs, 30 m",
+     8.0,
+     {
+      "contra": [
+       "IMPACT"
+      ],
+      "cues": [
+       "Shoes or cones as mini hurdles",
+       "Even spacing, step over each",
+       "Upright, fast and rhythmic"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "sprint",
+   "name": "Sprinting",
+   "slot": "SPRINT",
+   "m": {
+    "hamstrings": 1,
+    "glutes": 1,
+    "calves": 1,
+    "quadriceps": 0.5
+   },
+   "metric": "REPS",
+   "contra": [
+    "IMPACT"
+   ],
+   "safety": "Stop at the first twinge in a hamstring or calf. Sprint only when fully warm and fresh.",
+   "cues": [
+    "Every rep fast and full quality",
+    "Walk back, take the full rest",
+    "Stop the set when you slow down"
+   ],
+   "steps": [
+    [
+     "strides",
+     "Strides, 60 m at 70–80%",
+     1.5,
+     {
+      "range": [
+       4,
+       8
+      ],
+      "rest": 90,
+      "repSec": 20,
+      "anim": 1,
+      "cues": [
+       "Fast but relaxed, not all-out",
+       "Tall, quick, light steps",
+       "Walk back between reps"
+      ]
+     }
+    ],
+    [
+     "uphill_sprint",
+     "Hill Sprints, 10 s",
+     2.5,
+     {
+      "range": [
+       4,
+       8
+      ],
+      "rest": 120,
+      "repSec": 10,
+      "cues": [
+       "Gentle hill, 5–10% slope",
+       "Drive the knees, push the ground back",
+       "Walk down to recover"
+      ]
+     }
+    ],
+    [
+     "sprint",
+     "Acceleration Sprint, 20 m",
+     3.2,
+     {
+      "range": [
+       4,
+       8
+      ],
+      "rest": 120,
+      "repSec": 6,
+      "ms": 1,
+      "cues": [
+       "Lean forward from the ankles",
+       "Push hard, low and long first steps",
+       "Rise gradually"
+      ]
+     }
+    ],
+    [
+     "falling_start_20",
+     "Falling Starts, 20 m",
+     3.8,
+     {
+      "range": [
+       4,
+       8
+      ],
+      "rest": 150,
+      "repSec": 6,
+      "cues": [
+       "Stand tall, fall forward",
+       "First step when you would fall",
+       "Push out powerfully"
+      ]
+     }
+    ],
+    [
+     "stair_sprint",
+     "Stair Sprints",
+     4.2,
+     {
+      "range": [
+       4,
+       8
+      ],
+      "rest": 150,
+      "repSec": 10,
+      "cues": [
+       "Every step or every other step",
+       "Drive the arms",
+       "Walk down carefully"
+      ]
+     }
+    ],
+    [
+     "accel_30",
+     "Acceleration, 30 m (3-point start)",
+     5.0,
+     {
+      "range": [
+       4,
+       6
+      ],
+      "rest": 180,
+      "repSec": 7,
+      "cues": [
+       "One hand down, hips above shoulders",
+       "Explode out, push not step",
+       "Head in line with the spine"
+      ]
+     }
+    ],
+    [
+     "flying_20",
+     "Flying Sprints, 20 m",
+     6.0,
+     {
+      "range": [
+       3,
+       6
+      ],
+      "rest": 240,
+      "repSec": 12,
+      "ms": 1,
+      "cues": [
+       "Build up over 20–30 m",
+       "Hit top speed through the 20 m zone",
+       "Relax the face and hands"
+      ]
+     }
+    ],
+    [
+     "accel_40",
+     "Acceleration, 40 m",
+     7.0,
+     {
+      "range": [
+       3,
+       6
+      ],
+      "rest": 240,
+      "repSec": 9,
+      "cues": [
+       "Same start, hold the drive longer",
+       "Rise to upright by about 30 m",
+       "Finish strong through the line"
+      ]
+     }
+    ],
+    [
+     "resisted_sprint",
+     "Resisted Sprints, 20 m",
+     7.5,
+     {
+      "eq": [
+       "BANDS"
+      ],
+      "alt": [
+       "accel_40"
+      ],
+      "range": [
+       3,
+       6
+      ],
+      "rest": 240,
+      "repSec": 7,
+      "cues": [
+       "Partner or band holds you back lightly",
+       "Lean and push like a start",
+       "You should still move fast"
+      ]
+     }
+    ],
+    [
+     "flying_30",
+     "Flying Sprints, 30 m",
+     8.5,
+     {
+      "range": [
+       3,
+       5
+      ],
+      "rest": 300,
+      "repSec": 14,
+      "ms": 1,
+      "cues": [
+       "Long build-up",
+       "Full speed through all 30 m",
+       "Stop the set when you slow down"
+      ]
+     }
+    ],
+    [
+     "speed_endurance_60",
+     "Speed Endurance, 60 m",
+     9.5,
+     {
+      "range": [
+       3,
+       6
+      ],
+      "rest": 300,
+      "repSec": 10,
+      "cues": [
+       "95% effort, stay relaxed",
+       "Hold form to the line",
+       "Full walk-back rest"
+      ]
+     }
+    ],
+    [
+     "crouch_start_30",
+     "Crouch Starts, 30 m",
+     10.5,
+     {
+      "range": [
+       3,
+       6
+      ],
+      "rest": 240,
+      "repSec": 6,
+      "cues": [
+       "Front foot about two feet behind the line",
+       "Set, then drive out at a low angle",
+       "React fast to your own signal"
+      ]
+     }
+    ],
+    [
+     "speed_endurance_100",
+     "Speed Endurance, 80–100 m",
+     11.5,
+     {
+      "range": [
+       3,
+       5
+      ],
+      "rest": 420,
+      "repSec": 14,
+      "cues": [
+       "Race effort",
+       "Stay loose in the last 30 m",
+       "Long rest, quality first"
+      ]
+     }
+    ],
+    [
+     "special_endurance_150",
+     "Special Endurance, 150 m",
+     13.0,
+     {
+      "range": [
+       2,
+       4
+      ],
+      "rest": 600,
+      "repSec": 20,
+      "cues": [
+       "Near-race effort",
+       "Hold your form as fatigue hits",
+       "Up to 10 minutes rest"
+      ]
+     }
+    ],
+    [
+     "split_runs",
+     "Split Runs, 60 + 60 m",
+     14.5,
+     {
+      "range": [
+       2,
+       4
+      ],
+      "rest": 480,
+      "repSec": 20,
+      "cues": [
+       "Sprint 60 m, walk 30 s, sprint 60 m",
+       "Both halves at the same speed",
+       "Long rest between sets"
+      ]
+     }
+    ],
+    [
+     "special_endurance_250",
+     "Special Endurance, 250 m",
+     16.0,
+     {
+      "range": [
+       2,
+       3
+      ],
+      "rest": 900,
+      "repSec": 35,
+      "cues": [
+       "Controlled race pace",
+       "Stay tall around the bend",
+       "Full recovery between reps"
+      ]
+     }
+    ],
+    [
+     "race_model_100",
+     "Race-model 100 m",
+     18.0,
+     {
+      "range": [
+       2,
+       3
+      ],
+      "rest": 900,
+      "repSec": 13,
+      "ms": 1,
+      "cues": [
+       "Full start, full race",
+       "Time every rep",
+       "Stop if the time drops off"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "sprint_plyo",
+   "name": "Sprint Plyometrics",
+   "slot": "PLYO",
+   "m": {
+    "calves": 1,
+    "glutes": 1,
+    "quadriceps": 0.5,
+    "hamstrings": 0.5
+   },
+   "metric": "REPS",
+   "contra": [
+    "IMPACT"
+   ],
+   "range": [
+    3,
+    6
+   ],
+   "rest": 120,
+   "cues": [
+    "Land quietly, spend little time on the ground",
+    "Fresh legs only, before running",
+    "Quality over quantity"
+   ],
+   "steps": [
+    [
+     "pogo_hops",
+     "Pogo Hops",
+     1.0,
+     {
+      "range": [
+       10,
+       20
+      ],
+      "cues": [
+       "Stiff ankles, bounce on the balls of the feet",
+       "Straight legs, small hops",
+       "Fast, short contacts"
+      ]
+     }
+    ],
+    [
+     "skips_for_height",
+     "Skips for Height",
+     2.0,
+     {
+      "cues": [
+       "Drive the knee and opposite arm up",
+       "Big, tall skips",
+       "Land and go again at once"
+      ]
+     }
+    ],
+    [
+     "broad_jump",
+     "Standing Broad Jump",
+     3.0,
+     {
+      "contra": [
+       "IMPACT",
+       "KNEE"
+      ],
+      "cues": [
+       "Swing the arms, jump forward",
+       "Land softly in a half squat",
+       "Stick the landing"
+      ]
+     }
+    ],
+    [
+     "alternate_bounds",
+     "Alternate-leg Bounds, 20 m",
+     4.5,
+     {
+      "contra": [
+       "IMPACT",
+       "KNEE"
+      ],
+      "cues": [
+       "Long, springy strides",
+       "Drive the knee forward",
+       "Land under the hip"
+      ]
+     }
+    ],
+    [
+     "single_leg_hops",
+     "Single-leg Hops, 10 m",
+     6.0,
+     {
+      "contra": [
+       "IMPACT",
+       "KNEE"
+      ],
+      "metric": "REPS_PER_SIDE",
+      "cues": [
+       "Hop forward on one leg",
+       "Cycle the leg like running",
+       "Switch legs each set"
+      ]
+     }
+    ],
+    [
+     "hurdle_hops",
+     "Hurdle Hops over Cones",
+     7.0,
+     {
+      "contra": [
+       "IMPACT",
+       "KNEE"
+      ],
+      "cues": [
+       "Low cones or shoes in a line",
+       "Two-footed hops, quick rebounds",
+       "Knees up, ankles stiff"
+      ]
+     }
+    ],
+    [
+     "speed_bounds",
+     "Speed Bounds, 30 m",
+     8.5,
+     {
+      "contra": [
+       "IMPACT",
+       "KNEE"
+      ],
+      "cues": [
+       "Bounding at speed",
+       "Few, long contacts",
+       "Count your contacts and try to drop one"
+      ]
+     }
+    ],
+    [
+     "single_leg_bounds",
+     "Single-leg Bounds, 20 m",
+     10.0,
+     {
+      "contra": [
+       "IMPACT",
+       "KNEE"
+      ],
+      "metric": "REPS_PER_SIDE",
+      "cues": [
+       "Advanced: only with a strong base",
+       "Long hops on one leg",
+       "Stop when the distance drops"
+      ]
+     }
+    ]
+   ]
+  }
+ ]
+}

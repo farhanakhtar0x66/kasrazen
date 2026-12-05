@@ -1,0 +1,3476 @@
+[
+ {
+  "name": "German Hang",
+  "cell": "G8",
+  "row": 8,
+  "col": 7,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=5KaDOUeMY98",
+  "video": {
+   "youtubeId": "5KaDOUeMY98",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Vertical Row",
+  "cell": "O8",
+  "row": 8,
+  "col": 15,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/rloXYB8M3vU",
+  "video": {
+   "youtubeId": "rloXYB8M3vU",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Scapular Pull",
+  "cell": "X8",
+  "row": 8,
+  "col": 24,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/FgYoc4O-cio?t=1m21s",
+  "video": {
+   "youtubeId": "FgYoc4O-cio",
+   "startSec": 81
+  }
+ },
+ {
+  "name": "Sup Hold",
+  "cell": "AJ8",
+  "row": 8,
+  "col": 36,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "http://antranik.org/wp-content/uploads/2014/01/antranik-holding-support-hold-on-parallel-bars.jpg",
+  "video": null
+ },
+ {
+  "name": "Wall Plank",
+  "cell": "AT8",
+  "row": 8,
+  "col": 46,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/6jm4R3K4sJA?t=34",
+  "video": {
+   "youtubeId": "6jm4R3K4sJA",
+   "startSec": 34
+  }
+ },
+ {
+  "name": "Incline Push Up",
+  "cell": "BE8",
+  "row": 8,
+  "col": 57,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/4dF1DOWzf20?t=3m56s",
+  "video": {
+   "youtubeId": "4dF1DOWzf20",
+   "startSec": 236
+  }
+ },
+ {
+  "name": "Plank",
+  "cell": "CB8",
+  "row": 8,
+  "col": 80,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=44ScXWFaVBs&feature=youtu.be&t=10s",
+  "video": {
+   "youtubeId": "44ScXWFaVBs",
+   "startSec": 10
+  }
+ },
+ {
+  "name": "Rev Hyperextension",
+  "cell": "CI8",
+  "row": 8,
+  "col": 87,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/ZeRsNzFcQLQ?t=45",
+  "video": {
+   "youtubeId": "ZeRsNzFcQLQ",
+   "startSec": 45
+  }
+ },
+ {
+  "name": "Assisted Squat",
+  "cell": "CV8",
+  "row": 8,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=OuR_Fp7AB0c",
+  "video": {
+   "youtubeId": "OuR_Fp7AB0c",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "OL Deadlift",
+  "cell": "DC8",
+  "row": 8,
+  "col": 107,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/JJom-_YS6Qs?t=194",
+  "video": {
+   "youtubeId": "JJom-_YS6Qs",
+   "startSec": 194
+  }
+ },
+ {
+  "name": "Tuck Skin the Cat",
+  "cell": "F9",
+  "row": 9,
+  "col": 6,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=2T_wIiM8x8I",
+  "video": {
+   "youtubeId": "2T_wIiM8x8I",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Incline Row",
+  "cell": "O9",
+  "row": 9,
+  "col": 15,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=LR2EnFWpVao",
+  "video": {
+   "youtubeId": "LR2EnFWpVao",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Arch Hang",
+  "cell": "Y9",
+  "row": 9,
+  "col": 25,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/C995b3KLXS4?t=7s",
+  "video": {
+   "youtubeId": "C995b3KLXS4",
+   "startSec": 7
+  }
+ },
+ {
+  "name": "Dip Neg",
+  "cell": "AJ9",
+  "row": 9,
+  "col": 36,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=jWHKAXYNKfw",
+  "video": {
+   "youtubeId": "jWHKAXYNKfw",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Wall Headstand",
+  "cell": "AT9",
+  "row": 9,
+  "col": 46,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/igdSYEx6Ydo?t=8",
+  "video": {
+   "youtubeId": "igdSYEx6Ydo",
+   "startSec": 8
+  }
+ },
+ {
+  "name": "Push Up",
+  "cell": "BG9",
+  "row": 9,
+  "col": 59,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=IODxDxX7oi4",
+  "video": {
+   "youtubeId": "IODxDxX7oi4",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Straddle One Arm Plank",
+  "cell": "BV9",
+  "row": 9,
+  "col": 74,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=lDiwfWLbuUg",
+  "video": {
+   "youtubeId": "lDiwfWLbuUg",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Hyperextension",
+  "cell": "CI9",
+  "row": 9,
+  "col": 87,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/ph3pddpKzzw?t=36",
+  "video": {
+   "youtubeId": "ph3pddpKzzw",
+   "startSec": 36
+  }
+ },
+ {
+  "name": "Parallel Squat",
+  "cell": "CV9",
+  "row": 9,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "90° Hip NC",
+  "cell": "DC9",
+  "row": 9,
+  "col": 107,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Adv Tuck Skin the Cat",
+  "cell": "E10",
+  "row": 10,
+  "col": 5,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Row",
+  "cell": "Q10",
+  "row": 10,
+  "col": 17,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=JkG2aQO7sF8",
+  "video": {
+   "youtubeId": "JkG2aQO7sF8",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Pull Up Negative",
+  "cell": "X10",
+  "row": 10,
+  "col": 24,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=gbPURTSxQLY",
+  "video": {
+   "youtubeId": "gbPURTSxQLY",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Side Plank",
+  "cell": "AG10",
+  "row": 10,
+  "col": 33,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/44ScXWFaVBs?t=74",
+  "video": {
+   "youtubeId": "44ScXWFaVBs",
+   "startSec": 74
+  }
+ },
+ {
+  "name": "Dip",
+  "cell": "AL10",
+  "row": 10,
+  "col": 38,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=2z8JmcrW-As",
+  "video": {
+   "youtubeId": "2z8JmcrW-As",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Wall Handstand",
+  "cell": "AT10",
+  "row": 10,
+  "col": 46,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=dRycbwdcz7Y",
+  "video": {
+   "youtubeId": "dRycbwdcz7Y",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Diamond Push Up",
+  "cell": "BD10",
+  "row": 10,
+  "col": 56,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=_4EGPVJuqfA",
+  "video": {
+   "youtubeId": "_4EGPVJuqfA",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Arch Body Hold",
+  "cell": "CI10",
+  "row": 10,
+  "col": 87,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/OgyqYuh41Mw?t=880",
+  "video": {
+   "youtubeId": "OgyqYuh41Mw",
+   "startSec": 880
+  }
+ },
+ {
+  "name": "Full Squat",
+  "cell": "CV10",
+  "row": 10,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=zJBLDJMJiDE",
+  "video": {
+   "youtubeId": "zJBLDJMJiDE",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "45° Hip NC",
+  "cell": "DC10",
+  "row": 10,
+  "col": 107,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Pike Skin the Cat",
+  "cell": "G11",
+  "row": 11,
+  "col": 7,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=ImOhdGiaQqY&feature=youtu.be",
+  "video": {
+   "youtubeId": "ImOhdGiaQqY",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Wide Row",
+  "cell": "P11",
+  "row": 11,
+  "col": 16,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "http://www.youtube.com/watch?v=1yMRvsuk9Xg",
+  "video": {
+   "youtubeId": "1yMRvsuk9Xg",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Pull Up",
+  "cell": "AA11",
+  "row": 11,
+  "col": 27,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=30NjUye3y6Q",
+  "video": {
+   "youtubeId": "30NjUye3y6Q",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Tuck L-Sit Dip",
+  "cell": "AI11",
+  "row": 11,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Handstand",
+  "cell": "AU11",
+  "row": 11,
+  "col": 47,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=N3K9SMNKL7Y",
+  "video": {
+   "youtubeId": "N3K9SMNKL7Y",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "L-Sit Dip",
+  "cell": "AJ12",
+  "row": 12,
+  "col": 36,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=q4hdSdt8fHk",
+  "video": {
+   "youtubeId": "q4hdSdt8fHk",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Banded Pallof Press",
+  "cell": "CJ12",
+  "row": 12,
+  "col": 88,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=AH_QZLm_0-s",
+  "video": {
+   "youtubeId": "AH_QZLm_0-s",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Reverse Plank",
+  "cell": "AS13",
+  "row": 13,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/44ScXWFaVBs?t=244",
+  "video": {
+   "youtubeId": "44ScXWFaVBs",
+   "startSec": 244
+  }
+ },
+ {
+  "name": "Planche Lean",
+  "cell": "BU13",
+  "row": 13,
+  "col": 73,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/liXL9oE3KzE?t=23",
+  "video": {
+   "youtubeId": "liXL9oE3KzE",
+   "startSec": 23
+  }
+ },
+ {
+  "name": "Ring Pallof Press",
+  "cell": "CK13",
+  "row": 13,
+  "col": 89,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Split Squat",
+  "cell": "DA13",
+  "row": 13,
+  "col": 105,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=NmyiMb2XYAM",
+  "video": {
+   "youtubeId": "NmyiMb2XYAM",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Tuck Back Lever",
+  "cell": "D14",
+  "row": 14,
+  "col": 4,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=LfyGMZh-Bz4",
+  "video": {
+   "youtubeId": "LfyGMZh-Bz4",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "L-Hang",
+  "cell": "N14",
+  "row": 14,
+  "col": 14,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=4Ii0HKuXCHk",
+  "video": {
+   "youtubeId": "4Ii0HKuXCHk",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring L-Sit Pull Up",
+  "cell": "W14",
+  "row": 14,
+  "col": 23,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=Aa9U0XNNBfU",
+  "video": {
+   "youtubeId": "Aa9U0XNNBfU",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Foot Sup L-Sit",
+  "cell": "AI14",
+  "row": 14,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/IUZJoSP66HI?t=68",
+  "video": {
+   "youtubeId": "IUZJoSP66HI",
+   "startSec": 68
+  }
+ },
+ {
+  "name": "Shoulder Bridge",
+  "cell": "AS14",
+  "row": 14,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=aFfbS-hqOcQ",
+  "video": {
+   "youtubeId": "aFfbS-hqOcQ",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Frog Stand / Crow Pose",
+  "cell": "BU14",
+  "row": 14,
+  "col": 73,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/DgvjvwPGLPY?t=546",
+  "video": {
+   "youtubeId": "DgvjvwPGLPY",
+   "startSec": 546
+  }
+ },
+ {
+  "name": "OA Plank",
+  "cell": "CG14",
+  "row": 14,
+  "col": 85,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=t5mFwzJBzwI",
+  "video": {
+   "youtubeId": "t5mFwzJBzwI",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Bulgarian Split Squat",
+  "cell": "CW14",
+  "row": 14,
+  "col": 101,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=kkdmHTASZg8&feature=youtu.be&t=1m15s",
+  "video": {
+   "youtubeId": "kkdmHTASZg8",
+   "startSec": 75
+  }
+ },
+ {
+  "name": "Adv Tuck Back Lever",
+  "cell": "D15",
+  "row": 15,
+  "col": 4,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=CqMDxeYvQeY",
+  "video": {
+   "youtubeId": "CqMDxeYvQeY",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "One Leg L-Sit",
+  "cell": "AI15",
+  "row": 15,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/IUZJoSP66HI?t=150",
+  "video": {
+   "youtubeId": "IUZJoSP66HI",
+   "startSec": 150
+  }
+ },
+ {
+  "name": "Table Bridge",
+  "cell": "AS15",
+  "row": 15,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/Q7dwu5H6c_0?t=50",
+  "video": {
+   "youtubeId": "Q7dwu5H6c_0",
+   "startSec": 50
+  }
+ },
+ {
+  "name": "OA OL Plank",
+  "cell": "CG15",
+  "row": 15,
+  "col": 85,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=Nlu0vWJhss8",
+  "video": {
+   "youtubeId": "Nlu0vWJhss8",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Hollow Hold",
+  "cell": "CR15",
+  "row": 15,
+  "col": 96,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/XzQe1S91Fr0?t=11",
+  "video": {
+   "youtubeId": "XzQe1S91Fr0",
+   "startSec": 11
+  }
+ },
+ {
+  "name": "Tuck L-Sit",
+  "cell": "AI16",
+  "row": 16,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/IUZJoSP66HI?t=178",
+  "video": {
+   "youtubeId": "IUZJoSP66HI",
+   "startSec": 178
+  }
+ },
+ {
+  "name": "Angled Bridge",
+  "cell": "AS16",
+  "row": 16,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=ciaiYLEBC80",
+  "video": {
+   "youtubeId": "ciaiYLEBC80",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Tuck Up Crunch",
+  "cell": "CR16",
+  "row": 16,
+  "col": 96,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=YojoDZY31fM",
+  "video": {
+   "youtubeId": "YojoDZY31fM",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "L-Sit Pull Up",
+  "cell": "Y17",
+  "row": 17,
+  "col": 25,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "http://www.youtube.com/watch?v=quFBLtkxMRM",
+  "video": {
+   "youtubeId": "quFBLtkxMRM",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "One Leg Bent L-Sit",
+  "cell": "AI17",
+  "row": 17,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Head Bridge",
+  "cell": "AS17",
+  "row": 17,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=SNPUXA8V1qc",
+  "video": {
+   "youtubeId": "SNPUXA8V1qc",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "PP Push Up",
+  "cell": "BD17",
+  "row": 17,
+  "col": 56,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "http://www.youtube.com/watch?v=Cdmg0CfMZeo",
+  "video": {
+   "youtubeId": "Cdmg0CfMZeo",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Straight Arm Frog Stand / Crane Pose",
+  "cell": "BN17",
+  "row": 17,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/BCz9FCSVheg?t=50",
+  "video": {
+   "youtubeId": "BCz9FCSVheg",
+   "startSec": 50
+  }
+ },
+ {
+  "name": "Seated Pike Leg Lift",
+  "cell": "CR17",
+  "row": 17,
+  "col": 96,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=2kMkNFRbLJQ&feature=youtu.be&t=1m8s",
+  "video": {
+   "youtubeId": "2kMkNFRbLJQ",
+   "startSec": 68
+  }
+ },
+ {
+  "name": "Step Up",
+  "cell": "CZ17",
+  "row": 17,
+  "col": 104,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=487aR3A7HvM",
+  "video": {
+   "youtubeId": "487aR3A7HvM",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "L-Sit",
+  "cell": "AI18",
+  "row": 18,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/4bzLorsqBNc?t=17",
+  "video": {
+   "youtubeId": "4bzLorsqBNc",
+   "startSec": 17
+  }
+ },
+ {
+  "name": "Bridge / Wheel",
+  "cell": "AS18",
+  "row": 18,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=m-yYUvddRss",
+  "video": {
+   "youtubeId": "m-yYUvddRss",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Deep Step Up",
+  "cell": "CX18",
+  "row": 18,
+  "col": 102,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=bVRLKMEKOmo",
+  "video": {
+   "youtubeId": "bVRLKMEKOmo",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Tuck Font Lever",
+  "cell": "G19",
+  "row": 19,
+  "col": 7,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=JxlKAuD9gkA",
+  "video": {
+   "youtubeId": "JxlKAuD9gkA",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Archer Row",
+  "cell": "O19",
+  "row": 19,
+  "col": 15,
+  "category": "HORIZONTAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=067f1CA6OvE",
+  "video": {
+   "youtubeId": "067f1CA6OvE",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "C2B Pull Up",
+  "cell": "Y19",
+  "row": 19,
+  "col": 25,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=PmdNNN8nLGI",
+  "video": {
+   "youtubeId": "PmdNNN8nLGI",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Straddle L-Sit",
+  "cell": "AI19",
+  "row": 19,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Decline Bridge",
+  "cell": "AS19",
+  "row": 19,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/QjNWHMON6Tc?t=75",
+  "video": {
+   "youtubeId": "QjNWHMON6Tc",
+   "startSec": 75
+  }
+ },
+ {
+  "name": "Pike Push Up",
+  "cell": "BC19",
+  "row": 19,
+  "col": 55,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=1Jjjyp4uhks",
+  "video": {
+   "youtubeId": "1Jjjyp4uhks",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Frog Stand",
+  "cell": "BX19",
+  "row": 19,
+  "col": 76,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "MU Neg",
+  "cell": "Z20",
+  "row": 20,
+  "col": 26,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=WKf1PfMqfmU",
+  "video": {
+   "youtubeId": "WKf1PfMqfmU",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "One Leg Bridge",
+  "cell": "AS20",
+  "row": 20,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Decline Pike PU",
+  "cell": "BC20",
+  "row": 20,
+  "col": 55,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=ZnsLpLhywgk&feature=youtu.be&t=50",
+  "video": {
+   "youtubeId": "ZnsLpLhywgk",
+   "startSec": 50
+  }
+ },
+ {
+  "name": "Hanging Knees to Chest",
+  "cell": "CI20",
+  "row": 20,
+  "col": 87,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Cossack Squat",
+  "cell": "CV20",
+  "row": 20,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=YvxmS5BIPi8",
+  "video": {
+   "youtubeId": "YvxmS5BIPi8",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Kipping MU",
+  "cell": "Y21",
+  "row": 21,
+  "col": 25,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "http://www.youtube.com/watch?v=Fpk1a_PxEw4",
+  "video": {
+   "youtubeId": "Fpk1a_PxEw4",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Sup Hold",
+  "cell": "AK21",
+  "row": 21,
+  "col": 37,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/9PKChU9Ozs8",
+  "video": {
+   "youtubeId": "9PKChU9Ozs8",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Decline OL Bridge",
+  "cell": "AS21",
+  "row": 21,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Straddle Elbow Lever",
+  "cell": "BU21",
+  "row": 21,
+  "col": 73,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/aFR4aY2RRTY?t=153",
+  "video": {
+   "youtubeId": "aFR4aY2RRTY",
+   "startSec": 153
+  }
+ },
+ {
+  "name": "Hanging Leg Raise T2B",
+  "cell": "CI21",
+  "row": 21,
+  "col": 87,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=at_A-H6JTGk",
+  "video": {
+   "youtubeId": "at_A-H6JTGk",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Partial Pistol Squat",
+  "cell": "CV21",
+  "row": 21,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=z8uO1zYI4Xk",
+  "video": {
+   "youtubeId": "z8uO1zYI4Xk",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "RTO Sup Hold",
+  "cell": "AK22",
+  "row": 22,
+  "col": 37,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/9PKChU9Ozs8?t=147",
+  "video": {
+   "youtubeId": "9PKChU9Ozs8",
+   "startSec": 147
+  }
+ },
+ {
+  "name": "Ring Wide PU",
+  "cell": "BF22",
+  "row": 22,
+  "col": 58,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "One Leg Elbow Lever",
+  "cell": "BU22",
+  "row": 22,
+  "col": 73,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ankle Weight HLR T2B",
+  "cell": "CI22",
+  "row": 22,
+  "col": 87,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Assisted Pistol Squat",
+  "cell": "CV22",
+  "row": 22,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring Dip Neg",
+  "cell": "AK23",
+  "row": 23,
+  "col": 37,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring Push Up",
+  "cell": "BF23",
+  "row": 23,
+  "col": 58,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=eiMqSbh3IRM",
+  "video": {
+   "youtubeId": "eiMqSbh3IRM",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Elbow Lever",
+  "cell": "BU23",
+  "row": 23,
+  "col": 73,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/UcDjtLoM91g?t=58",
+  "video": {
+   "youtubeId": "UcDjtLoM91g",
+   "startSec": 58
+  }
+ },
+ {
+  "name": "One Arm HLR T2B",
+  "cell": "CI23",
+  "row": 23,
+  "col": 87,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Pistol Squat",
+  "cell": "CV23",
+  "row": 23,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/0SN8ZaxOBpA?t=30s",
+  "video": {
+   "youtubeId": "0SN8ZaxOBpA",
+   "startSec": 30
+  }
+ },
+ {
+  "name": "Support Press",
+  "cell": "AE24",
+  "row": 24,
+  "col": 31,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/w6uo90PAIfI?t=84",
+  "video": {
+   "youtubeId": "w6uo90PAIfI",
+   "startSec": 84
+  }
+ },
+ {
+  "name": "Ring Dip",
+  "cell": "AL24",
+  "row": 24,
+  "col": 38,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=DaNedgnJjB0",
+  "video": {
+   "youtubeId": "DaNedgnJjB0",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Wall HeS PU Neg",
+  "cell": "AU24",
+  "row": 24,
+  "col": 47,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "http://www.youtube.com/watch?v=Lj2KZwbr_jo",
+  "video": {
+   "youtubeId": "Lj2KZwbr_jo",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Tuck Flag",
+  "cell": "AE25",
+  "row": 25,
+  "col": 31,
+  "category": "VERTICAL_PULL",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=9458-nNR90M",
+  "video": {
+   "youtubeId": "9458-nNR90M",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "RTO Dip",
+  "cell": "AK25",
+  "row": 25,
+  "col": 37,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Wall HeS PU",
+  "cell": "AU25",
+  "row": 25,
+  "col": 47,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=DBv3BvBS4H8",
+  "video": {
+   "youtubeId": "DBv3BvBS4H8",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Archer Push Up",
+  "cell": "BD25",
+  "row": 25,
+  "col": 56,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/dyDBGkJWgZE?list=PLBF8536CA2AB746EC&t=19",
+  "video": {
+   "youtubeId": "dyDBGkJWgZE",
+   "startSec": 19
+  }
+ },
+ {
+  "name": "Tuck Dragon Flag Negative",
+  "cell": "CJ25",
+  "row": 25,
+  "col": 88,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/Gcp8zHakjTA?t=108",
+  "video": {
+   "youtubeId": "Gcp8zHakjTA",
+   "startSec": 108
+  }
+ },
+ {
+  "name": "Beginner Shrimp Squat",
+  "cell": "CW25",
+  "row": 25,
+  "col": 101,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "http://www.youtube.com/watch?v=Dpgn6eRtsdw",
+  "video": {
+   "youtubeId": "Dpgn6eRtsdw",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Bulgarian Dip",
+  "cell": "AK26",
+  "row": 26,
+  "col": 37,
+  "category": "VERTICAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=9mKyrPmmPt0",
+  "video": {
+   "youtubeId": "9mKyrPmmPt0",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Archer PU",
+  "cell": "BD26",
+  "row": 26,
+  "col": 56,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=rkcrsEl58rs",
+  "video": {
+   "youtubeId": "rkcrsEl58rs",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Advanced Tuck Dragon Flag",
+  "cell": "CI26",
+  "row": 26,
+  "col": 87,
+  "category": "CORE",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Int Shrimp Squat",
+  "cell": "CY26",
+  "row": 26,
+  "col": 103,
+  "category": "LEGS",
+  "tier": "BEGINNER",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/Dpgn6eRtsdw?t=28",
+  "video": {
+   "youtubeId": "Dpgn6eRtsdw",
+   "startSec": 28
+  }
+ },
+ {
+  "name": "Adv Tuck Front Lever",
+  "cell": "F28",
+  "row": 28,
+  "col": 6,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=NicnELGtOSE",
+  "video": {
+   "youtubeId": "NicnELGtOSE",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Archer-In Row",
+  "cell": "O28",
+  "row": 28,
+  "col": 15,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=067f1CA6OvE",
+  "video": {
+   "youtubeId": "067f1CA6OvE",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Pullover",
+  "cell": "Y28",
+  "row": 28,
+  "col": 25,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/eTq8oqjm2Wc?list=PLOj76wV2WfPvMTkUMXbu6gV62XSsdnMRh&t=48",
+  "video": {
+   "youtubeId": "eTq8oqjm2Wc",
+   "startSec": 48
+  }
+ },
+ {
+  "name": "Vertical Flag",
+  "cell": "AG28",
+  "row": 28,
+  "col": 33,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/5PA4zMBwzZo?t=345",
+  "video": {
+   "youtubeId": "5PA4zMBwzZo",
+   "startSec": 345
+  }
+ },
+ {
+  "name": "OA Head Bridge",
+  "cell": "AQ28",
+  "row": 28,
+  "col": 43,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Wall HS PU",
+  "cell": "AV28",
+  "row": 28,
+  "col": 48,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=r-aiCMOOhNQ",
+  "video": {
+   "youtubeId": "r-aiCMOOhNQ",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "RTO Push Up",
+  "cell": "BF28",
+  "row": 28,
+  "col": 58,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=MrlyEIpe0LI&t=2m55s",
+  "video": {
+   "youtubeId": "MrlyEIpe0LI",
+   "startSec": 175
+  }
+ },
+ {
+  "name": "Tuck Planche",
+  "cell": "BN28",
+  "row": 28,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=VFYZh24e0RI",
+  "video": {
+   "youtubeId": "VFYZh24e0RI",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Elbow Lever",
+  "cell": "BU28",
+  "row": 28,
+  "col": 73,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Straddle / One Leg Dragon Flag",
+  "cell": "CH28",
+  "row": 28,
+  "col": 86,
+  "category": "CORE",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Weighted Pistol Squat",
+  "cell": "CV28",
+  "row": 28,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Str OA Row",
+  "cell": "O29",
+  "row": 29,
+  "col": 15,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Adv Tuck Flag",
+  "cell": "AG29",
+  "row": 29,
+  "col": 33,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "OA Bridge",
+  "cell": "AQ29",
+  "row": 29,
+  "col": 43,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/NcwijTIZyTU",
+  "video": {
+   "youtubeId": "NcwijTIZyTU",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Headstand PU",
+  "cell": "AV29",
+  "row": 29,
+  "col": 48,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=DlG9vz-cxIA",
+  "video": {
+   "youtubeId": "DlG9vz-cxIA",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "RTO Archer PU",
+  "cell": "BF29",
+  "row": 29,
+  "col": 58,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "OA Straddle Elbow Lever",
+  "cell": "BU29",
+  "row": 29,
+  "col": 73,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=R0AgR2nyBDM",
+  "video": {
+   "youtubeId": "R0AgR2nyBDM",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Dragon Flag",
+  "cell": "CN29",
+  "row": 29,
+  "col": 92,
+  "category": "CORE",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=moyFIvRrS0s",
+  "video": {
+   "youtubeId": "moyFIvRrS0s",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Natural One Leg Press",
+  "cell": "CV29",
+  "row": 29,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=g5p1FVxOHX8",
+  "video": {
+   "youtubeId": "g5p1FVxOHX8",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "One Leg Back Lever",
+  "cell": "D30",
+  "row": 30,
+  "col": 4,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "One Arm Row",
+  "cell": "O30",
+  "row": 30,
+  "col": 15,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=67Lp_DeX3-c",
+  "video": {
+   "youtubeId": "67Lp_DeX3-c",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Muscle Up",
+  "cell": "Z30",
+  "row": 30,
+  "col": 26,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=2FZ9t2vl1kc",
+  "video": {
+   "youtubeId": "2FZ9t2vl1kc",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Straddle Flag",
+  "cell": "AG30",
+  "row": 30,
+  "col": 33,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/lczvDH9Fze4?t=198",
+  "video": {
+   "youtubeId": "lczvDH9Fze4",
+   "startSec": 198
+  }
+ },
+ {
+  "name": "HS PU",
+  "cell": "AX30",
+  "row": 30,
+  "col": 50,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/CDCHdKDx0UY?t=69",
+  "video": {
+   "youtubeId": "CDCHdKDx0UY",
+   "startSec": 69
+  }
+ },
+ {
+  "name": "RTO PP PU",
+  "cell": "BF30",
+  "row": 30,
+  "col": 58,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=-kwe1EOiWMY",
+  "video": {
+   "youtubeId": "-kwe1EOiWMY",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "One Arm Elbow Lever",
+  "cell": "BU30",
+  "row": 30,
+  "col": 73,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=R0AgR2nyBDM",
+  "video": {
+   "youtubeId": "R0AgR2nyBDM",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ankle Weight Dragon Flag",
+  "cell": "CJ30",
+  "row": 30,
+  "col": 88,
+  "category": "CORE",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Straddle Back Lever",
+  "cell": "D31",
+  "row": 31,
+  "col": 4,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/HXaG8mJmSnU?t=215",
+  "video": {
+   "youtubeId": "HXaG8mJmSnU",
+   "startSec": 215
+  }
+ },
+ {
+  "name": "Wide Muscle Up",
+  "cell": "X31",
+  "row": 31,
+  "col": 24,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Human Flag",
+  "cell": "AG31",
+  "row": 31,
+  "col": 33,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/lczvDH9Fze4?t=204",
+  "video": {
+   "youtubeId": "lczvDH9Fze4",
+   "startSec": 204
+  }
+ },
+ {
+  "name": "OA Dragon Flag",
+  "cell": "CM31",
+  "row": 31,
+  "col": 91,
+  "category": "CORE",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=pG4GJFAmm3Q",
+  "video": {
+   "youtubeId": "pG4GJFAmm3Q",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Shrimp Squat",
+  "cell": "CY31",
+  "row": 31,
+  "col": 103,
+  "category": "LEGS",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=_FBuC-VPbRY",
+  "video": {
+   "youtubeId": "_FBuC-VPbRY",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Back Lever",
+  "cell": "D32",
+  "row": 32,
+  "col": 4,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": true,
+  "url": "https://www.youtube.com/watch?v=HXaG8mJmSnU",
+  "video": {
+   "youtubeId": "HXaG8mJmSnU",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Strict Bar MU",
+  "cell": "X32",
+  "row": 32,
+  "col": 24,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=t8_M2aHiNDk",
+  "video": {
+   "youtubeId": "t8_M2aHiNDk",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring L-Sit Dip",
+  "cell": "AK32",
+  "row": 32,
+  "col": 37,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=zMJpC7y-6SE",
+  "video": {
+   "youtubeId": "zMJpC7y-6SE",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Shld Stand",
+  "cell": "AU32",
+  "row": 32,
+  "col": 47,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Incline OA PU",
+  "cell": "BD32",
+  "row": 32,
+  "col": 56,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring SA Frog Stand",
+  "cell": "BW32",
+  "row": 32,
+  "col": 75,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "OL Dragon Press",
+  "cell": "CM32",
+  "row": 32,
+  "col": 91,
+  "category": "CORE",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Two Hand Shrimp Squat",
+  "cell": "CV32",
+  "row": 32,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/_FBuC-VPbRY?t=56",
+  "video": {
+   "youtubeId": "_FBuC-VPbRY",
+   "startSec": 56
+  }
+ },
+ {
+  "name": "Back Lever Pullout",
+  "cell": "D33",
+  "row": 33,
+  "col": 4,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "L-Sit Muscle Up",
+  "cell": "X33",
+  "row": 33,
+  "col": 24,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring Wide Dip",
+  "cell": "AK33",
+  "row": 33,
+  "col": 37,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring HS",
+  "cell": "AU33",
+  "row": 33,
+  "col": 47,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/UU2gnuYZYcE?t=137",
+  "video": {
+   "youtubeId": "UU2gnuYZYcE",
+   "startSec": 137
+  }
+ },
+ {
+  "name": "Straddle OA PU",
+  "cell": "BD33",
+  "row": 33,
+  "col": 56,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/75LWvxsorKI?t=180",
+  "video": {
+   "youtubeId": "75LWvxsorKI",
+   "startSec": 180
+  }
+ },
+ {
+  "name": "Tuck Planche PU",
+  "cell": "BN33",
+  "row": 33,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=LqsZUi5CF70",
+  "video": {
+   "youtubeId": "LqsZUi5CF70",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Tuck Planche",
+  "cell": "BW33",
+  "row": 33,
+  "col": 75,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=gsb0Eg1u0BY",
+  "video": {
+   "youtubeId": "gsb0Eg1u0BY",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Dragon Press",
+  "cell": "CN33",
+  "row": 33,
+  "col": 92,
+  "category": "CORE",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=syeBbDAR-DM",
+  "video": {
+   "youtubeId": "syeBbDAR-DM",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Elevated 2H Shrimp Squat",
+  "cell": "CV33",
+  "row": 33,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/52qFFMdlPFA?t=17",
+  "video": {
+   "youtubeId": "52qFFMdlPFA",
+   "startSec": 17
+  }
+ },
+ {
+  "name": "RTO 45° Dip",
+  "cell": "AK34",
+  "row": 34,
+  "col": 37,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring Str OA PU",
+  "cell": "BD34",
+  "row": 34,
+  "col": 56,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=jgc8mVcxwQE",
+  "video": {
+   "youtubeId": "jgc8mVcxwQE",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Adv Tuck PL PU",
+  "cell": "BN34",
+  "row": 34,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring Ab Rollout",
+  "cell": "CI34",
+  "row": 34,
+  "col": 87,
+  "category": "CORE",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=LBUfnmugKLw",
+  "video": {
+   "youtubeId": "LBUfnmugKLw",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "One Leg Front Lever",
+  "cell": "E35",
+  "row": 35,
+  "col": 5,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": true,
+  "url": "https://www.youtube.com/watch?v=HzcWRdP78Wo",
+  "video": {
+   "youtubeId": "HzcWRdP78Wo",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Tuck ICM",
+  "cell": "O35",
+  "row": 35,
+  "col": 15,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring Wide Pull Up",
+  "cell": "W35",
+  "row": 35,
+  "col": 23,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "RTO 75° Dip",
+  "cell": "AO35",
+  "row": 35,
+  "col": 41,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": true,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring Wide HS PU",
+  "cell": "AT35",
+  "row": 35,
+  "col": 46,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "One Arm Push Up",
+  "cell": "BD35",
+  "row": 35,
+  "col": 56,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/MlRCAJbwjMs?t=65",
+  "video": {
+   "youtubeId": "MlRCAJbwjMs",
+   "startSec": 65
+  }
+ },
+ {
+  "name": "Nordic Curl Negative",
+  "cell": "CY35",
+  "row": 35,
+  "col": 103,
+  "category": "LEGS",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=_TOAv0YGGp4",
+  "video": {
+   "youtubeId": "_TOAv0YGGp4",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Straddle Font Lever",
+  "cell": "E36",
+  "row": 36,
+  "col": 5,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=PR-mHqduhtQ",
+  "video": {
+   "youtubeId": "PR-mHqduhtQ",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Tuck FL Row",
+  "cell": "O36",
+  "row": 36,
+  "col": 15,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=VUe3M0iLPG0&feature=youtu.be",
+  "video": {
+   "youtubeId": "VUe3M0iLPG0",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Wide L-Pull Up",
+  "cell": "W36",
+  "row": 36,
+  "col": 23,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring Strap HS PU",
+  "cell": "AT36",
+  "row": 36,
+  "col": 46,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": true,
+  "url": "https://www.youtube.com/watch?v=ak_3xbyfxpk",
+  "video": {
+   "youtubeId": "ak_3xbyfxpk",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Adv Tuck PL",
+  "cell": "BN36",
+  "row": 36,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": true,
+  "url": "https://youtu.be/oLUHPdRF2vo?t=131",
+  "video": {
+   "youtubeId": "oLUHPdRF2vo",
+   "startSec": 131
+  }
+ },
+ {
+  "name": "Ring Tuck PL PU",
+  "cell": "BW36",
+  "row": 36,
+  "col": 75,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Knees Ab Wheel",
+  "cell": "CG36",
+  "row": 36,
+  "col": 85,
+  "category": "CORE",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=uYBOBBv9GzY",
+  "video": {
+   "youtubeId": "uYBOBBv9GzY",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Nordic Curl",
+  "cell": "DB36",
+  "row": 36,
+  "col": 106,
+  "category": "LEGS",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=d8AAPcYxPo8",
+  "video": {
+   "youtubeId": "d8AAPcYxPo8",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Front Lever",
+  "cell": "G37",
+  "row": 37,
+  "col": 7,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/ZqCLG0hiRco?t=8",
+  "video": {
+   "youtubeId": "ZqCLG0hiRco",
+   "startSec": 8
+  }
+ },
+ {
+  "name": "Adv Tuck FL Row",
+  "cell": "O37",
+  "row": 37,
+  "col": 15,
+  "category": "HORIZONTAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Typewriter Pull Up",
+  "cell": "W37",
+  "row": 37,
+  "col": 23,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/vdjWgw98EeI?t=92",
+  "video": {
+   "youtubeId": "vdjWgw98EeI",
+   "startSec": 92
+  }
+ },
+ {
+  "name": "RTO L-Sit",
+  "cell": "AI37",
+  "row": 37,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Str Planche",
+  "cell": "BN37",
+  "row": 37,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/dHLYwZV96zw?t=294",
+  "video": {
+   "youtubeId": "dHLYwZV96zw",
+   "startSec": 294
+  }
+ },
+ {
+  "name": "Straight Leg Ab Wheel Ramp",
+  "cell": "CG37",
+  "row": 37,
+  "col": 85,
+  "category": "CORE",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Nordic Curl Arms Overhead",
+  "cell": "CW37",
+  "row": 37,
+  "col": 101,
+  "category": "LEGS",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Archer Pull Up",
+  "cell": "W38",
+  "row": 38,
+  "col": 23,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/vdjWgw98EeI?t=1m52s",
+  "video": {
+   "youtubeId": "vdjWgw98EeI",
+   "startSec": 112
+  }
+ },
+ {
+  "name": "45° V-Sit",
+  "cell": "AI38",
+  "row": 38,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=GbZeD4q_cSE",
+  "video": {
+   "youtubeId": "GbZeD4q_cSE",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Tuck Handstand",
+  "cell": "AS38",
+  "row": 38,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/VtipeT7CMK0?t=154",
+  "video": {
+   "youtubeId": "VtipeT7CMK0",
+   "startSec": 154
+  }
+ },
+ {
+  "name": "Ring Adv Tuck PL",
+  "cell": "BX38",
+  "row": 38,
+  "col": 76,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Straight Leg Ab Wheel Neg",
+  "cell": "CG38",
+  "row": 38,
+  "col": 85,
+  "category": "CORE",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Tuck One Leg Nordic Curl",
+  "cell": "CX38",
+  "row": 38,
+  "col": 102,
+  "category": "LEGS",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "OA Pull Up Neg",
+  "cell": "W39",
+  "row": 39,
+  "col": 23,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=QhJzZAJjcXg",
+  "video": {
+   "youtubeId": "QhJzZAJjcXg",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "90° V-Sit",
+  "cell": "AI39",
+  "row": 39,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=wYFR1dvYZF4",
+  "video": {
+   "youtubeId": "wYFR1dvYZF4",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "OA HS Progression",
+  "cell": "AS39",
+  "row": 39,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "INTERMEDIATE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://gmb.io/oahs/",
+  "video": null
+ },
+ {
+  "name": "Straight Leg Ab Wheel",
+  "cell": "CG39",
+  "row": 39,
+  "col": 85,
+  "category": "CORE",
+  "tier": "INTERMEDIATE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=uYBOBBv9GzY",
+  "video": {
+   "youtubeId": "uYBOBBv9GzY",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "FL to Inverted",
+  "cell": "G41",
+  "row": 41,
+  "col": 7,
+  "category": "HORIZONTAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Straddle FL Row",
+  "cell": "O41",
+  "row": 41,
+  "col": 15,
+  "category": "HORIZONTAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "One Arm Pull Up",
+  "cell": "W41",
+  "row": 41,
+  "col": 23,
+  "category": "VERTICAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=vdjWgw98EeI",
+  "video": {
+   "youtubeId": "vdjWgw98EeI",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "RTO 90° Dip",
+  "cell": "AK41",
+  "row": 41,
+  "col": 37,
+  "category": "VERTICAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=ParZpV9Ef3g",
+  "video": {
+   "youtubeId": "ParZpV9Ef3g",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Straddle OA HS",
+  "cell": "AS41",
+  "row": 41,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=l2yCzIknXxg",
+  "video": {
+   "youtubeId": "l2yCzIknXxg",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "RTO Maltese PU",
+  "cell": "BE41",
+  "row": 41,
+  "col": 57,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=PLS2-32rAp0",
+  "video": {
+   "youtubeId": "PLS2-32rAp0",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "One Leg Planche",
+  "cell": "BN41",
+  "row": 41,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=Tnr69-nnsv8",
+  "video": {
+   "youtubeId": "Tnr69-nnsv8",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Straddle PL",
+  "cell": "BX41",
+  "row": 41,
+  "col": 76,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=58LKLHlwTbI",
+  "video": {
+   "youtubeId": "58LKLHlwTbI",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "One Arm Dragon Press",
+  "cell": "CK41",
+  "row": 41,
+  "col": 89,
+  "category": "CORE",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Elevated Friction Pistol Squat",
+  "cell": "CV41",
+  "row": 41,
+  "col": 100,
+  "category": "LEGS",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/nijCCcCTFVk?t=75",
+  "video": {
+   "youtubeId": "nijCCcCTFVk",
+   "startSec": 75
+  }
+ },
+ {
+  "name": "Hanging Pull FL to Inv",
+  "cell": "D42",
+  "row": 42,
+  "col": 4,
+  "category": "HORIZONTAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Front Lever Row",
+  "cell": "O42",
+  "row": 42,
+  "col": 15,
+  "category": "HORIZONTAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/SFicccDgjUI",
+  "video": {
+   "youtubeId": "SFicccDgjUI",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Straight OA HS",
+  "cell": "AS42",
+  "row": 42,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/vBg25G5ksbg?t=61",
+  "video": {
+   "youtubeId": "vBg25G5ksbg",
+   "startSec": 61
+  }
+ },
+ {
+  "name": "Ring Wall PP PU",
+  "cell": "BE42",
+  "row": 42,
+  "col": 57,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Planche",
+  "cell": "BN42",
+  "row": 42,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=acij_BzyXRg",
+  "video": {
+   "youtubeId": "acij_BzyXRg",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring One Leg PL",
+  "cell": "BX42",
+  "row": 42,
+  "col": 76,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "360° Pull",
+  "cell": "H43",
+  "row": 43,
+  "col": 8,
+  "category": "HORIZONTAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=1k-FRtD2Wq8",
+  "video": {
+   "youtubeId": "1k-FRtD2Wq8",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "OA Straight MU",
+  "cell": "X43",
+  "row": 43,
+  "col": 24,
+  "category": "VERTICAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=ke1sbJLeshg",
+  "video": {
+   "youtubeId": "ke1sbJLeshg",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "120° V-Sit",
+  "cell": "AI43",
+  "row": 43,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Wall PP Push Up",
+  "cell": "BE43",
+  "row": 43,
+  "col": 57,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=qxvE91nUaBE",
+  "video": {
+   "youtubeId": "qxvE91nUaBE",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "SA Str PL to HS",
+  "cell": "BN43",
+  "row": 43,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Weighted Ab Wheel",
+  "cell": "CG43",
+  "row": 43,
+  "col": 85,
+  "category": "CORE",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "One Leg Nordic Curl",
+  "cell": "CZ43",
+  "row": 43,
+  "col": 104,
+  "category": "LEGS",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=nijCCcCTFVk&feature=youtu.be&t=111",
+  "video": {
+   "youtubeId": "nijCCcCTFVk",
+   "startSec": 111
+  }
+ },
+ {
+  "name": "140° V-Sit",
+  "cell": "AI44",
+  "row": 44,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring HS Push Up",
+  "cell": "AU44",
+  "row": 44,
+  "col": 47,
+  "category": "VERTICAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=VYSQf6JhLro",
+  "video": {
+   "youtubeId": "VYSQf6JhLro",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Wall Maltese PU",
+  "cell": "BE44",
+  "row": 44,
+  "col": 57,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring Adv Tuck PL PU",
+  "cell": "BW44",
+  "row": 44,
+  "col": 75,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "One Arm Ab Wheel",
+  "cell": "CG44",
+  "row": 44,
+  "col": 85,
+  "category": "CORE",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "German Hang Pullout",
+  "cell": "D45",
+  "row": 45,
+  "col": 4,
+  "category": "HORIZONTAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Iron Cross Progression",
+  "cell": "L45",
+  "row": 45,
+  "col": 12,
+  "category": "HORIZONTAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": true,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "155° V-Sit",
+  "cell": "AI45",
+  "row": 45,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Str Planche PU",
+  "cell": "BN45",
+  "row": 45,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=C9yattH2D2U",
+  "video": {
+   "youtubeId": "C9yattH2D2U",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Straddle PL PU",
+  "cell": "BW45",
+  "row": 45,
+  "col": 75,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Legend",
+  "cell": "CX45",
+  "row": 45,
+  "col": 102,
+  "category": "LEGS",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Bent Arm Pull Up to BL",
+  "cell": "D46",
+  "row": 46,
+  "col": 4,
+  "category": "HORIZONTAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Iron Cross",
+  "cell": "P46",
+  "row": 46,
+  "col": 16,
+  "category": "HORIZONTAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=8HuF1nrZSGA",
+  "video": {
+   "youtubeId": "8HuF1nrZSGA",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "170° V-Sit",
+  "cell": "AI46",
+  "row": 46,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Ring OA Push Up",
+  "cell": "BD46",
+  "row": 46,
+  "col": 56,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "OL Planche PU",
+  "cell": "BS46",
+  "row": 46,
+  "col": 71,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Handstand Lower to BL",
+  "cell": "D47",
+  "row": 47,
+  "col": 4,
+  "category": "HORIZONTAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=dJ0DzpxjZRs",
+  "video": {
+   "youtubeId": "dJ0DzpxjZRs",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Iron Cross to BL",
+  "cell": "S47",
+  "row": 47,
+  "col": 19,
+  "category": "VERTICAL_PULL",
+  "tier": "ADVANCED",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "High One Arm Pull Up",
+  "cell": "W48",
+  "row": 48,
+  "col": 23,
+  "category": "VERTICAL_PULL",
+  "tier": "ELITE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=OAZ63ZqZ4_E",
+  "video": {
+   "youtubeId": "OAZ63ZqZ4_E",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Manna",
+  "cell": "AI48",
+  "row": 48,
+  "col": 35,
+  "category": "VERTICAL_PULL",
+  "tier": "ELITE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=rX4zPm95dAY&feature=youtu.be",
+  "video": {
+   "youtubeId": "rX4zPm95dAY",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Wall Maltese PU",
+  "cell": "BD48",
+  "row": 48,
+  "col": 56,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ELITE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Planche Push Up",
+  "cell": "BN48",
+  "row": 48,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ELITE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=AjDnc7s0XDQ",
+  "video": {
+   "youtubeId": "AjDnc7s0XDQ",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Planche",
+  "cell": "BY48",
+  "row": 48,
+  "col": 77,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ELITE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/4xVEZ_rELXI?t=58",
+  "video": {
+   "youtubeId": "4xVEZ_rELXI",
+   "startSec": 58
+  }
+ },
+ {
+  "name": "Beginner",
+  "cell": "CX48",
+  "row": 48,
+  "col": 102,
+  "category": "LEGS",
+  "tier": "ELITE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Additional HS Variations",
+  "cell": "AS49",
+  "row": 49,
+  "col": 45,
+  "category": "VERTICAL_PUSH",
+  "tier": "ELITE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": "https://old.reddit.com/r/bodyweightfitness/comments/az79av/new_and_improved_bodyweight_fitness_progression/ei8psp5/",
+  "video": null
+ },
+ {
+  "name": "OA Elbow Lever Press to OA HS",
+  "cell": "AG50",
+  "row": 50,
+  "col": 33,
+  "category": "VERTICAL_PULL",
+  "tier": "ELITE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/Ly1SSSyns-s?t=144",
+  "video": {
+   "youtubeId": "Ly1SSSyns-s",
+   "startSec": 144
+  }
+ },
+ {
+  "name": "Ring Planche",
+  "cell": "BH50",
+  "row": 50,
+  "col": 60,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ELITE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://youtu.be/4xVEZ_rELXI?t=58",
+  "video": {
+   "youtubeId": "4xVEZ_rELXI",
+   "startSec": 58
+  }
+ },
+ {
+  "name": "Ring OL Planche PU",
+  "cell": "BO50",
+  "row": 50,
+  "col": 67,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ELITE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Intermediate",
+  "cell": "CX50",
+  "row": 50,
+  "col": 102,
+  "category": "LEGS",
+  "tier": "ELITE",
+  "milestone": false,
+  "ironCrossPrereq": false,
+  "url": null,
+  "video": null
+ },
+ {
+  "name": "Inverted Cross",
+  "cell": "BG51",
+  "row": 51,
+  "col": 59,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ELITE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=5CO1lAO9R3M",
+  "video": {
+   "youtubeId": "5CO1lAO9R3M",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Ring Planche Push Up",
+  "cell": "BN51",
+  "row": 51,
+  "col": 66,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ELITE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=G1g6AoGdx3M",
+  "video": {
+   "youtubeId": "G1g6AoGdx3M",
+   "startSec": 0
+  }
+ },
+ {
+  "name": "Maltese",
+  "cell": "BZ51",
+  "row": 51,
+  "col": 78,
+  "category": "HORIZONTAL_PUSH",
+  "tier": "ELITE",
+  "milestone": true,
+  "ironCrossPrereq": false,
+  "url": "https://www.youtube.com/watch?v=aqvGEQHxjIs",
+  "video": {
+   "youtubeId": "aqvGEQHxjIs",
+   "startSec": 0
+  }
+ }
+]

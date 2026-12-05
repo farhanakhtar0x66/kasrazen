@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+. The downloaded food model (2.6 GB) is never backed up or transferred; it downloads again. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="external" path="models/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="external" path="models/" />
+    </device-transfer>
+</data-extraction-rules>

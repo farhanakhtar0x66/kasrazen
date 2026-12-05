@@ -1,0 +1,1225 @@
+{
+ "family": "LEGS",
+ "chains": [
+  {
+   "chain": "squat",
+   "name": "Squat to Pistol",
+   "slot": "SQUAT",
+   "m": {
+    "quadriceps": 1,
+    "glutes": 1,
+    "hamstrings": 0.5
+   },
+   "contra": [
+    "KNEE"
+   ],
+   "cues": [
+    "Knees track over the toes",
+    "Chest up, heels down",
+    "Sit between the hips, not back"
+   ],
+   "steps": [
+    [
+     "assisted_squat",
+     "Assisted Squat",
+     "r8",
+     {
+      "sheet": "Assisted Squat",
+      "contra": [],
+      "anim": 1,
+      "cues": [
+       "Hold a door frame or counter",
+       "Sit down as deep as comfortable",
+       "Use the arms only as much as needed"
+      ]
+     }
+    ],
+    [
+     "parallel_squat",
+     "Parallel Squat",
+     "r9",
+     {
+      "sheet": "Parallel Squat",
+      "contra": [],
+      "anim": 1
+     }
+    ],
+    [
+     "full_squat",
+     "Full Squat",
+     "r10",
+     {
+      "sheet": "Full Squat",
+      "anim": 1
+     }
+    ],
+    [
+     "hindu_squat",
+     "Hindu Squat",
+     2.5,
+     {
+      "m": {
+       "quadriceps": 1,
+       "calves": 0.5
+      },
+      "cues": [
+       "Rise onto the toes at the bottom",
+       "Arms swing back as you squat",
+       "Smooth rhythm"
+      ]
+     }
+    ],
+    [
+     "paused_deep_squat",
+     "Paused Deep Squat",
+     3.2,
+     {
+      "contra": [
+       "KNEE"
+      ],
+      "m": {
+       "quadriceps": 1,
+       "glutes": 0.5
+      },
+      "cues": [
+       "Sit all the way down, heels flat",
+       "Hold 3 seconds at the bottom",
+       "Drive up without bouncing"
+      ]
+     }
+    ],
+    [
+     "tempo_squat",
+     "Tempo Squat",
+     4.0,
+     {
+      "contra": [
+       "KNEE"
+      ],
+      "m": {
+       "quadriceps": 1,
+       "glutes": 0.5
+      },
+      "cues": [
+       "4 seconds down",
+       "2 seconds paused at the bottom",
+       "Stand up fast"
+      ]
+     }
+    ],
+    [
+     "assisted_cossack_squat",
+     "Assisted Cossack Squat",
+     5.0,
+     {
+      "contra": [
+       "KNEE"
+      ],
+      "metric": "REPS_PER_SIDE",
+      "m": {
+       "quadriceps": 1,
+       "glutes": 1,
+       "hamstrings": 0.5
+      },
+      "cues": [
+       "Wide stance, hold a door frame",
+       "Shift into one hip, other leg straight",
+       "Keep the heel down"
+      ]
+     }
+    ],
+    [
+     "cossack_squat",
+     "Cossack Squat",
+     "r20",
+     {
+      "sheet": "Cossack Squat",
+      "metric": "REPS_PER_SIDE",
+      "anim": 1,
+      "cues": [
+       "Wide stance, sit into one hip",
+       "Other leg straight, toes up",
+       "Shift side to side"
+      ]
+     }
+    ],
+    [
+     "step_down",
+     "Step-down",
+     6.5,
+     {
+      "metric": "REPS_PER_SIDE",
+      "eq": [
+       "STEP_BOX"
+      ],
+      "alt": [
+       "partial_pistol_squat"
+      ],
+      "cues": [
+       "Stand on a step on one leg",
+       "Lower the other heel to the floor",
+       "Knee stays over the toes"
+      ]
+     }
+    ],
+    [
+     "partial_pistol_squat",
+     "Partial Pistol Squat",
+     "r21",
+     {
+      "sheet": "Partial Pistol Squat",
+      "metric": "REPS_PER_SIDE",
+      "anim": 1
+     }
+    ],
+    [
+     "assisted_pistol_squat",
+     "Assisted Pistol Squat",
+     "r22",
+     {
+      "sheet": "Assisted Pistol Squat",
+      "metric": "REPS_PER_SIDE",
+      "anim": 1,
+      "cues": [
+       "Hold a door frame",
+       "Free leg forward",
+       "Sit all the way down on one leg"
+      ]
+     }
+    ],
+    [
+     "pistol_squat",
+     "Pistol Squat",
+     "r23",
+     {
+      "sheet": "Pistol Squat",
+      "metric": "REPS_PER_SIDE",
+      "anim": 1,
+      "cues": [
+       "Arms forward for balance",
+       "Free leg straight out",
+       "All the way down, all the way up"
+      ]
+     }
+    ],
+    [
+     "weighted_pistol_squat",
+     "Weighted Pistol Squat",
+     "r28",
+     {
+      "sheet": "Weighted Pistol Squat",
+      "metric": "REPS_PER_SIDE",
+      "eq": [
+       "BACKPACK"
+      ],
+      "alt": [
+       "pistol_squat"
+      ]
+     }
+    ],
+    [
+     "natural_one_leg_press",
+     "Natural One-Leg Press",
+     "r29",
+     {
+      "sheet": "Natural One Leg Press",
+      "metric": "REPS_PER_SIDE"
+     }
+    ],
+    [
+     "elevated_friction_pistol",
+     "Elevated Friction Pistol Squat",
+     "r41",
+     {
+      "sheet": "Elevated Friction Pistol Squat",
+      "metric": "REPS_PER_SIDE"
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "lunge",
+   "name": "Split Squat & Lunge",
+   "slot": "SQUAT",
+   "m": {
+    "quadriceps": 1,
+    "glutes": 1
+   },
+   "metric": "REPS_PER_SIDE",
+   "cues": [
+    "Front knee over the front foot",
+    "Torso tall",
+    "Back knee to just above the floor"
+   ],
+   "steps": [
+    [
+     "lateral_lunge",
+     "Lateral Lunge",
+     2.0,
+     {
+      "m": {
+       "quadriceps": 1,
+       "glutes": 1,
+       "hamstrings": 0.5
+      },
+      "cues": [
+       "Big step to the side",
+       "Sit into that hip, other leg straight",
+       "Push back to the middle"
+      ]
+     }
+    ],
+    [
+     "curtsy_lunge",
+     "Curtsy Lunge",
+     2.5,
+     {
+      "m": {
+       "glutes": 1,
+       "quadriceps": 1
+      },
+      "cues": [
+       "Step one leg behind and across",
+       "Lower straight down",
+       "Hips stay square"
+      ]
+     }
+    ],
+    [
+     "split_squat",
+     "Split Squat",
+     "r13",
+     {
+      "sheet": "Split Squat",
+      "lv": 3.0,
+      "anim": 1
+     }
+    ],
+    [
+     "kicking_lunge",
+     "Kicking Lunge",
+     3.5,
+     {
+      "cues": [
+       "Lunge back",
+       "Drive up and kick forward",
+       "Step straight back into the lunge"
+      ]
+     }
+    ],
+    [
+     "bulgarian_split_squat",
+     "Bulgarian Split Squat",
+     "r14",
+     {
+      "sheet": "Bulgarian Split Squat",
+      "eq": [
+       "CHAIR_BENCH"
+      ],
+      "alt": [
+       "deficit_split_squat"
+      ],
+      "lv": 4.5,
+      "anim": 1,
+      "cues": [
+       "Back foot on a chair or bench",
+       "Most weight on the front leg",
+       "Go deep"
+      ]
+     }
+    ],
+    [
+     "deficit_split_squat",
+     "Deficit Split Squat",
+     4.5,
+     {
+      "cues": [
+       "Front foot on a thick book or step",
+       "Extra depth at the bottom",
+       "Same tall torso"
+      ]
+     }
+    ],
+    [
+     "jumping_lunge",
+     "Jumping Lunge",
+     5.0,
+     {
+      "contra": [
+       "IMPACT",
+       "KNEE"
+      ],
+      "cues": [
+       "Lunge, then jump and switch legs",
+       "Land softly",
+       "Stay tall"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "step_up",
+   "name": "Step-up",
+   "slot": "SQUAT",
+   "m": {
+    "quadriceps": 1,
+    "glutes": 1
+   },
+   "metric": "REPS_PER_SIDE",
+   "eq": [
+    "STEP_BOX"
+   ],
+   "cues": [
+    "Whole foot on the step",
+    "Push through the heel, don't spring off the back leg",
+    "Lower slowly"
+   ],
+   "steps": [
+    [
+     "step_up",
+     "Step-up",
+     "r17",
+     {
+      "sheet": "Step Up",
+      "alt": [
+       "split_squat"
+      ],
+      "lv": 3.5,
+      "anim": 1
+     }
+    ],
+    [
+     "deep_step_up",
+     "Deep Step-up",
+     "r18",
+     {
+      "sheet": "Deep Step Up",
+      "alt": [
+       "deficit_split_squat"
+      ],
+      "lv": 5.5
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "shrimp",
+   "name": "Shrimp Squat",
+   "slot": "SQUAT",
+   "m": {
+    "quadriceps": 1,
+    "glutes": 1
+   },
+   "metric": "REPS_PER_SIDE",
+   "contra": [
+    "KNEE"
+   ],
+   "cues": [
+    "Hold the back foot behind you",
+    "Lower the back knee to the floor",
+    "Lean forward to balance"
+   ],
+   "steps": [
+    [
+     "beginner_shrimp_squat",
+     "Beginner Shrimp Squat",
+     "r25",
+     {
+      "sheet": "Beginner Shrimp Squat"
+     }
+    ],
+    [
+     "intermediate_shrimp_squat",
+     "Intermediate Shrimp Squat",
+     "r26",
+     {
+      "sheet": "Int Shrimp Squat"
+     }
+    ],
+    [
+     "shrimp_squat",
+     "Shrimp Squat",
+     "r31",
+     {
+      "sheet": "Shrimp Squat"
+     }
+    ],
+    [
+     "two_hand_shrimp_squat",
+     "Two-Hand Shrimp Squat",
+     "r32",
+     {
+      "sheet": "Two Hand Shrimp Squat"
+     }
+    ],
+    [
+     "elevated_two_hand_shrimp_squat",
+     "Elevated Two-Hand Shrimp Squat",
+     "r33",
+     {
+      "sheet": "Elevated 2H Shrimp Squat",
+      "eq": [
+       "STEP_BOX"
+      ],
+      "alt": [
+       "two_hand_shrimp_squat"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "quad_iso",
+   "name": "Wall Sit & Sissy Squat",
+   "slot": "SQUAT",
+   "m": {
+    "quadriceps": 1
+   },
+   "contra": [
+    "KNEE"
+   ],
+   "cues": [
+    "Thighs parallel to the floor",
+    "Back flat on the wall",
+    "Knees over ankles"
+   ],
+   "steps": [
+    [
+     "wall_sit",
+     "Wall Sit",
+     1.0,
+     {
+      "metric": "HOLD",
+      "contra": [],
+      "anim": 1
+     }
+    ],
+    [
+     "air_sit",
+     "Air Sit",
+     2.0,
+     {
+      "metric": "HOLD",
+      "cues": [
+       "Sit in an invisible chair, no wall",
+       "Arms forward",
+       "Hold the depth"
+      ]
+     }
+    ],
+    [
+     "single_leg_wall_sit",
+     "Single-leg Wall Sit",
+     3.5,
+     {
+      "contra": [
+       "KNEE"
+      ],
+      "metric": "HOLD_PER_SIDE",
+      "m": {
+       "quadriceps": 1
+      },
+      "cues": [
+       "Back flat on the wall, thighs level",
+       "Lift one foot off the floor",
+       "Switch legs each set"
+      ]
+     }
+    ],
+    [
+     "assisted_sissy_squat",
+     "Assisted Sissy Squat",
+     5.0,
+     {
+      "contra": [
+       "KNEE"
+      ],
+      "m": {
+       "quadriceps": 1
+      },
+      "cues": [
+       "Hold a door frame, rise onto the toes",
+       "Knees travel forward, hips stay open",
+       "Lower only as far as is comfortable"
+      ]
+     }
+    ],
+    [
+     "sissy_squat",
+     "Sissy Squat",
+     7.0,
+     {
+      "cues": [
+       "Hold a door frame, rise onto the toes",
+       "Knees go forward, hips stay straight",
+       "Lean back as you lower"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "nordic",
+   "name": "Hip Hinge to Nordic Curl",
+   "slot": "HINGE",
+   "m": {
+    "hamstrings": 1,
+    "glutes": 0.5,
+    "calves": 0.5
+   },
+   "cues": [
+    "Anchor the feet under a couch or heavy furniture",
+    "Hips stay extended, body straight",
+    "Lower as slowly as you can, catch with the hands"
+   ],
+   "steps": [
+    [
+     "one_leg_deadlift",
+     "One-Leg Deadlift",
+     "r8",
+     {
+      "sheet": "OL Deadlift",
+      "metric": "REPS_PER_SIDE",
+      "m": {
+       "hamstrings": 1,
+       "glutes": 1,
+       "erector_spinae": 0.5
+      },
+      "anim": 1,
+      "cues": [
+       "Stand on one leg, soft knee",
+       "Hinge forward, free leg back",
+       "Back flat, hips square"
+      ]
+     }
+    ],
+    [
+     "hip_nordic_90",
+     "90° Hip Nordic Curl",
+     "r9",
+     {
+      "sheet": "90° Hip NC",
+      "cues": [
+       "Kneel, feet anchored",
+       "Hips bent to 90°",
+       "Lower the torso forward with the hamstrings"
+      ]
+     }
+    ],
+    [
+     "hip_nordic_45",
+     "45° Hip Nordic Curl",
+     "r10",
+     {
+      "sheet": "45° Hip NC"
+     }
+    ],
+    [
+     "short_nordic_negative",
+     "Short-range Nordic Negative",
+     3.2,
+     {
+      "cues": [
+       "Kneel, feet anchored under a couch",
+       "Lean forward from the knees, hips straight, only a third of the way",
+       "Push back up with the hands if needed"
+      ]
+     }
+    ],
+    [
+     "half_nordic_negative",
+     "Half-range Nordic Negative",
+     4.5,
+     {
+      "cues": [
+       "Same setup, lean halfway down",
+       "Lower slowly, 3–4 seconds",
+       "Catch yourself with the hands, then reset"
+      ]
+     }
+    ],
+    [
+     "bent_hip_harop_curl",
+     "Bent-Hip Harop Curl",
+     6.0,
+     {
+      "cues": [
+       "Feet anchored, kneeling",
+       "Hinge at the hips as you lower",
+       "Curl back up with the hamstrings"
+      ]
+     }
+    ],
+    [
+     "harop_curl",
+     "Harop Curl",
+     8.0,
+     {
+      "cues": [
+       "Like a Nordic but hips bend at the bottom",
+       "Push back up with the hips",
+       "Curl to upright"
+      ]
+     }
+    ],
+    [
+     "nordic_curl_negative",
+     "Nordic Curl Negative",
+     "r35",
+     {
+      "sheet": "Nordic Curl Negative",
+      "lv": 9.5,
+      "anim": 1
+     }
+    ],
+    [
+     "nordic_curl",
+     "Nordic Curl",
+     "r36",
+     {
+      "sheet": "Nordic Curl",
+      "lv": 12.0
+     }
+    ],
+    [
+     "nordic_curl_arms_overhead",
+     "Nordic Curl Arms Overhead",
+     "r37",
+     {
+      "sheet": "Nordic Curl Arms Overhead",
+      "lv": 13.5
+     }
+    ],
+    [
+     "tuck_one_leg_nordic",
+     "Tuck One-Leg Nordic Curl",
+     "r38",
+     {
+      "sheet": "Tuck One Leg Nordic Curl",
+      "lv": 15.0
+     }
+    ],
+    [
+     "one_leg_nordic",
+     "One-Leg Nordic Curl",
+     "r43",
+     {
+      "sheet": "One Leg Nordic Curl"
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "glute_bridge",
+   "name": "Glute Bridge & Leg Curl",
+   "slot": "HINGE",
+   "m": {
+    "glutes": 1,
+    "hamstrings": 1
+   },
+   "cues": [
+    "Drive through the heels",
+    "Squeeze the glutes at the top",
+    "Ribs down, don't arch the lower back"
+   ],
+   "steps": [
+    [
+     "glute_bridge",
+     "Glute Bridge",
+     0.5,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "table_pose",
+     "Reverse Tabletop",
+     1.2,
+     {
+      "metric": "HOLD",
+      "contra": [
+       "WRIST"
+      ],
+      "cues": [
+       "Hands behind, feet in front, knees bent",
+       "Lift the hips to a flat table",
+       "Head neutral"
+      ]
+     }
+    ],
+    [
+     "single_leg_glute_bridge",
+     "One-Leg Glute Bridge",
+     2.0,
+     {
+      "metric": "REPS_PER_SIDE",
+      "anim": 1
+     }
+    ],
+    [
+     "hip_thrust",
+     "Hip Thrust",
+     2.5,
+     {
+      "eq": [
+       "CHAIR_BENCH"
+      ],
+      "alt": [
+       "single_leg_glute_bridge"
+      ],
+      "cues": [
+       "Upper back on a couch or bench",
+       "Drive the hips to full extension",
+       "Chin tucked"
+      ]
+     }
+    ],
+    [
+     "sliding_leg_curl",
+     "Sliding Leg Curl",
+     4.0,
+     {
+      "eq": [
+       "FLOOR_SMOOTH"
+      ],
+      "m": {
+       "hamstrings": 1,
+       "glutes": 0.5
+      },
+      "cues": [
+       "Bridge up with heels on towels",
+       "Slide the heels out and back in",
+       "Hips stay up"
+      ]
+     }
+    ],
+    [
+     "ring_leg_curl",
+     "Ring Leg Curl",
+     5.5,
+     {
+      "eq": [
+       "RINGS_STRAPS"
+      ],
+      "alt": [
+       "sliding_leg_curl"
+      ],
+      "m": {
+       "hamstrings": 1,
+       "glutes": 0.5
+      },
+      "cues": [
+       "Heels in low rings",
+       "Bridge up and curl",
+       "Slow extension"
+      ]
+     }
+    ],
+    [
+     "single_leg_sliding_curl",
+     "One-Leg Sliding Leg Curl",
+     7.0,
+     {
+      "eq": [
+       "FLOOR_SMOOTH"
+      ],
+      "metric": "REPS_PER_SIDE",
+      "m": {
+       "hamstrings": 1,
+       "glutes": 0.5
+      },
+      "cues": [
+       "One heel on a towel",
+       "Other leg in the air",
+       "Keep the hips level"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "glute_iso",
+   "name": "Hip Stability",
+   "slot": "HINGE",
+   "m": {
+    "glutes": 1,
+    "hamstrings": 0.5
+   },
+   "metric": "REPS_PER_SIDE",
+   "cues": [
+    "Move slowly",
+    "Keep the pelvis still",
+    "Feel the glute, not the lower back"
+   ],
+   "steps": [
+    [
+     "standing_leg_curl",
+     "Standing Leg Curl",
+     0.4,
+     {
+      "m": {
+       "hamstrings": 1
+      },
+      "cues": [
+       "Hold a wall",
+       "Curl one heel to the glute",
+       "Squeeze at the top"
+      ]
+     }
+    ],
+    [
+     "bird_dog",
+     "Bird Dog",
+     0.5,
+     {
+      "m": {
+       "glutes": 1,
+       "erector_spinae": 1,
+       "transversus": 0.5
+      },
+      "anim": 1,
+      "cues": [
+       "Hands and knees",
+       "Reach opposite arm and leg",
+       "Don't let the hips tip"
+      ]
+     }
+    ],
+    [
+     "donkey_kick",
+     "Donkey Kick",
+     0.8,
+     {
+      "cues": [
+       "Hands and knees",
+       "Kick one bent leg up to the ceiling",
+       "Squeeze, lower"
+      ]
+     }
+    ],
+    [
+     "bent_leg_fire_hydrant",
+     "Fire Hydrant",
+     1.0,
+     {
+      "cues": [
+       "Hands and knees",
+       "Lift a bent knee out to the side",
+       "Hips stay level"
+      ]
+     }
+    ],
+    [
+     "reverse_elbow_plank",
+     "Reverse Elbow Plank",
+     1.2,
+     {
+      "metric": "HOLD",
+      "m": {
+       "hamstrings": 1,
+       "glutes": 1,
+       "erector_spinae": 0.5
+      },
+      "cues": [
+       "Sit, elbows behind you",
+       "Lift the hips, legs straight",
+       "Body in one line"
+      ]
+     }
+    ],
+    [
+     "straight_leg_fire_hydrant",
+     "Straight-Leg Fire Hydrant",
+     1.6,
+     {
+      "cues": [
+       "Hands and knees, one leg straight",
+       "Lift it out to the side",
+       "No twisting"
+      ]
+     }
+    ],
+    [
+     "crab_walk",
+     "Crab Walk",
+     2.5,
+     {
+      "m": {
+       "glutes": 1,
+       "triceps": 0.5,
+       "hamstrings": 0.5
+      },
+      "contra": [
+       "WRIST"
+      ],
+      "cues": [
+       "Hands and feet, belly up",
+       "Hips high",
+       "Walk forwards and back"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "calf",
+   "name": "Calves",
+   "slot": "PLYO",
+   "m": {
+    "calves": 1
+   },
+   "cues": [
+    "Full range: heels low to high",
+    "Pause at the top",
+    "Slow on the way down"
+   ],
+   "steps": [
+    [
+     "calf_raise",
+     "Calf Raise",
+     0.5,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "calf_jump",
+     "Calf Jump (Pogo)",
+     1.5,
+     {
+      "contra": [
+       "IMPACT"
+      ],
+      "cues": [
+       "Small quick jumps from the ankles",
+       "Knees nearly straight",
+       "Quiet landings"
+      ]
+     }
+    ],
+    [
+     "single_leg_calf_raise",
+     "One-Leg Calf Raise",
+     2.0,
+     {
+      "metric": "REPS_PER_SIDE",
+      "cues": [
+       "On a step if you have one",
+       "Hold a wall for balance",
+       "Full range"
+      ]
+     }
+    ],
+    [
+     "duck_walk",
+     "Duck Walk",
+     3.0,
+     {
+      "m": {
+       "quadriceps": 1,
+       "calves": 0.5
+      },
+      "contra": [
+       "KNEE"
+      ],
+      "cues": [
+       "Squat down low",
+       "Walk without standing up",
+       "Heels can lift"
+      ]
+     }
+    ],
+    [
+     "bunny_hop",
+     "Bunny Hop",
+     4.0,
+     {
+      "m": {
+       "calves": 1,
+       "quadriceps": 1
+      },
+      "contra": [
+       "IMPACT",
+       "KNEE"
+      ],
+      "cues": [
+       "Feet together, squat hop forward",
+       "Land soft and rebound",
+       "Stay low"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "burpee",
+   "name": "Burpee",
+   "slot": "PLYO",
+   "m": {
+    "quadriceps": 1,
+    "pectoralis": 0.5,
+    "calves": 0.5,
+    "transversus": 0.5
+   },
+   "contra": [
+    "IMPACT",
+    "WRIST"
+   ],
+   "cues": [
+    "Hands down, jump back to a plank",
+    "Jump in, stand, jump up",
+    "Land quietly"
+   ],
+   "steps": [
+    [
+     "burpee",
+     "Burpee",
+     2.0,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "kickthrough_burpee",
+     "Kickthrough Burpee",
+     3.0,
+     {
+      "cues": [
+       "From the plank, kick one leg through",
+       "Return and jump in",
+       "Alternate sides"
+      ]
+     }
+    ],
+    [
+     "roll_burpee",
+     "Roll Burpee",
+     4.0,
+     {
+      "cues": [
+       "Squat, roll onto the back",
+       "Roll forward to the feet",
+       "Jump"
+      ]
+     }
+    ],
+    [
+     "tuck_jump_burpee",
+     "Tuck Jump Burpee",
+     5.0,
+     {
+      "cues": [
+       "Burpee, then a tuck jump",
+       "Knees to the chest",
+       "Soft landing"
+      ]
+     }
+    ],
+    [
+     "one_leg_burpee",
+     "One-Leg Burpee",
+     7.0,
+     {
+      "metric": "REPS_PER_SIDE",
+      "cues": [
+       "Whole burpee on one leg",
+       "Balance at the top",
+       "Switch legs each set"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "chain": "jump",
+   "name": "Jumps",
+   "slot": "PLYO",
+   "m": {
+    "quadriceps": 1,
+    "glutes": 1,
+    "calves": 1
+   },
+   "contra": [
+    "IMPACT",
+    "KNEE"
+   ],
+   "cues": [
+    "Swing the arms",
+    "Land softly, knees over toes",
+    "Reset before each jump"
+   ],
+   "steps": [
+    [
+     "squat_jump",
+     "Squat Jump",
+     1.5,
+     {
+      "anim": 1
+     }
+    ],
+    [
+     "jump_step_up",
+     "Jumping Step-up",
+     2.5,
+     {
+      "metric": "REPS_PER_SIDE",
+      "eq": [
+       "STEP_BOX"
+      ],
+      "alt": [
+       "squat_jump"
+      ],
+      "cues": [
+       "Foot on a step",
+       "Drive up and switch feet in the air",
+       "Land on the step softly"
+      ]
+     }
+    ],
+    [
+     "tuck_jump",
+     "Tuck Jump",
+     3.0,
+     {}
+    ],
+    [
+     "box_jump",
+     "Box Jump",
+     3.5,
+     {
+      "eq": [
+       "STEP_BOX"
+      ],
+      "alt": [
+       "tuck_jump"
+      ],
+      "cues": [
+       "Jump onto a stable box",
+       "Land in a quarter squat",
+       "Step down, don't jump down"
+      ]
+     }
+    ],
+    [
+     "depth_jump",
+     "Depth Jump",
+     5.5,
+     {
+      "eq": [
+       "STEP_BOX"
+      ],
+      "alt": [
+       "tuck_jump"
+      ],
+      "cues": [
+       "Step off a box",
+       "Land and immediately jump up",
+       "Short ground contact"
+      ]
+     }
+    ]
+   ]
+  }
+ ]
+}

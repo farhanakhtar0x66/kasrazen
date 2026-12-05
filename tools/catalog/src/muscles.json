@@ -1,0 +1,17 @@
+[
+ {"id": "pectoralis", "name": "Chest", "region": "upper", "side": "front"},
+ {"id": "triceps", "name": "Triceps", "region": "upper", "side": "back"},
+ {"id": "deltoids", "name": "Shoulders", "region": "upper", "side": "front"},
+ {"id": "biceps", "name": "Biceps", "region": "upper", "side": "front"},
+ {"id": "traps_lats", "name": "Back (traps & lats)", "region": "upper", "side": "back"},
+ {"id": "forearms", "name": "Forearms & grip", "region": "upper", "side": "front"},
+ {"id": "erector_spinae", "name": "Lower back", "region": "core", "side": "back"},
+ {"id": "obliques", "name": "Obliques", "region": "core", "side": "front"},
+ {"id": "upper_abs", "name": "Upper abs", "region": "core", "side": "front"},
+ {"id": "lower_abs", "name": "Lower abs", "region": "core", "side": "front"},
+ {"id": "transversus", "name": "Deep core", "region": "core", "side": "front"},
+ {"id": "glutes", "name": "Glutes", "region": "lower", "side": "back"},
+ {"id": "hamstrings", "name": "Hamstrings", "region": "lower", "side": "back"},
+ {"id": "quadriceps", "name": "Quads", "region": "lower", "side": "front"},
+ {"id": "calves", "name": "Calves", "region": "lower", "side": "back"}
+]

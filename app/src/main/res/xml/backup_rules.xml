@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. The downloaded food model (2.6 GB) is never backed up; it downloads again. -->
+<full-backup-content>
+    <exclude domain="external" path="models/" />
+</full-backup-content>

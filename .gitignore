@@ -1,0 +1,35 @@
+# Android / Gradle
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing keys and secrets: never commit
+*.jks
+*.keystore
+*.p12
+keystore.properties
+.env
+.env.*
+
+# Built APKs go to GitHub Releases, not the repo
+build-apk/
+*.apk
+*.aab
+
+# macOS
+.DS_Store
+
+# ML pipeline: environments, downloaded datasets and models, generated outputs
+ml-pipeline/.venv/
+ml-pipeline/work/
+ml-pipeline/data/
+ml-pipeline/out/
+__pycache__/
+*.pyc
+.pytest_cache/

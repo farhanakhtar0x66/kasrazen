@@ -1,0 +1,14 @@
+# Words the food model must still spell after vocabulary pruning, beyond the database names.
+# Cooking and serving
+fried deep fried shallow fried roasted grilled tandoori baked steamed boiled raw curry gravy dry tadka tempered
+masala makhani butter ghee oil cream malai coconut tamarind jaggery sugar salt chutney pickle achar raita salad
+katori bowl plate thali tiffin glass cup spoon tablespoon teaspoon handful slice piece serving portion half quarter
+roti chapati phulka paratha naan kulcha puri bhatura dosa idli vada uttapam appam rice pulao biryani khichdi
+dal sambar rasam rajma chole kadhi sabzi bhaji poha upma halwa kheer lassi chaas dahi curd paneer tofu egg chicken
+mutton fish prawn keema kebab tikka momo samosa pakora dhokla thepla khakhra chaat bhel pav bhaji vada pav
+# Hinglish notes people add
+ghee wala tel wala kam tel extra butter bina cheeni half plate full plate ek katori do roti teen roti aadha
+homemade restaurant dhaba street food tiffin canteen mess
+# Words in the app's prompts and answers
+estimated grams confidence likely hidden fats display name canonical search term prep method meal name items
+fallback kcal per protein carbs fat true false

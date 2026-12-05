@@ -1,0 +1,265 @@
+package app.kasrazen.figure
+
+import kotlin.math.PI
+import kotlin.math.acos
+import kotlin.math.cos
+import kotlin.math.sin
+
+/** How a move eases between two poses. */
+enum class Ease { LINEAR, IN_OUT, OUT, IN }
+
+private fun ease(e: Ease, t: Float): Float = when (e) {
+    Ease.LINEAR -> t
+    Ease.IN_OUT -> (1 - cos(t * PI.toFloat())) / 2
+    Ease.OUT -> 1 - (1 - t) * (1 - t)
+    Ease.IN -> t * t
+}
+
+/**
+ * A pose in a loop: stay [hold] seconds, then take [move] seconds to reach the next one.
+ * [say] is the caption shown from this key until the next ("Lower, 2 s").
+ */
+data class Key(val pose: Pose, val hold: Float = 0f, val move: Float = 1f, val say: String = "", val ease: Ease = Ease.IN_OUT)
+
+/** Things in the scene. */
+sealed interface Prop {
+    data object Floor : Prop
+    /** A wall facing the figure: the plane x = [x]. */
+    data class Wall(val x: Float) : Prop
+    /** A bar along z at height [y], [x] forward. */
+    data class Bar(val y: Float, val x: Float = 0f, val posts: Boolean = true) : Prop
+    /** Two bars along x at height [y], [halfGap] either side. */
+    data class Dips(val y: Float, val halfGap: Float = 0.26f, val x0: Float = -0.45f, val x1: Float = 0.45f) : Prop
+    /** Rings hanging from [top] down to [y] at x, ±[halfGap]. */
+    data class Rings(val y: Float, val x: Float = 0f, val halfGap: Float = 0.24f, val top: Float = 2.6f) : Prop
+    /** A block (box, bench, chair seat, table): from x0..x1, z0..z1, top at [y]. [legs] draws a table. */
+    data class Block(val x0: Float, val x1: Float, val y: Float, val z0: Float = -0.3f, val z1: Float = 0.3f, val legs: Boolean = false) : Prop
+    /** Water surface at [y]. */
+    data class Water(val y: Float) : Prop
+    /** A hanging bag at [x]. */
+    data class Bag(val x: Float) : Prop
+    /** Low parallettes / two handles at [halfGap]. */
+    data class Handles(val x: Float, val halfGap: Float = 0.25f, val y: Float = 0.12f) : Prop
+    /** A door edge or post with a towel looped at [y]: the plane x = [x]. */
+    data class Door(val x: Float, val y: Float) : Prop
+    /** A towel, band or rope from a fixed point [from] to each hand. */
+    data class Strap(val from: V) : Prop
+    /** A vertical pole at [x] (human flag). */
+    data class Pole(val x: Float) : Prop
+}
+
+/**
+ * A looping demonstration. [steps] explain the move in full sentences (read aloud by the voice
+ * coach); captions on the keys follow along as it plays.
+ */
+class Motion(
+    val keys: List<Key>,
+    val props: List<Prop> = listOf(Prop.Floor),
+    val steps: List<String> = emptyList(),
+    /** Best camera angle, degrees around the figure (0 = from its right side). */
+    val view: Float = -28f,
+    /** Camera height angle, degrees (+ looks down). */
+    val tilt: Float = 10f,
+    /** Mirror image on alternate loops (left side, then right side). */
+    val alternate: Boolean = false,
+) {
+    /** One side, once through. */
+    val duration: Float = keys.sumOf { (it.hold + it.move).toDouble() }.toFloat().coerceAtLeast(0.01f)
+
+    /** Alternating moves get a short change-over (a quick fade) instead of jumping to the other side. */
+    val switch: Float = if (alternate) SWITCH else 0f
+
+    /** Time for the whole loop: both sides (with change-overs) for alternating moves. */
+    val period: Float get() = if (alternate) 2 * (duration + switch) else duration
+
+    /**
+     * How each segment eases. A key the body flows through (no hold, and the next segment carries
+     * on the same way, as in a running stride) isn't eased to a stop; a real turnaround still is.
+     */
+    private val eases: List<Ease> = run {
+        val sig = keys.map { k -> Rig.solve(k.pose).let { s -> listOf(s.pelvis, s.head) + s.hand + s.ankle + s.knee + s.elbow } }
+        fun seg(i: Int) = sig[(i + 1) % keys.size].zip(sig[i]) { x, y -> x - y }
+        fun cos(a: List<V>, b: List<V>): Float {
+            val d = a.zip(b) { x, y -> x dot y }.sum()
+            val na = kotlin.math.sqrt(a.sumOf { (it dot it).toDouble() }).toFloat(); val nb = kotlin.math.sqrt(b.sumOf { (it dot it).toDouble() }).toFloat()
+            return if (na < 1e-4f || nb < 1e-4f) -1f else d / (na * nb)
+        }
+        val n = keys.size
+        val flows = BooleanArray(n) { i -> n > 2 && keys[i].hold <= 0.001f && cos(seg((i - 1 + n) % n), seg(i)) > 0.3f }
+        keys.mapIndexed { i, k ->
+            if (k.ease != Ease.IN_OUT || n < 2) k.ease
+            else {
+                val start = flows[i]; val end = flows[(i + 1) % n]
+                when { start && end -> Ease.LINEAR; start -> Ease.OUT; end -> Ease.IN; else -> Ease.IN_OUT }
+            }
+        }
+    }
+
+    /** Times (within one side) where the move resets instantly, e.g. a broad jump going back to the start. */
+    private val cuts: List<Float> = run {
+        var t = 0f
+        keys.mapNotNull { k -> t += k.hold + k.move; if (k.move < 0.06f) t - k.move / 2 else null }
+    }
+
+    /** Where [t] falls: which side (0 or 1), time into that side's run, and whether it's the change-over. */
+    private fun place(t: Float): Triple<Int, Float, Boolean> {
+        if (!alternate) return Triple(0, ((t % duration) + duration) % duration, false)
+        val cycle = duration + switch
+        val x = ((t % period) + period) % period
+        val side = (x / cycle).toInt().coerceAtMost(1)
+        val y = x - side * cycle
+        return Triple(side, y.coerceAtMost(duration), y > duration)
+    }
+
+    private fun switchFraction(t: Float): Float {
+        val x = ((t % period) + period) % period
+        val side = (x / (duration + switch)).toInt().coerceAtMost(1)
+        return ((x - side * (duration + switch) - duration) / switch).coerceIn(0f, 1f)
+    }
+
+    /** True during the change-over between sides. */
+    fun switching(t: Float): Boolean = place(t).third
+
+    /**
+     * How visible the figure is: dips to nothing for an instant reset or a change of side, so the
+     * figure never visibly teleports. 1 the rest of the time.
+     */
+    fun fadeAt(t: Float): Float {
+        val (_, y, sw) = place(t)
+        if (sw) return smooth(kotlin.math.abs(switchFraction(t) - 0.5f) * 2f)
+        var a = 1f
+        for (c in cuts) {
+            val d = minOf(kotlin.math.abs(y - c), kotlin.math.abs(y - c + duration), kotlin.math.abs(y - c - duration))
+            a = minOf(a, smooth((d / FADE).coerceIn(0f, 1f)))
+        }
+        return a
+    }
+
+    private fun smooth(x: Float) = x * x * (3 - 2 * x)
+
+    /** The same move, [k] times slower. */
+    fun slowed(k: Float) = Motion(keys.map { it.copy(hold = it.hold * k, move = it.move * k) }, props, steps, view, tilt, alternate)
+
+    /** Index of the key whose caption applies at time [t]. */
+    fun keyAt(t: Float): Int {
+        val (_, y, sw) = place(t)
+        if (sw) return 0
+        var x = y
+        for ((i, k) in keys.withIndex()) {
+            if (x < k.hold + k.move) return i
+            x -= k.hold + k.move
+        }
+        return keys.lastIndex
+    }
+
+    /** The caption at [t]. */
+    fun sayAt(t: Float): String = if (switching(t)) "Switch sides" else keys[keyAt(t)].say
+
+    fun poseAt(t: Float): Pose {
+        val (side, y, sw) = place(t)
+        if (sw) {
+            // Fades out on this side, back in on the other.
+            val p = keys.first().pose
+            val other = switchFraction(t) >= 0.5f
+            return if ((side == 1) != other) mirror(p) else p
+        }
+        var x = y
+        // Past the last segment (float rounding at the very end of the loop) = back at the start.
+        var pose = keys.first().pose
+        for ((i, k) in keys.withIndex()) {
+            val span = k.hold + k.move
+            if (x < span) {
+                pose = if (x <= k.hold || k.move <= 0f) k.pose
+                else blend(k.pose, keys[(i + 1) % keys.size].pose, ease(eases[i], (x - k.hold) / k.move))
+                break
+            }
+            x -= span
+        }
+        return if (side == 1) mirror(pose) else pose
+    }
+
+    companion object {
+        const val SWITCH = 0.6f
+        const val FADE = 0.16f
+
+        /**
+         * Between two poses. The torso blends directly. A limb whose end stays put (a hand on the
+         * floor) blends in world space so it stays planted; one that moves swings around its root,
+         * so straight limbs stay straight through the arc.
+         */
+        fun blend(a: Pose, b: Pose, t: Float): Pose {
+            val base = Pose(
+                pelvis = lerp(a.pelvis, b.pelvis, t),
+                pitch = lerp(a.pitch, b.pitch, t), roll = lerp(a.roll, b.roll, t), yaw = lerp(a.yaw, b.yaw, t),
+                arch = lerp(a.arch, b.arch, t), nod = lerp(a.nod, b.nod, t),
+                elbowPole = lerp(a.elbowPole, b.elbowPole, t), kneePole = lerp(a.kneePole, b.kneePole, t),
+                elbowPoleL = if (a.elbowPoleL != null || b.elbowPoleL != null) lerp(a.elbowPoleL ?: a.elbowPole, b.elbowPoleL ?: b.elbowPole, t) else null,
+                kneePoleL = if (a.kneePoleL != null || b.kneePoleL != null) lerp(a.kneePoleL ?: a.kneePole, b.kneePoleL ?: b.kneePole, t) else null,
+                fists = if (t < 0.5f) a.fists else b.fists,
+                orient = Quat.slerp(Quat.of(a.frame), Quat.of(b.frame), t).frame(),
+            )
+            val fa = a.frame; val fb = b.frame; val f = base.frame
+            fun poleW(p: Pose, pole: V, side: Int) = p.frame.toWorld(V(pole.x, pole.y, pole.z * side))
+            /**
+             * A limb from [ra]/[rb] (shoulder or hip) to its end. Planted ends stay put in the world.
+             * Moving ones blend each bone's angle relative to the torso, so knees and elbows follow
+             * a natural arc and never flip across when a foot passes close to the hip.
+             * Returns the end point and the pole (torso space, this side) that reproduces the blended bend.
+             */
+            fun limb(ra: V, rb: V, ea: V, eb: V, root: V, l1: Float, l2: Float, pa: V, pb: V, side: Int, lerpedPole: V): Pair<V, V> {
+                val (ma, xa) = Rig.twoBone(ra, ea, l1, l2, poleW(a, pa, side))
+                val (mb, xb) = Rig.twoBone(rb, eb, l1, l2, poleW(b, pb, side))
+                if ((ea - eb).len < 0.015f) {
+                    // Planted: the end stays put; the bend direction turns smoothly from one pose's to the other's.
+                    fun bend(p: Pose, r: V, m: V, x: V): V? {
+                        val d = (x - r).norm(); val q = (m - r).let { it - d * (it dot d) }
+                        return if (q.len < 0.01f) null else p.frame.toLocal(q.norm()).let { V(it.x, it.y, it.z * side) }
+                    }
+                    val ba = bend(a, ra, ma, xa); val bb = bend(b, rb, mb, xb)
+                    val pole = if (ba != null && bb != null) slerp(ba, bb, t) else lerpedPole
+                    return lerp(ea, eb, t) to pole
+                }
+                val up = f.toWorld(slerp(fa.toLocal(ma - ra).norm(), fb.toLocal(mb - rb).norm(), t))
+                val lo = f.toWorld(slerp(fa.toLocal(xa - ma).norm(), fb.toLocal(xb - mb).norm(), t))
+                val mid = root + up * l1
+                val end = mid + lo * l2
+                val dir = (end - root).norm()
+                val perp = (mid - root).let { it - dir * (it dot dir) }
+                val pole = if (perp.len < 0.01f) lerpedPole else f.toLocal(perp.norm()).let { V(it.x, it.y, it.z * side) }
+                return end to pole
+            }
+            val (handL, elbowL) = limb(a.shoulder(-1), b.shoulder(-1), a.handL, b.handL, base.shoulder(-1), Dims.UPPER_ARM, Dims.FOREARM,
+                a.elbowPoleL ?: a.elbowPole, b.elbowPoleL ?: b.elbowPole, -1, base.elbowPoleL ?: base.elbowPole)
+            val (handR, elbowR) = limb(a.shoulder(1), b.shoulder(1), a.handR, b.handR, base.shoulder(1), Dims.UPPER_ARM, Dims.FOREARM,
+                a.elbowPole, b.elbowPole, 1, base.elbowPole)
+            val (footL, kneeL) = limb(a.hip(-1), b.hip(-1), a.footL, b.footL, base.hip(-1), Dims.THIGH, Dims.SHIN,
+                a.kneePoleL ?: a.kneePole, b.kneePoleL ?: b.kneePole, -1, base.kneePoleL ?: base.kneePole)
+            val (footR, kneeR) = limb(a.hip(1), b.hip(1), a.footR, b.footR, base.hip(1), Dims.THIGH, Dims.SHIN,
+                a.kneePole, b.kneePole, 1, base.kneePole)
+            // Toes: where each pose actually puts them (worked out by the rig when not set), relative to the foot.
+            val sa by lazy { Rig.solve(a) }; val sb by lazy { Rig.solve(b) }
+            fun toe(ta: V?, tb: V?, fa: V, fb: V, f: V, i: Int): V? =
+                if (ta == null && tb == null) null
+                else f + lerp((ta ?: sa.toe[i]) - (if (ta == null) sa.ankle[i] else fa), (tb ?: sb.toe[i]) - (if (tb == null) sb.ankle[i] else fb), t)
+            return base.copy(
+                handL = handL, handR = handR, footL = footL.floor(), footR = footR.floor(),
+                elbowPole = elbowR, elbowPoleL = elbowL, kneePole = kneeR, kneePoleL = kneeL,
+                toeL = toe(a.toeL, b.toeL, a.footL, b.footL, footL, 0), toeR = toe(a.toeR, b.toeR, a.footR, b.footR, footR, 1),
+            )
+        }
+
+        private fun V.floor() = if (y < 0.03f) copy(y = 0.03f) else this
+
+        private fun slerp(a: V, b: V, t: Float): V = Rig.turn(a, b, t)
+
+        /** Left and right swapped (for one-sided moves done on both sides). */
+        fun mirror(p: Pose) = p.copy(
+            orient = p.orient?.let { Frame(it.f.mirrorZ(), it.u.mirrorZ(), -it.r.mirrorZ()) },
+            pelvis = p.pelvis.mirrorZ(), roll = -p.roll, yaw = -p.yaw,
+            handL = p.handR.mirrorZ(), handR = p.handL.mirrorZ(), footL = p.footR.mirrorZ(), footR = p.footL.mirrorZ(),
+            toeL = p.toeR?.mirrorZ(), toeR = p.toeL?.mirrorZ(),
+            elbowPoleL = if (p.elbowPoleL != null) p.elbowPole else null, elbowPole = p.elbowPoleL ?: p.elbowPole,
+            kneePoleL = if (p.kneePoleL != null) p.kneePole else null, kneePole = p.kneePoleL ?: p.kneePole,
+        )
+    }
+}
