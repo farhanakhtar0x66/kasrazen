@@ -63,9 +63,17 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
         val items = mutableListOf<Item>()
         val missed = mutableListOf<String>()
         for (s in seen.items) {
+            // "curry", "gravy", "sabzi": the model didn't say which dish, so no row may pretend it did.
+            // The model's own per-100 g numbers are unreliable (it once said 350 kcal for a curry), so a typical
+            // home-style curry from the database stands in, still marked as an estimate for the user to correct.
+            if (Text.words(s.term, synonyms).all { it in GENERIC }) {
+                val stand = Search.rank(hits("food_fts", Search.wholeWords("vegetable curry", emptyMap())!!, 10)).firstOrNull()?.let { food(it.id) }
+                (stand ?: Ground.fallbackFood(s))?.let { items += Ground.guess(it, s) } ?: run { missed += s.displayName }
+                continue
+            }
             val want = s.prep.takeIf { it != "other" }
             // Whole words only: the model's term is complete, and "roti*" would also find rotisserie chicken.
-            val and = Search.matchQuery(s.term, synonyms)?.replace("\"*", "\"")
+            val and = Search.wholeWords(s.term, synonyms)
             val termWords = Text.words(s.term, synonyms).toSet()
             // A plate row only when the model named the whole plate ("rajma chawal"), never for one of its parts ("rice").
             fun fits(h: Search.Hit) = !h.isCombo || comboName(-h.id)?.let { n -> Text.words(n, synonyms).filter { it !in FILLER }.all { it in termWords } } == true
@@ -73,8 +81,14 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
             if (best == null) {
                 val words = Text.words(s.term, synonyms).filter { it.length > 1 }.distinct()
                 val need = (words.size * 2 + 2) / 3
-                if (words.size > 1) best = Search.rank(words.flatMap { w -> hits("food_fts", "\"$w\"", 30) }.distinctBy { it.id }.filter(::fits), want)
-                    .firstOrNull { h -> h.terms.split(' ').toSet().let { t -> words.count { it in t } } >= need }
+                if (words.size > 1) best = Search.rank(words.flatMap { w -> hits("food_fts", Search.wholeWords(w, emptyMap())!!, 30) }.distinctBy { it.id }.filter(::fits), want)
+                    .firstOrNull { h -> h.terms.split(' ').toSet().let { t -> words.count { w -> Search.forms(w).any { it in t } } } >= need }
+            }
+            if (best == null) {
+                // "basmati rice", "steamed white rice": drop the describing words and try the food itself.
+                val core = Text.words(s.term, synonyms).filter { it.length > 1 && it !in DESCRIBING }.distinct()
+                if (core.isNotEmpty() && core.size < Text.words(s.term, synonyms).size)
+                    best = Search.rank(hits("food_fts", Search.wholeWords(core.joinToString(" "), emptyMap())!!, 40).filter(::fits), want).firstOrNull()
             }
             val b = best
             when {
@@ -95,9 +109,12 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
 
     private fun hits(table: String, match: String, limit: Int): List<Search.Hit> {
         val raw = mutableListOf<Triple<Long, Double, String>>()
-        query("SELECT rowid, bm25($table), terms FROM $table WHERE $table MATCH ? ORDER BY bm25($table) LIMIT $limit", { bindText(1, match) }) {
-            raw += Triple(it.getLong(0), it.getDouble(1), it.getText(2))
-        }
+        // A query FTS5 can't parse means no match, never a crash in the middle of logging a meal.
+        runCatching {
+            query("SELECT rowid, bm25($table), terms FROM $table WHERE $table MATCH ? ORDER BY bm25($table) LIMIT $limit", { bindText(1, match) }) {
+                raw += Triple(it.getLong(0), it.getDouble(1), it.getText(2))
+            }
+        }.onFailure { android.util.Log.w("FoodDb", "search '$match' failed", it); raw.clear() }
         val ids = raw.filter { it.first > 0 }.map { it.first }
         val meta = HashMap<Long, Triple<Double, Int, String?>>()
         if (ids.isNotEmpty()) query("SELECT id, rank, quality, prep FROM food WHERE id IN (${ids.joinToString(",")})") {
@@ -153,6 +170,12 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
 
     companion object {
         private val FILLER = setOf("with", "and", "of", "plate", "thali")
+        /** Names that say what kind of food it is but not which one. */
+        private val GENERIC = setOf("curry", "gravy", "sauce", "sabzi", "sabji", "subzi", "dish", "food", "meal", "vegetable", "vegetables",
+            "mixed", "red", "green", "yellow", "brown", "orange", "white", "indian", "and", "with", "veg", "side", "item")
+        /** Words that describe a food without changing what it is; dropped only when the full name finds nothing. */
+        private val DESCRIBING = setOf("basmati", "white", "steamed", "boiled", "cooked", "plain", "fresh", "homemade", "home", "made",
+            "indian", "style", "garnish", "side", "small", "large", "bowl", "serving", "portion", "hot", "warm")
 
         /** Bump with every rebuilt foods.db so phones copy the new one over. */
         private const val VERSION = "2026.12.05-2"

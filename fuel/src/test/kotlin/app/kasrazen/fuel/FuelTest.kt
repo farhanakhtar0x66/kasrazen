@@ -45,6 +45,9 @@ class FuelTest {
         assertEquals("\"rajma\" \"rice\" \"da\"*", Search.matchQuery("rajmah chawal da", syn))
         assertEquals("\"rajma\"* OR \"dahi\"*", Search.matchQuery("rajma curd", syn, any = true))
         assertNull(Search.matchQuery("  ", syn))
+        // A name the vision model gave: whole words, singular or plural, so "tomato" finds "Tomatoes, raw" but "roti" never "rotisserie".
+        assertEquals("(\"tomato\" OR \"tomatos\" OR \"tomatoes\")", Search.wholeWords("Tomato", syn))
+        assertEquals("(\"rajma\" OR \"rajmas\" OR \"rajmaes\") AND (\"onions\")", Search.wholeWords("rajmah onions", syn))
     }
 
     @Test fun `plate splits a query no single food covers`() {

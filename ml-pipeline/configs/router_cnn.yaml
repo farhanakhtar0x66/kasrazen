@@ -21,7 +21,7 @@ data:
   food_images: data/raw
   food_records_max: 1500
   per_route_max: 1500
-  synthetic_blur: 0.25                    # this share of sharp plated/package/label photos also appears blurred
+  synthetic_blur: 0.35                    # this share of sharp photos also appears blurred or too dark (BLURRY_UNUSABLE)
   label_smoothing: 0.05
 
 model:

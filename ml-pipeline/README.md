@@ -84,10 +84,14 @@ hf download google/gemma-4-E2B-it --local-dir work/gemma/base
 .venv/bin/python -I eval/eval_food.py --set eval.backends=[mlx] --mlx-model work/gemma/mlx-q4 --adapter work/gemma/adapters --direct
 
 # 5. router: photos in data/raw/router/{plated,packages,labels,blurry,not_food}/<one folder per thing>/
+.venv/bin/python -I dataset/fetch_router_photos.py                    # Commons + Open Food Facts, licences in SOURCES*.csv
+.venv/bin/python -I dataset/fetch_router_photos.py --only labels      # nutrition tables (Open Food Facts product API)
+.venv/bin/python -I dataset/fetch_router_photos.py --only not_food    # slowly: Commons rate-limits hard
 .venv/bin/python -I classifier/train_router.py --build-only    # counts per route and split
 .venv/bin/python -I classifier/train_router.py
 .venv-litert/bin/python -I classifier/export_router.py --install   # measure, then copy into the app
-#    then on a phone: ./gradlew :app:connectedDebugAndroidTest   (CnnRouterTest logs the on-device time)
+#    then on a phone: install the app and test APKs and run CnnRouterTest with `adb shell am instrument`
+#    (not connectedDebugAndroidTest: it uninstalls the app, and with it the downloaded Gemma file)
 ```
 
 Every script reads `configs/gemma_food.yaml`, `configs/router_cnn.yaml` or `configs/laya_router.yaml`. Any value can be overridden with `--set a.b=value`, and the training script saves the exact config it used next to its dataset.
@@ -147,9 +151,27 @@ Run on the real weights (2026-12-05):
   40–390 ms to shrink a 12 MP photo to 224 px. The full-integer INT8 export builds but LiteRT's CPU engine (XNNPACK)
   can't prepare it, so it's off by default. LiteRT 2.4.1 was already in the app (via LiteRT-LM): no APK growth.
 
+- **Classifier router, trained** (2026-12-05) on 1,914 openly licensed photos: 296 plated meals (Wikimedia Commons),
+  443 pack fronts and 793 nutrition tables / ingredient lists (Open Food Facts), 382 not-food scenes (Commons), and
+  blurry / dark copies made at training time. MobileNetV3-Large, 12 epochs on MPS, temperature 0.77.
+
+  | test split (231 photos) | accuracy | plated recall | barcode | label | blurry | not food | plated precision at 0.85 |
+  |---|---|---|---|---|---|---|---|
+  | PyTorch fp32 | 0.935 | 0.85 | 0.90 | 0.91 | 1.00 | 1.00 | 1.00 |
+  | LiteRT dynamic INT8 (installed) | 0.939 | | | | | | |
+
+  Most mistakes are packs read as labels and back; in the app a barcode or a nutrition table that ML Kit actually
+  reads overrides the classifier, so those cost little. Three plates went to NOT_FOOD (the safe side: the user is
+  told, and the 2.6 GB model isn't woken for nothing). Only 296 plates: more, especially phone photos of Indian
+  meals, is the first thing to add.
+- **Gemma 4 E2B, untuned, on 10 online Indian plates** (app androidTest `PlatePipelineTest`, emulator CPU, 25–85 s a
+  photo). The prompt's own examples once made it answer "rajma, rice, dahi" for nearly every plate; with no dish
+  names in the rules and a "how it looks" glossary it names paneer butter masala, poha, chole, palak paneer and dal,
+  and rajma on 2–3 of 4 rajma-chawal photos. It still confuses rajma with chole or a generic "curry", and grams
+  cluster on round numbers. Fine-tuning on weighed plates (step 2) is what's meant to fix that.
+
 Not run yet:
 - **mlx-vlm and litert-torch flags.** The scripts read `--help` and pass only flags that exist. A flag that's missing is reported, never silently dropped.
 - **The MLX LoRA scale.** The merge assumes `alpha / rank`. If your mlx-vlm version scales differently, pass `export_litert.py --scale`, then compare the merged model with the adapter in `eval_food.py`.
 - **A pruned tokenizer inside the `.litertlm`.** If the converter rejects it, set `prune_vocab.enabled: false`. You lose the size win but nothing else.
-- **The router's accuracy.** It needs route photos (none are in `data/raw/router/` yet); until a trained `router.tflite` is installed, the app keeps using ML Kit's heuristics.
 - **Router latency on a real phone.** `CnnRouterTest` logs it; the emulator numbers above are only a rough guide.

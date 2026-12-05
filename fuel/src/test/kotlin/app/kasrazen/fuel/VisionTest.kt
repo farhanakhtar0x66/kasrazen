@@ -36,6 +36,45 @@ class VisionTest {
         assertTrue(seen.items[0].hiddenFat)
     }
 
+    @Test fun `a reply cut off by the output cap keeps its finished items`() {
+        // The real Gemma 4 E2B reply on a rajma-chawal photo that hit the old 300-token cap.
+        val cut = """{ "meal_name": "Indian Rice and Rajma", "items": [ { "display_name": "rice", "canonical_search_term": "rice",
+            "prep_method": "boiled", "estimated_grams": 200, "likely_hidden_fats": false, "confidence": 0.95 , "fallback_kcal_per_100g": 130,
+            "fallback_macros_per_100g": { "protein_g": 2.7, "carbs_g": 28.0, "fat_g": 0.3 } }, { "display_name": "rajma {red}",
+            "canonical_search_term": "rajma", "prep_method": "curry", "estimated_grams": 150, "likely_hidden_fats": true, "confidence": 0.9 ,
+            "fallback_kcal_per_100g": 220, "fallback_macros_per_100g": { "protein_g": 18.0, "carbs_g":"""
+        val s = assertNotNull(Vision.parse(cut))
+        assertEquals("Indian Rice and Rajma", s.mealName)
+        assertEquals(listOf("rice"), s.items.map { it.term })
+        assertEquals(200.0, s.items[0].grams)
+        assertNull(Vision.parse("""{ "meal_name": "x", "items": [ { "display_name": "ri"""))
+    }
+
+    @Test fun `repeats go and a curry's gravy joins the curry`() {
+        fun item(t: String, g: Double, prep: String = "other") = SeenItem(term = t, displayName = t, grams = g, prep = prep)
+        // Real Gemma 4 E2B lists from the online test plates.
+        assertEquals(listOf("roti" to 150.0, "chole" to 150.0, "onion" to 30.0),
+            Vision.tidy(listOf(item("roti", 150.0), item("roti", 150.0), item("chole", 150.0), item("onion", 30.0), item("onion", 30.0))).map { it.term to it.grams })
+        assertEquals(listOf("basmati rice" to 350.0, "rajma" to 250.0),
+            Vision.tidy(listOf(item("basmati rice", 350.0), item("rajma", 150.0), item("rajma gravy", 100.0))).map { it.term to it.grams })
+        assertEquals(listOf("rajma" to 250.0, "basmati rice" to 150.0),
+            Vision.tidy(listOf(item("rajma", 150.0), item("basmati rice", 150.0), item("gravy", 100.0, "curry"))).map { it.term to it.grams })
+        assertEquals(listOf("basmati rice" to 150.0, "rajma masala" to 150.0, "cucumber raita" to 80.0),
+            Vision.tidy(listOf(item("basmati rice", 150.0), item("rajma masala", 100.0, "curry"), item("rajma masala gravy", 50.0, "curry"), item("cucumber raita", 80.0))).map { it.term to it.grams })
+        // Two different rotis stay two items.
+        assertEquals(2, Vision.tidy(listOf(item("roti", 40.0), item("roti", 45.0))).size)
+    }
+
+    @Test fun `the model's own numbers for a wet dish are capped`() {
+        val curry = SeenItem(term = "green curry", displayName = "green curry", grams = 150.0, prep = "curry", fallbackKcal = 350.0,
+            fallbackMacros = FallbackMacros(10.0, 40.0, 16.0))
+        val f = assertNotNull(Ground.fallbackFood(curry))
+        assertEquals(220.0, f.per100.kcal, 0.01)
+        assertEquals(10.0 * 220 / 350, f.per100.protein, 0.01)   // macros shrink by the same factor
+        // Fried food keeps its number.
+        assertEquals(500.0, Ground.fallbackFood(curry.copy(prep = "fried", fallbackKcal = 500.0, fallbackMacros = null))!!.per100.kcal, 0.01)
+    }
+
     @Test fun `junk and empty replies`() {
         assertNull(Vision.parse("I can't see any food."))
         assertEquals(0, Vision.parse("""{"meal_name":"","items":[]}""")!!.items.size)

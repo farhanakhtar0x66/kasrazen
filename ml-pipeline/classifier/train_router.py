@@ -37,7 +37,16 @@ def open_rgb(path: Path, size: int, blur: float = 0.0):
     im.draft("RGB", (size * 2, size * 2))               # fast JPEG decode at reduced scale
     im = ImageOps.exif_transpose(im).convert("RGB")
     if blur:
-        im = im.filter(ImageFilter.GaussianBlur(blur * max(im.size) / 512))
+        # An unusable shot is blurred, too dark, or both. Which one is fixed per photo (same in every epoch and
+        # in the export check), so a test photo always means the same thing.
+        kind = (sum(map(ord, str(path))) + int(blur * 10)) % 3
+        if kind in (0, 2):
+            im = im.filter(ImageFilter.GaussianBlur(blur * max(im.size) / 512))
+        if kind in (1, 2):
+            from PIL import ImageEnhance
+            im = ImageEnhance.Brightness(im).enhance(0.05 + (blur % 1) * 0.12)
+            if kind == 1:
+                im = im.filter(ImageFilter.GaussianBlur(0.6 * max(im.size) / 512))   # dark shots are rarely sharp
     return im
 
 

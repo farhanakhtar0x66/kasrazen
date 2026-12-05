@@ -74,10 +74,10 @@ class GemmaVision(private val ctx: Context, private val model: () -> File?, priv
             val e = ensure()
             _phase.value = Phase.READING
             try {
-                val reply = ask(e, image, hint, constrained = true)
-                    ?: ask(e, image, hint, constrained = false)
-                    ?: throw VisionError("The model gave no answer.")
-                Vision.parse(reply) ?: throw VisionError("Couldn't read the model's answer.")
+                // The runtime may treat the JSON format as a hint only, so an unreadable answer gets one free-form retry.
+                read(ask(e, image, hint, constrained = true))
+                    ?: read(ask(e, image, hint, constrained = false))
+                    ?: throw VisionError("Couldn't read the model's answer. Try another photo.")
             } finally {
                 _phase.value = Phase.READY
                 scheduleUnload()
@@ -107,6 +107,10 @@ class GemmaVision(private val ctx: Context, private val model: () -> File?, priv
         if (!constrained) throw VisionError("The model failed to read the photo.", t)
         Log.w(TAG, "constrained decoding unavailable, retrying free-form", t)
         null
+    }
+
+    private fun read(reply: String?): Seen? = reply?.let { r ->
+        Vision.parse(r).also { if (it == null) Log.w(TAG, "unreadable reply (${r.length} chars): ${r.take(600)}") }
     }
 
     private fun ensure(): Engine {
@@ -157,6 +161,6 @@ class GemmaVision(private val ctx: Context, private val model: () -> File?, priv
         const val PRELOAD_IDLE_MS = 120_000L
         /** Context window: image tokens + prompt + answer fit well inside this. */
         const val CONTEXT = 2048
-        const val MAX_OUT = 300
+        const val MAX_OUT = 768   // a 3–4 item plate in pretty-printed JSON is ~450 tokens; 300 cut answers off
     }
 }

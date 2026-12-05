@@ -21,6 +21,17 @@ object Search {
         return parts.joinToString(if (any) " OR " else " ")
     }
 
+    /** A word and its plurals ("tomato" → tomato, tomatos, tomatoes), for whole-word matching of a name the model gave. */
+    fun forms(w: String): List<String> = if (w.endsWith("s") || w.length < 3) listOf(w) else listOf(w, w + "s", w + "es")
+
+    /** FTS5 MATCH for a complete food name: every word, whole, singular or plural. */
+    fun wholeWords(term: String, syn: Map<String, String>): String? {
+        val w = Text.words(term, syn).filter { it.length > 1 || it.all(Char::isDigit) }.distinct()
+        if (w.isEmpty()) return null
+        // FTS5 needs an explicit AND between bracketed groups.
+        return w.joinToString(" AND ") { word -> forms(word).joinToString(" OR ", "(", ")") { "\"$it\"" } }
+    }
+
     /** Smaller is better, like bm25. Common Indian staples and well-measured rows float up; prep can break ties. */
     fun score(h: Hit, wantPrep: String? = null): Double {
         var s = h.bm25 - h.rank / 20.0 - h.quality * 0.3

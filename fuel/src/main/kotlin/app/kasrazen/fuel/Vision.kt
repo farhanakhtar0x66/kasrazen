@@ -67,11 +67,16 @@ object Vision {
     """.trimIndent()
 
     fun prompt(hint: ScaleHint): String = buildString {
-        appendLine("List every separate food and drink in this photo.")
+        appendLine("Look closely at this photo and list each food and drink that is actually in it.")
         appendLine("Rules:")
-        appendLine("- One item per food, even when foods are mixed on the plate. Rajma poured over rice with dahi is three items: rajma, rice, dahi, each with its own grams.")
-        appendLine("- canonical_search_term: the plain name a food database would use, in English or the common Indian name. Examples: rajma, rice, dahi, roti, dal tadka, paneer butter masala, aloo paratha, idli, sambar, chicken curry, boiled egg, banana. No brands, no amounts.")
-        appendLine("- estimated_grams: the cooked weight as served. Reference sizes: 1 katori or small bowl of dal or curry = 150 g; rice filling half a dinner plate = 200 g; 1 medium roti = 40 g; 1 paratha = 80 g; 1 idli = 40 g; 1 dosa = 90 g; 1 slice of bread = 30 g; 1 large egg = 50 g; 1 tablespoon = 15 g.")
+        appendLine("- Name each dish from what you see: its colour, shape, texture and the pieces in it. Never add a food just because it often comes with another.")
+        appendLine("- One item per food, even when foods are mixed on the plate: a curry poured over rice is two items, each with its own grams. A curry's gravy is part of that curry, not an item of its own. List each food once.")
+        appendLine("- canonical_search_term: the dish's common name as a food database lists it; for Indian dishes use the usual Indian name. No brands, no amounts.")
+        appendLine("- How common Indian foods look: dal = smooth yellow or orange lentils; chole = beige chickpeas in brown gravy; rajma = dark red kidney beans in red-brown gravy; " +
+            "paneer butter masala = white cheese cubes in orange creamy gravy; palak paneer = cheese cubes in green spinach gravy; dahi = plain white curd; raita = curd with cucumber or boondi; " +
+            "poha = yellow flattened rice flakes with peanuts and curry leaves; upma = pale semolina with vegetables; khichdi = soft mash of rice and lentils; biryani = spiced rice with meat or vegetables mixed in; " +
+            "roti = thin round flatbread; paratha = layered flatbread; bhatura = large puffed fried bread; idli = white steamed cakes; dosa = thin golden crepe; sambar = thin orange lentil and vegetable stew.")
+        appendLine("- estimated_grams: the cooked weight of the portion shown. Scale it to how much you see: rice covering a quarter of a dinner plate is about 100 g, half about 200 g, all of it about 400 g; a katori a third full is about 50 g, full about 150 g; one flatbread is 30 to 80 g; one tablespoon is 15 g.")
         when (hint) {
             is ScaleHint.Depth -> appendLine("- The phone's depth sensor measured the plate at about ${hint.plateCm.roundToInt()} cm across. Use this scale for the weights.")
             ScaleHint.Anchors -> appendLine("- Judge size from things in the photo: a dinner plate is about 26 cm across, a katori about 10 cm, a spoon about 15 cm, a hand about 18 cm long, a roti about 15 cm.")
@@ -92,7 +97,9 @@ object Vision {
         val start = raw.indexOf('{')
         val end = raw.lastIndexOf('}')
         if (start < 0 || end <= start) return null
-        val seen = runCatching { json.decodeFromString(Seen.serializer(), raw.substring(start, end + 1)) }.getOrNull() ?: return null
+        val seen = runCatching { json.decodeFromString(Seen.serializer(), raw.substring(start, end + 1)) }.getOrNull()
+            ?: salvage(raw)?.let { runCatching { json.decodeFromString(Seen.serializer(), it) }.getOrNull() }
+            ?: return null
         val items = seen.items.mapNotNull { s ->
             val term = s.term.trim().ifBlank { s.displayName.trim() }
             if (term.isBlank() || s.grams.isNaN() || s.grams <= 0) return@mapNotNull null
@@ -105,8 +112,57 @@ object Vision {
                 fallbackKcal = s.fallbackKcal?.takeIf { it in 0.0..900.0 },
                 fallbackMacros = s.fallbackMacros?.takeIf { m -> listOf(m.protein, m.carbs, m.fat).all { it in 0.0..100.0 } && m.protein + m.carbs + m.fat <= 101 },
             )
-        }.take(MAX_ITEMS)
-        return Seen(seen.mealName.trim().take(60), items)
+        }
+        return Seen(seen.mealName.trim().take(60), tidy(items).take(MAX_ITEMS))
+    }
+
+    private val GRAVY_WORDS = setOf("gravy", "red", "yellow", "green", "brown", "orange", "thick", "thin", "the")
+    private val STAPLES = setOf("rice", "roti", "chapati", "naan", "paratha", "bread", "chawal", "bhatura", "puri")
+
+    /**
+     * What a small model gets wrong in a list: the same item written twice, and a curry's gravy listed as its own
+     * food ("rajma 150 g, rajma gravy 100 g"). Repeats go; the gravy's grams join its curry.
+     */
+    internal fun tidy(items: List<SeenItem>): List<SeenItem> {
+        val out = mutableListOf<SeenItem>()
+        for (s in items) if (out.none { it.term == s.term && it.grams == s.grams }) out += s
+        val words = { t: String -> t.split(' ', '-').filter { it.isNotBlank() }.toSet() }
+        for (g in out.filter { "gravy" in words(it.term) }.toList()) {
+            val rest = words(g.term) - GRAVY_WORDS
+            val others = out.filter { it !== g }
+            val into = if (rest.isNotEmpty()) others.firstOrNull { rest.all { w -> w in words(it.term) } }
+                else others.firstOrNull { it.prep == "curry" && words(it.term).none { w -> w in STAPLES } }
+                    ?: others.firstOrNull { words(it.term).none { w -> w in STAPLES } }
+            if (into != null) {
+                out[out.indexOf(into)] = into.copy(grams = (into.grams + g.grams).coerceAtMost(2000.0), hiddenFat = into.hiddenFat || g.hiddenFat)
+                out.remove(g)
+            }
+        }
+        return out
+    }
+
+    /**
+     * A reply cut off by the output cap (`{"meal_name": …, "items": [{…}, {…}, {"display_na`): keeps every item
+     * that closed and drops the one in progress, so a long plate still logs what the model finished.
+     */
+    internal fun salvage(raw: String): String? {
+        val start = raw.indexOf('{').takeIf { it >= 0 } ?: return null
+        val items = raw.indexOf("\"items\"", start).takeIf { it >= 0 } ?: return null
+        val open = raw.indexOf('[', items).takeIf { it >= 0 } ?: return null
+        var depth = 0; var inString = false; var escaped = false; var lastItemEnd = -1
+        for (i in open + 1 until raw.length) {
+            val c = raw[i]
+            if (inString) {
+                when { escaped -> escaped = false; c == '\\' -> escaped = true; c == '"' -> inString = false }
+                continue
+            }
+            when (c) {
+                '"' -> inString = true
+                '{', '[' -> depth++
+                '}', ']' -> { depth--; if (depth < 0) break; if (depth == 0 && c == '}') lastItemEnd = i }
+            }
+        }
+        return if (lastItemEnd < 0) null else raw.substring(start, lastItemEnd + 1) + "]}"
     }
 }
 
@@ -119,12 +175,19 @@ object Ground {
      * A food from the model's own per-100 g numbers, used when nothing in the database matches (amber badge).
      * Kcal is reconciled with the macros when they disagree badly, so the macros can't add up to more energy than stated.
      */
+    /** Highest believable kcal per 100 g for food cooked in water; the macros scale down with it. */
+    private val WET_CAP = mapOf("curry" to 220.0, "boiled" to 180.0, "steamed" to 180.0)
+
     fun fallbackFood(s: SeenItem): Food? {
         val m = s.fallbackMacros
         val atwater = m?.let { 4 * it.protein + 4 * it.carbs + 9 * it.fat }
         val kcal = s.fallbackKcal ?: atwater ?: return null
         val sane = if (atwater != null && atwater > 0 && kotlin.math.abs(atwater - kcal) > 0.35 * maxOf(kcal, atwater)) atwater else kcal
-        return Food(0, s.displayName.replaceFirstChar { it.uppercase() }, Nutrients(sane, m?.protein ?: 0.0, m?.carbs ?: 0.0, m?.fat ?: 0.0),
+        // Wet food can't be dense: a curry, dal or boiled dish is mostly water. The model has said 350 kcal/100 g for one.
+        val cap = WET_CAP[s.prep]
+        val f = if (cap != null && sane > cap) cap / sane else 1.0
+        return Food(0, s.displayName.replaceFirstChar { it.uppercase() },
+            Nutrients(sane * f, (m?.protein ?: 0.0) * f, (m?.carbs ?: 0.0) * f, (m?.fat ?: 0.0) * f),
             kind = AI_PACK, prep = s.prep, pack = AI_PACK, quality = 0)
     }
 
