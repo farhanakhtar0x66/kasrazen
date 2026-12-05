@@ -2,6 +2,11 @@ package app.kasrazen.data
 
 import android.content.Context
 import android.util.AtomicFile
+import app.kasrazen.data.fuel.ai.CnnRouter
+import app.kasrazen.data.fuel.ai.GemmaVision
+import app.kasrazen.data.fuel.ai.KitRouter
+import app.kasrazen.data.fuel.ai.ModelStore
+import app.kasrazen.data.fuel.ai.RouterEngine
 import app.kasrazen.engine.model.Catalog
 import app.kasrazen.engine.model.ProgramState
 import app.kasrazen.engine.model.Profile
@@ -79,6 +84,17 @@ class AppContainer(context: Context) {
     val store = Store(File(app.filesDir, "kasrazen"))
     val feel = Feel(app)
     val voice = Voice(app)
+
+    // Photo logging lives as long as the process, not a screen. The screen's view model is rebuilt each time you back
+    // out and reopen the app; when the food model hung off it, every reopen left another ~600 MB engine behind.
+    val models by lazy { ModelStore(app, scope) }
+    val vision by lazy {
+        GemmaVision(app, { (models.state.value as? ModelStore.State.Ready)?.file }, scope)
+    }
+    /** The trained classifier when the app ships one (assets/router/), else the ML Kit heuristics. */
+    val router: RouterEngine by lazy {
+        CnnRouter.open(app) ?: KitRouter()
+    }
 }
 
 /**

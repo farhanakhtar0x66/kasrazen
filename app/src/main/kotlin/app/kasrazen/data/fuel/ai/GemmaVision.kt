@@ -73,18 +73,42 @@ class GemmaVision(
 
     /** Warm it up while the user is still framing the shot. */
     fun preload() {
-        scope.launch(Dispatchers.Default) { runCatching { lock.withLock { ensure(); scheduleUnload(PRELOAD_IDLE_MS) } } }
+        scope.launch(Dispatchers.Default) { runCatching { lock.withLock { warm(ensure()); scheduleUnload(PRELOAD_IDLE_MS) } } }
     }
 
-    /** How long the last photo took and where it ran, for the confirm screen ("read in 12 s on GPU"). */
+    private var warmed: Engine? = null
+
+    /**
+     * A one-token read of a blank image, once per load. It pulls the weights into memory while the user is still
+     * framing the shot; without it the first real photo after a load took twice as long on a 4 GB emulator.
+     */
+    private fun warm(e: Engine) {
+        if (warmed === e) return
+        val t0 = SystemClock.elapsedRealtime()
+        runCatching {
+            val blank = File(ctx.cacheDir, "warm.jpg")
+            if (!blank.exists()) blank.outputStream().use {
+                android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.RGB_565).apply { eraseColor(android.graphics.Color.GRAY) }
+                    .compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, it)
+            }
+            e.createConversation(ConversationConfig(maxOutputToken = 1, thinkingConfig = ThinkingConfig(enableThinking = false))).use { c ->
+                c.sendMessage(Message.user(Contents.of(Content.ImageFile(blank.absolutePath), Content.Text("ok"))))
+            }
+            warmed = e
+        }.onFailure { Log.w(TAG, "warm-up failed", it) }
+        Log.i(TAG, "warmed in ${SystemClock.elapsedRealtime() - t0} ms")
+    }
+
+    /** How long the user waited for the last photo, for the confirm screen ("read in 12 s"). */
     var lastReadMs: Long = 0; private set
 
-    override suspend fun analyze(image: File, hint: ScaleHint, onItems: (List<SeenItem>) -> Unit): Seen = lock.withLock {
-        withContext(Dispatchers.Default) {
+    override suspend fun analyze(image: File, hint: ScaleHint, onItems: (List<SeenItem>) -> Unit): Seen {
+        // Timed from the moment the photo arrives, so the number shown includes any wait for loading or warm-up.
+        val t0 = SystemClock.elapsedRealtime()
+        return lock.withLock { withContext(Dispatchers.Default) {
             unloadJob?.cancel()
             val e = ensure()
             _phase.value = Phase.READING
-            val t0 = SystemClock.elapsedRealtime()
             try {
                 val reply = ask(e, image, hint, onItems)
                 Vision.parse(reply) ?: run {
@@ -93,11 +117,11 @@ class GemmaVision(
                 }
             } finally {
                 lastReadMs = SystemClock.elapsedRealtime() - t0
-                Log.i(TAG, "read in $lastReadMs ms on $backend")
+                Log.i(TAG, "read in $lastReadMs ms on $backend, native heap ${nativeMb()} MB")
                 _phase.value = Phase.READY
                 scheduleUnload()
             }
-        }
+        } }
     }
 
     /**
@@ -144,6 +168,7 @@ class GemmaVision(
         if (e == null) { _phase.value = Phase.UNLOADED; throw VisionError("The food model wouldn't start. The file may be damaged; delete and download it again.") }
         engine = e
         _phase.value = Phase.READY
+        Log.i(TAG, "loaded on $backend, native heap ${nativeMb()} MB")
         return e
     }
 
@@ -176,17 +201,21 @@ class GemmaVision(
     suspend fun unload() = lock.withLock {
         unloadJob?.cancel()
         engine?.let { runCatching { it.close() } }
+        if (engine != null) Log.i(TAG, "unloading")
         engine = null
         _phase.value = Phase.UNLOADED
+        Log.i(TAG, "unloaded, native heap ${nativeMb()} MB")
     }
+
+    private fun nativeMb() = android.os.Debug.getNativeHeapAllocatedSize() / 1_048_576
 
     companion object {
         private const val TAG = "GemmaVision"
         const val IDLE_MS = 45_000L
         /** Warmed up but no photo yet: let go after two minutes of framing. */
         const val PRELOAD_IDLE_MS = 120_000L
-        /** Context window: image tokens + prompt + answer fit well inside this. */
-        const val CONTEXT = 2048
+        /** Context window: ~630 tokens of image and prompt plus a 256-token answer. Smaller is less KV cache on a 4 GB phone. */
+        const val CONTEXT = 1280
         /** The line format is ~20 tokens a food, so eight foods and the meal line fit with room to spare. */
         const val MAX_OUT = 256
         const val VISUAL_TOKENS = 140

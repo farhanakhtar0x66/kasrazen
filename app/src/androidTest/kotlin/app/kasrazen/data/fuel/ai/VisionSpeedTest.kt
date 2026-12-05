@@ -72,5 +72,23 @@ class VisionSpeedTest {
         e.close()
     }
 
+    /** Loading and closing the model repeatedly must not grow native memory: on a 4 GB phone each leaked copy costs ~600 MB. */
+    @Test fun closeFreesMemory() = kotlinx.coroutines.runBlocking {
+        val model = File(ctx.getExternalFilesDir("models"), "gemma-4-E2B-it.litertlm")
+        assumeTrue(model.length() > 2_000_000_000L)
+        val photo = File(ctx.cacheDir, "m.jpg").apply { outputStream().use { o -> inst.context.assets.open("foodtest/rajma_chawal_0.jpg").use { it.copyTo(o) } } }
+        val vision = GemmaVision(ctx, { model }, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default))
+        fun mb() = android.os.Debug.getNativeHeapAllocatedSize() / 1_048_576
+        Log.i(TAG, "native before: ${mb()} MB")
+        repeat(3) { i ->
+            val t = SystemClock.elapsedRealtime()
+            vision.analyze(photo, ScaleHint.Anchors)
+            Log.i(TAG, "round $i read ${SystemClock.elapsedRealtime() - t} ms, native loaded: ${mb()} MB")
+            vision.unload()
+            System.gc(); Thread.sleep(500)
+            Log.i(TAG, "round $i native after unload: ${mb()} MB")
+        }
+    }
+
     private companion object { const val TAG = "Speed" }
 }

@@ -1,9 +1,7 @@
 package app.kasrazen.feature.fuel
 
-import app.kasrazen.data.fuel.ai.CnnRouter
 import app.kasrazen.data.fuel.ai.DeviceClass
 import app.kasrazen.data.fuel.ai.GemmaVision
-import app.kasrazen.data.fuel.ai.KitRouter
 import app.kasrazen.data.fuel.ai.ModelStore
 import app.kasrazen.data.fuel.ai.RouterEngine
 import app.kasrazen.fuel.Ground
@@ -37,7 +35,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /** Everything the Fuel tab shows and does. Owned by [AppModel]; the databases open off the main thread. */
-class FuelModel(private val ctx: Context, private val scope: CoroutineScope, private val host: AppModel) {
+class FuelModel(private val ctx: Context, private val scope: CoroutineScope, private val host: AppModel, private val shared: app.kasrazen.data.AppContainer) {
     private val dbs = scope.async(Dispatchers.IO) { FoodDb.open(ctx) to Diary.open(ctx) }
     private suspend fun db() = dbs.await().first
     private suspend fun diary() = dbs.await().second
@@ -51,10 +49,10 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
     // ---- Photo logging (milestone 2) ----
     /** RAM class decides Lite Mode: under ~4 GB the camera does barcode and label only. */
     val device by lazy { DeviceClass.of(ctx) }
-    val models by lazy { ModelStore(ctx, scope) }
-    val vision by lazy { GemmaVision(ctx, { (models.state.value as? ModelStore.State.Ready)?.file }, scope) }
-    /** The trained classifier when the app ships one (assets/router/), else the ML Kit heuristics. */
-    val router: RouterEngine by lazy { CnnRouter.open(ctx) ?: KitRouter() }
+    // Shared with the whole process (AppContainer), so a rebuilt screen never loads a second food model.
+    val models: ModelStore get() = shared.models
+    val vision: GemmaVision get() = shared.vision
+    val router: RouterEngine get() = shared.router
 
     /** Photo → what's on it (vision model) → database rows × grams. */
     suspend fun readPlate(photo: java.io.File, hint: ScaleHint, onItems: (List<app.kasrazen.fuel.SeenItem>) -> Unit = {}): FoodDb.Grounded =

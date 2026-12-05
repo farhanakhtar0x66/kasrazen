@@ -26,7 +26,10 @@ import java.io.File
  */
 class FoodDb private constructor(private val conn: SQLiteConnection) {
     private val io = Dispatchers.IO.limitedParallelism(1)
-    val synonyms: Map<String, String> = buildMap { query("SELECT word, canon FROM synonym") { put(it.getText(0), it.getText(1)) } }
+    val synonyms: Map<String, String> = buildMap {
+        putAll(SPELLINGS)
+        query("SELECT word, canon FROM synonym") { put(it.getText(0), it.getText(1)) }
+    }
 
     /** A search result: one food, or a whole plate people eat together (rajma chawal). */
     sealed interface Result {
@@ -176,6 +179,9 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
         private val FILLER = setOf("with", "and", "of", "plate", "thali")
         /** Pack name of ml-pipeline/db/indian_core.yaml, the hand-checked Indian staples. */
         private const val CORE_PACK = "core_in"
+        /** Spellings the vision model uses that the database's names don't ("donut" vs "Doughnuts, cake-type"). */
+        private val SPELLINGS = mapOf("donut" to "doughnut", "donuts" to "doughnut", "yoghurt" to "yogurt", "chilli" to "chili",
+            "chillies" to "chili", "curd" to "dahi")
         /** Names that say what kind of food it is but not which one. */
         private val GENERIC = setOf("curry", "gravy", "sauce", "sabzi", "sabji", "subzi", "dish", "food", "meal", "vegetable", "vegetables",
             "mixed", "red", "green", "yellow", "brown", "orange", "white", "indian", "and", "with", "veg", "side", "item")

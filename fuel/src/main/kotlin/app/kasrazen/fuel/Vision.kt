@@ -80,7 +80,7 @@ object Vision {
         appendLine("- Indian foods: dal = yellow or orange lentils, smooth or grainy, no whole beans; chole = beige chickpeas in brown gravy; rajma = whole dark red kidney beans in red-brown gravy; " +
             "paneer = firm white cubes with straight edges (orange gravy: paneer butter masala, green: palak paneer); dahi = soft white curd, lumpy or smooth; raita = curd with cucumber or boondi; " +
             "ghee = golden melted fat or a small soft pale lump, about a teaspoon; poha = yellow rice flakes with peanuts; upma = pale semolina; khichdi = rice and lentil mash; " +
-            "biryani = spiced rice mixed with meat or vegetables; roti, paratha, bhatura = flatbreads; idli = white steamed cakes; dosa = thin golden crepe; sambar = thin orange stew.")
+            "biryani = spiced rice mixed with meat or vegetables; roti, paratha, bhatura = flatbreads; idli = white steamed cakes; medu vada = brown fried lentil ring like a doughnut; dosa = thin golden crepe; sambar = thin orange stew.")
         appendLine("- grams = cooked weight shown. Rice over a quarter of a dinner plate is about 100 g, half 200 g, all of it 400 g. A katori a third full is 50 g, full 150 g. A flatbread is 30 to 80 g, a tablespoon 15 g.")
         when (hint) {
             is ScaleHint.Depth -> appendLine("- The depth sensor measured the plate at ${hint.plateCm.roundToInt()} cm across.")
@@ -233,6 +233,9 @@ object Ground {
      */
     /** Highest believable kcal per 100 g for food cooked in water; the macros scale down with it. */
     private val WET_CAP = mapOf("curry" to 220.0, "boiled" to 180.0, "steamed" to 180.0)
+    private const val MAX_KCAL = 600.0
+    private val DENSE = setOf("ghee", "oil", "butter", "lard", "fat", "nuts", "nut", "almonds", "cashews", "peanuts", "walnuts", "seeds",
+        "chocolate", "makhana", "chips", "namkeen", "bhujia")
 
     fun fallbackFood(s: SeenItem): Food? {
         val m = s.fallbackMacros
@@ -240,7 +243,8 @@ object Ground {
         val kcal = s.fallbackKcal ?: atwater ?: return null
         val sane = if (atwater != null && atwater > 0 && kotlin.math.abs(atwater - kcal) > 0.35 * maxOf(kcal, atwater)) atwater else kcal
         // Wet food can't be dense: a curry, dal or boiled dish is mostly water. The model has said 350 kcal/100 g for one.
-        val cap = WET_CAP[s.prep]
+        // Nothing but fats, nuts and sweets passes 600 kcal/100 g; the model said 646 for a medu vada it took for a donut.
+        val cap = WET_CAP[s.prep] ?: MAX_KCAL.takeIf { s.term.split(' ').none { it in DENSE } }
         val f = if (cap != null && sane > cap) cap / sane else 1.0
         return Food(0, s.displayName.replaceFirstChar { it.uppercase() },
             Nutrients(sane * f, (m?.protein ?: 0.0) * f, (m?.carbs ?: 0.0) * f, (m?.fat ?: 0.0) * f),

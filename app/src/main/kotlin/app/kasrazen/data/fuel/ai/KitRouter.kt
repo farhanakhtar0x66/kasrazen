@@ -44,7 +44,7 @@ class KitRouter : RouterEngine {
 
     override suspend fun route(photo: Bitmap): RouteVerdict = coroutineScope {
         val img = InputImage.fromBitmap(photo, 0)
-        val code = async { runCatching { barcodes.process(img).await().firstNotNullOfOrNull { it.rawValue } }.getOrNull() }
+        val code = async { runCatching { barcodes.process(img).await().wholeCode(photo.width, photo.height) }.getOrNull() }
         val words = async { text.process(img).await().text }
         // Null when Play services hasn't fetched the labeler yet: then food-ness is unknown and the photo isn't blocked.
         val labels = async { runCatching { labeler.process(img).await().map { it.text.lowercase() to it.confidence.toDouble() } }.getOrNull() }
@@ -104,4 +104,17 @@ suspend fun prepareForModel(photo: Bitmap, out: File, max: Int = 768): File = wi
 internal suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { c ->
     addOnSuccessListener { c.resume(it) }
     addOnFailureListener { c.resumeWithException(it) }
+}
+
+/**
+ * The first barcode whose box stays clear of the frame's edges. A code running off the edge can decode as a different,
+ * shorter one: on the emulator half an EAN-13 for Parle-G read as the EAN-8 of Parle Cream Cracker. Those are ignored,
+ * and the user is asked to fit the whole barcode in.
+ */
+fun List<com.google.mlkit.vision.barcode.common.Barcode>.wholeCode(width: Int, height: Int): String? {
+    val m = (minOf(width, height) * 0.015).toInt()
+    return firstOrNull { b ->
+        val r = b.boundingBox
+        b.rawValue != null && r != null && r.left > m && r.top > m && r.right < width - m && r.bottom < height - m
+    }?.rawValue
 }

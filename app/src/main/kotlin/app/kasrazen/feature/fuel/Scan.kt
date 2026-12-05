@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.ContentScale
 import app.kasrazen.data.fuel.ai.ModelStore
 import app.kasrazen.data.fuel.ai.VisionError
 import app.kasrazen.data.fuel.ai.prepareForModel
+import app.kasrazen.data.fuel.ai.wholeCode
 import app.kasrazen.fuel.SeenItem
 import app.kasrazen.fuel.Item
 import app.kasrazen.fuel.Route
@@ -124,7 +125,9 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
         busy = true
         scope.launch {
             val food = fm.barcode(c)
-            if (food != null) { f?.restDone(); onFood(food) }
+            // Found: stay busy. The camera keeps reading the same code for a few frames while the screen changes,
+            // and each read used to add the packet again (Parle-G logged twice on the emulator).
+            if (food != null) { f?.restDone(); onFood(food); return@launch }
             else {
                 code = c; mode = Mode.LABEL
                 note = "This packet isn't in the offline database yet. Point at its nutrition table and it's saved for next time."
@@ -171,7 +174,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
                     when (v?.route) {
                         Route.BARCODE_PACKAGE -> {
                             stage = null; photo = null
-                            v.barcode?.let(::onBarcode) ?: run { note = "Looks like a packet. Point the camera at its barcode and try again." }
+                            v.barcode?.let(::onBarcode) ?: run { note = "Looks like a packet. Fit its whole barcode in the frame and try again." }
                         }
                         Route.NUTRITION_LABEL -> {
                             stage = null; photo = null
@@ -219,7 +222,9 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
         if (mode == Mode.PHOTO && modelState !is ModelStore.State.Ready) { ModelCard(fm.models, modelState, fm.device); return@Page }
         val shape = RoundedCornerShape(Kz.radius)
         Box(Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(shape).border(1.dp, Kz.colors.ink.copy(alpha = 0.2f), shape).background(Color.Black)) {
-            Camera(mode, capture, onBarcode = ::onBarcode, onText = { t ->
+            // The camera stops while a photo is frozen on screen: on a 4-core phone the live preview was taking CPU
+            // the food model needed, and its buffers memory.
+            if (photo == null) Camera(mode, capture, onBarcode = ::onBarcode, onText = { t ->
                 if (read == null) Label.parse(t)?.takeIf { it.found >= 4 }?.let { read = it; f?.tick(0.8f) }
             })
             val shot = photo
@@ -255,7 +260,8 @@ private fun SaveLabel(read: Label.Read?, code: String?, onCancel: () -> Unit, on
         var c by remember(r) { mutableStateOf(fmt(r.per100.carbs)) }
         var fat by remember(r) { mutableStateOf(fmt(r.per100.fat)) }
         var serving by remember(r) { mutableStateOf(r.servingG?.let { fmt(it) } ?: "") }
-        Caps("Read from the label", "per 100 g")
+        // A per-serving label whose serving weight was cut off: ask for the weight and scale to 100 g on save.
+        Caps("Read from the label", if (r.perServing) "per serving" else "per 100 g")
         Txt("Check and name it", Kz.type.headline)
         Gap(Kz.s2)
         Field("Name (brand and product)", name, { name = it }, number = false)
@@ -267,12 +273,15 @@ private fun SaveLabel(read: Label.Read?, code: String?, onCancel: () -> Unit, on
             Field("Carbs g", c, { c = it }, Modifier.weight(1f))
             Field("Fat g", fat, { fat = it }, Modifier.weight(1f))
         }
-        Field("Serving size g (optional)", serving, { serving = it })
+        val servingG = serving.toDoubleOrNull()?.takeIf { it in 1.0..1000.0 }
+        Field(if (r.perServing) "Serving size g (on the label)" else "Serving size g (optional)", serving, { serving = it })
+        if (r.perServing) Txt("These amounts are for one serving. Type its weight in grams and they're saved per 100 g.", Kz.type.body, color = Kz.colors.inkSoft)
         Gap(Kz.s3)
         KeyButton(if (code != null) "Save for this barcode" else "Save food", {
-            onSave(name.ifBlank { "Packaged food" }, Nutrients(kcal.toDoubleOrNull() ?: 0.0, p.toDoubleOrNull() ?: 0.0, c.toDoubleOrNull() ?: 0.0,
-                fat.toDoubleOrNull() ?: 0.0, r.per100.fiber), serving.toDoubleOrNull())
-        }, Modifier.fillMaxWidth(), accent = Kz.colors.push, icon = Ico.CHECK)
+            val k = if (r.perServing) 100.0 / servingG!! else 1.0
+            onSave(name.ifBlank { "Packaged food" }, Nutrients((kcal.toDoubleOrNull() ?: 0.0) * k, (p.toDoubleOrNull() ?: 0.0) * k, (c.toDoubleOrNull() ?: 0.0) * k,
+                (fat.toDoubleOrNull() ?: 0.0) * k, r.per100.fiber * k), servingG)
+        }, Modifier.fillMaxWidth(), accent = Kz.colors.push, icon = Ico.CHECK, enabled = !r.perServing || servingG != null)
     }
 }
 
@@ -302,13 +311,21 @@ private fun Camera(mode: Mode, capture: ImageCapture, onBarcode: (String) -> Uni
             val preview = Preview.Builder().build().also { it.surfaceProvider = view.surfaceProvider }
             val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
             var lastText = 0L
+            var lastCode: String? = null
             analysis.setAnalyzer(exec) { proxy ->
                 val img = proxy.image
                 if (img == null || currentMode == Mode.PHOTO) { proxy.close(); return@setAnalyzer }
                 val input = InputImage.fromMediaImage(img, proxy.imageInfo.rotationDegrees)
                 if (currentMode == Mode.BARCODE) {
+                    val turned = proxy.imageInfo.rotationDegrees % 180 != 0
+                    val (w, h) = if (turned) img.height to img.width else img.width to img.height
                     barcodes.process(input)
-                        .addOnSuccessListener(main) { list -> list.firstNotNullOfOrNull { it.rawValue }?.let { barcodeCb(it) } }
+                        .addOnSuccessListener(main) { list ->
+                            // Only a code read whole, twice running: one misread frame never logs the wrong packet.
+                            val c = list.wholeCode(w, h)
+                            if (c != null && c == lastCode) barcodeCb(c)
+                            lastCode = c
+                        }
                         .addOnCompleteListener { proxy.close() }
                 } else {
                     val now = System.currentTimeMillis()

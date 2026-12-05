@@ -52,10 +52,13 @@ class CnnRouter private constructor(model: ByteBuffer, meta: JSONObject) : Route
 
     override suspend fun route(photo: Bitmap): RouteVerdict = coroutineScope {
         val img = InputImage.fromBitmap(photo, 0)
-        val code = async { runCatching { barcodes.process(img).await().firstNotNullOfOrNull { it.rawValue } }.getOrNull() }
+        val code = async { runCatching { barcodes.process(img).await().wholeCode(photo.width, photo.height) }.getOrNull() }
         val words = async { runCatching { text.process(img).await().text }.getOrDefault("") }
         val (probs, quality) = async(Dispatchers.Default) { classify(photo) }.await()
-        Router.fromClassifier(probs, quality, code.await(), Label.parse(words.await()), threshold)
+        val t = words.await()
+        val label = Label.parse(t)
+        if (app.kasrazen.BuildConfig.DEBUG && label != null) Log.d(TAG, "label text: ${t.replace('\n', '|')} -> $label")
+        Router.fromClassifier(probs, quality, code.await(), label, threshold)
     }
 
     /** Route probabilities (calibrated in the graph) and photo quality, 0 unusable … 1 sharp. */

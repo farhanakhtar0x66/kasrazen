@@ -74,7 +74,9 @@ class VisionTest {
         val f = assertNotNull(Ground.fallbackFood(curry))
         assertEquals(220.0, f.per100.kcal, 0.01)
         assertEquals(10.0 * 220 / 350, f.per100.protein, 0.01)   // macros shrink by the same factor
-        // Fried food keeps its number.
+        // Fried food keeps a believable number, but not the 646 kcal/100 g Gemma gave a medu vada it took for a donut.
+        assertEquals(600.0, Ground.fallbackFood(curry.copy(term = "donut", prep = "fried", fallbackKcal = 646.0, fallbackMacros = null))!!.per100.kcal, 0.01)
+        assertEquals(880.0, Ground.fallbackFood(curry.copy(term = "mustard oil", prep = "other", fallbackKcal = 880.0, fallbackMacros = null))!!.per100.kcal, 0.01)
         assertEquals(500.0, Ground.fallbackFood(curry.copy(prep = "fried", fallbackKcal = 500.0, fallbackMacros = null))!!.per100.kcal, 0.01)
     }
 

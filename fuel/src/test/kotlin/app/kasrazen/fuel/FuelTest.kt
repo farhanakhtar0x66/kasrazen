@@ -3,6 +3,7 @@ package app.kasrazen.fuel
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -105,6 +106,30 @@ class FuelTest {
         assertEquals(58.0, r.per100.carbs)
         assertEquals(29.0, r.per100.fat)
         assertEquals(30.0, r.servingG)
+    }
+
+    @Test fun `a per-serving label with its serving weight cut off is flagged, not passed off as per 100 g`() {
+        val text = "Serving size 2/\nAmount per serving\nCalories\nTotal Fat 8g\nSaturated Fat 1g\nTrans Fat Og\nSodium 160mg\n" +
+            "Total Carbohydrate 37\nDietary Fiber 4g\nTotal Sugars 12g\nProtein 3g\nIron 8mg"
+        val r = Label.parse(text)!!
+        assertTrue(r.perServing)
+        assertEquals(null, r.servingG)
+        assertEquals(37.0, r.per100.carbs, 0.01)
+        assertFalse(Label.parse("Nutrition per 100 g\nEnergy 450 kcal\nProtein 6 g\nCarbohydrate 70 g\nTotal Fat 16 g")!!.perServing)
+    }
+
+    @Test fun `reads a US label as ML Kit splits it, per serving to per 100 g`() {
+        // ML Kit's real text for the FDA 2016 sample label: big "230" lands far from "Calories", "(55g)" far from "Serving size".
+        val text = listOf("Nutrition Facts", "8 servings per container", "Serving size", "Amount per serving", "Calories", "Total Fat 8g",
+            "Saturated Fat 1g", "Trans Fat Og", "Cholesterol 0mg", "Sodium 160mg", "Dietary Fiber 4g", "Total Carbohydrate 37g", "Total Sugars 12g",
+            "Protein 3g", "VitaminD 2mcg", "2/3 cup (55g)", "Includes 10g Added Sugars", "Calcium 260mg", "Iron 8mg", "Potassium 235mg", "230",
+            "% Daily Value*", "10%", "5%").joinToString("\n")
+        val r = assertNotNull(Label.parse(text))
+        assertEquals(55.0, r.servingG)
+        assertEquals(230 * 100 / 55.0, r.per100.kcal, 0.5)
+        assertEquals(37 * 100 / 55.0, r.per100.carbs, 0.1)
+        assertEquals(8 * 100 / 55.0, r.per100.fat, 0.1)
+        assertEquals(3 * 100 / 55.0, r.per100.protein, 0.1)
     }
 
     @Test fun `label with kilojoules only converts`() {

@@ -199,7 +199,7 @@ class AppModel(private val c: AppContainer) : ViewModel() {
 
     private val saveLock = Mutex()
     /** Nutrition: food search, the day's log and targets. Its databases open in the background. */
-    val fuel = app.kasrazen.feature.fuel.FuelModel(c.app, viewModelScope, this)
+    val fuel = app.kasrazen.feature.fuel.FuelModel(c.app, viewModelScope, this, c)
 
     fun setFuel(f: app.kasrazen.data.FuelSettings) { saved = saved.copy(fuel = f); persist() }
 
