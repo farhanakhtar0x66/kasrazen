@@ -12,8 +12,8 @@ android {
         applicationId = "app.kasrazen"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
         // Test APKs: 64-bit ARM only (every phone from the last ~8 years, and Apple-silicon emulators).
         // ML Kit's OCR and barcode libraries are ~16 MB per ABI; a Play bundle splits per device anyway.
         ndk { abiFilters += listOf("arm64-v8a") }

@@ -57,7 +57,8 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
     val router: RouterEngine by lazy { CnnRouter.open(ctx) ?: KitRouter() }
 
     /** Photo → what's on it (vision model) → database rows × grams. */
-    suspend fun readPlate(photo: java.io.File, hint: ScaleHint): FoodDb.Grounded = db().ground(vision.analyze(photo, hint))
+    suspend fun readPlate(photo: java.io.File, hint: ScaleHint, onItems: (List<app.kasrazen.fuel.SeenItem>) -> Unit = {}): FoodDb.Grounded =
+        db().ground(vision.analyze(photo, hint, onItems))
 
     val day: Long get() = LocalDate.now().toEpochDay()
     val eaten: Nutrients get() = Nutrients.sum(today.map { it.n })

@@ -77,7 +77,11 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
             val termWords = Text.words(s.term, synonyms).toSet()
             // A plate row only when the model named the whole plate ("rajma chawal"), never for one of its parts ("rice").
             fun fits(h: Search.Hit) = !h.isCombo || comboName(-h.id)?.let { n -> Text.words(n, synonyms).filter { it !in FILLER }.all { it in termWords } } == true
-            var best = and?.let { Search.rank(hits("food_fts", it, 40).filter(::fits), want).firstOrNull() }
+            val ranked = and?.let { Search.rank(hits("food_fts", it, 40).filter(::fits), want) }.orEmpty()
+            // The hand-written Indian list's row named exactly what the model said wins: plain "paneer" is Paneer,
+            // not the better-scored Paneer butter masala that merely contains the word.
+            var best = ranked.take(15).firstOrNull { h -> !h.isCombo && food(h.id)?.let { it.pack == CORE_PACK && Text.words(it.name, synonyms).toSet() == termWords } == true }
+                ?: ranked.firstOrNull()
             if (best == null) {
                 val words = Text.words(s.term, synonyms).filter { it.length > 1 }.distinct()
                 val need = (words.size * 2 + 2) / 3
@@ -170,6 +174,8 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
 
     companion object {
         private val FILLER = setOf("with", "and", "of", "plate", "thali")
+        /** Pack name of ml-pipeline/db/indian_core.yaml, the hand-checked Indian staples. */
+        private const val CORE_PACK = "core_in"
         /** Names that say what kind of food it is but not which one. */
         private val GENERIC = setOf("curry", "gravy", "sauce", "sabzi", "sabji", "subzi", "dish", "food", "meal", "vegetable", "vegetables",
             "mixed", "red", "green", "yellow", "brown", "orange", "white", "indian", "and", "with", "veg", "side", "item")

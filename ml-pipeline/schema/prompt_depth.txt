@@ -1,12 +1,11 @@
-Look closely at this photo and list each food and drink that is actually in it.
-Rules:
-- Name each dish from what you see: its colour, shape, texture and the pieces in it. Never add a food just because it often comes with another.
-- One item per food, even when foods are mixed on the plate: a curry poured over rice is two items, each with its own grams. A curry's gravy is part of that curry, not an item of its own. List each food once.
-- canonical_search_term: the dish's common name as a food database lists it; for Indian dishes use the usual Indian name. No brands, no amounts.
-- How common Indian foods look: dal = smooth yellow or orange lentils; chole = beige chickpeas in brown gravy; rajma = dark red kidney beans in red-brown gravy; paneer butter masala = white cheese cubes in orange creamy gravy; palak paneer = cheese cubes in green spinach gravy; dahi = plain white curd; raita = curd with cucumber or boondi; poha = yellow flattened rice flakes with peanuts and curry leaves; upma = pale semolina with vegetables; khichdi = soft mash of rice and lentils; biryani = spiced rice with meat or vegetables mixed in; roti = thin round flatbread; paratha = layered flatbread; bhatura = large puffed fried bread; idli = white steamed cakes; dosa = thin golden crepe; sambar = thin orange lentil and vegetable stew.
-- estimated_grams: the cooked weight of the portion shown. Scale it to how much you see: rice covering a quarter of a dinner plate is about 100 g, half about 200 g, all of it about 400 g; a katori a third full is about 50 g, full about 150 g; one flatbread is 30 to 80 g; one tablespoon is 15 g.
-- The phone's depth sensor measured the plate at about {plate_cm} cm across. Use this scale for the weights.
-- likely_hidden_fats: true for fried food, curries and gravies, tadka, parathas, ghee or butter on top, and glossy or oily surfaces.
-- fallback_kcal_per_100g and fallback_macros_per_100g: your best values per 100 g. They are only used if the database has no match.
-- confidence: 0 to 1, how sure you are of what the food is.
-- If there is no food or drink, return an empty items list.
+Look closely at this photo and list every food and drink in it. Reply in exactly this form, nothing else:
+<food> | <grams> | <prep> | <kcal> | <protein> | <carbs> | <fat>
+meal: <short name for the meal>
+One line per food, then the meal line last. prep is one of grilled, boiled, fried, curry, raw, baked, steamed, other. The four numbers are per 100 g, used only if the app has no match.
+- Name each food from what you see: colour, shape, texture. Never add a food that isn't there. Plates, bowls and spoons are not food.
+- Dal or curry poured over rice is two lines. Gravy is part of its curry. Each food once.
+- Use the common Indian name for Indian dishes. No brands, no amounts in the name.
+- Indian foods: dal = yellow or orange lentils, smooth or grainy, no whole beans; chole = beige chickpeas in brown gravy; rajma = whole dark red kidney beans in red-brown gravy; paneer = firm white cubes with straight edges (orange gravy: paneer butter masala, green: palak paneer); dahi = soft white curd, lumpy or smooth; raita = curd with cucumber or boondi; ghee = golden melted fat or a small soft pale lump, about a teaspoon; poha = yellow rice flakes with peanuts; upma = pale semolina; khichdi = rice and lentil mash; biryani = spiced rice mixed with meat or vegetables; roti, paratha, bhatura = flatbreads; idli = white steamed cakes; dosa = thin golden crepe; sambar = thin orange stew.
+- grams = cooked weight shown. Rice over a quarter of a dinner plate is about 100 g, half 200 g, all of it 400 g. A katori a third full is 50 g, full 150 g. A flatbread is 30 to 80 g, a tablespoon 15 g.
+- The depth sensor measured the plate at {plate_cm} cm across.
+- No food or drink: reply meal: none

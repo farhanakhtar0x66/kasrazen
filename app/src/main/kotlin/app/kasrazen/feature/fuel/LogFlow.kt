@@ -244,7 +244,9 @@ private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String
         }
         Gap(Kz.s3)
         if (plate.any { it.source == Source.PHOTO || it.source == Source.FALLBACK }) {
-            Txt("Read from your photo. Check the amounts: the calories come from the food database.", Kz.type.body, color = Kz.colors.inkSoft)
+            val secs = (fm.vision.lastReadMs + 500) / 1000
+            Txt((if (secs > 0) "Read from your photo in $secs s. " else "Read from your photo. ") + "Check the amounts: the calories come from the food database.",
+                Kz.type.body, color = Kz.colors.inkSoft)
             Gap(Kz.s3)
         }
         notice?.let { Txt(it, Kz.type.body, color = Kz.colors.pull); Gap(Kz.s3) }

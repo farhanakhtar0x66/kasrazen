@@ -47,6 +47,19 @@ def test_contract_parses_like_the_app():
     assert "26" in contract.prompt(25.6) and "{plate_cm}" not in contract.prompt(25.6)
     turns = contract.chat(a, None)
     assert [t["role"] for t in turns] == ["system", "user", "assistant"] and turns[1]["content"][0] == {"type": "image"}
+    # The model is trained on the app's line format, byte for byte (VisionTest checks the same string on the Kotlin side).
+    plate = {"meal_name": "Rajma chawal", "items": [
+        {"canonical_search_term": "rajma", "estimated_grams": 150, "prep_method": "curry", "fallback_kcal_per_100g": 144,
+         "fallback_macros_per_100g": {"protein_g": 6, "carbs_g": 16.4, "fat_g": 5.8}},
+        {"canonical_search_term": "rice", "estimated_grams": 200, "prep_method": "boiled", "fallback_kcal_per_100g": 130,
+         "fallback_macros_per_100g": {"protein_g": 2.7, "carbs_g": 28, "fat_g": 0.3}}]}
+    text = contract.render(plate)
+    assert text == "rajma | 150 | curry | 144 | 6 | 16.4 | 5.8\nrice | 200 | boiled | 130 | 2.7 | 28 | 0.3\nmeal: Rajma chawal"
+    assert turns[2]["content"][0]["text"] == contract.render(a)
+    back = contract.parse(text)
+    assert [(i["canonical_search_term"], i["estimated_grams"]) for i in back["items"]] == [("rajma", 150), ("rice", 200)]
+    assert back["items"][0]["fallback_macros_per_100g"]["carbs_g"] == 16.4
+    assert contract.parse("- dal | 200 g | curry\nmeal: none")["items"][0]["estimated_grams"] == 200
 
 
 @needs_db
@@ -276,7 +289,7 @@ def test_dataset_teacher_training_set_and_eval(tmp_path):
 
     out = run("gemma/train_gemma4_food.py", "--prepare-only")
     first = json.loads((S / "work" / "chat_ds" / "train.jsonl").read_text().splitlines()[0])
-    assert contract.validate(json.loads(first["messages"][2]["content"][0]["text"])) == []
+    assert contract.parse(first["messages"][2]["content"][0]["text"])["items"]
 
     tax = Taxonomy()
     with open(S / "preds.jsonl", "w") as f:

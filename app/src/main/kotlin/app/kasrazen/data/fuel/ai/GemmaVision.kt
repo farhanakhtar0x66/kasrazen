@@ -7,6 +7,7 @@ import android.util.Log
 import app.kasrazen.BuildConfig
 import app.kasrazen.fuel.ScaleHint
 import app.kasrazen.fuel.Seen
+import app.kasrazen.fuel.SeenItem
 import app.kasrazen.fuel.Vision
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Content
@@ -14,26 +15,30 @@ import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.ExperimentalApi
+import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.LogSeverity
 import com.google.ai.edge.litertlm.Message
-import com.google.ai.edge.litertlm.ResponseFormat
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import android.os.SystemClock
 import java.io.File
 
 /** System 2: names the foods in a photo and estimates grams. Never totals calories. */
 interface FoodVisionEngine {
-    suspend fun analyze(image: File, hint: ScaleHint): Seen
+    /** [onItems] gets the foods read so far, each time another line of the answer is finished. */
+    suspend fun analyze(image: File, hint: ScaleHint, onItems: (List<SeenItem>) -> Unit = {}): Seen
 }
 
 class VisionError(message: String, cause: Throwable? = null) : Exception(message, cause)
@@ -43,7 +48,10 @@ class VisionError(message: String, cause: Throwable? = null) : Exception(message
  * (or at once when Android is short of memory), so the 2.6 GB file costs nothing while you aren't photographing food.
  * GPU first, CPU if the phone's GPU path won't start.
  */
-class GemmaVision(private val ctx: Context, private val model: () -> File?, private val scope: CoroutineScope) : FoodVisionEngine {
+class GemmaVision(
+    private val ctx: Context, private val model: () -> File?, private val scope: CoroutineScope,
+    private val visualTokens: Int = VISUAL_TOKENS,
+) : FoodVisionEngine {
     enum class Phase { UNLOADED, LOADING, READY, READING }
 
     private val _phase = MutableStateFlow(Phase.UNLOADED)
@@ -68,17 +76,24 @@ class GemmaVision(private val ctx: Context, private val model: () -> File?, priv
         scope.launch(Dispatchers.Default) { runCatching { lock.withLock { ensure(); scheduleUnload(PRELOAD_IDLE_MS) } } }
     }
 
-    override suspend fun analyze(image: File, hint: ScaleHint): Seen = lock.withLock {
+    /** How long the last photo took and where it ran, for the confirm screen ("read in 12 s on GPU"). */
+    var lastReadMs: Long = 0; private set
+
+    override suspend fun analyze(image: File, hint: ScaleHint, onItems: (List<SeenItem>) -> Unit): Seen = lock.withLock {
         withContext(Dispatchers.Default) {
             unloadJob?.cancel()
             val e = ensure()
             _phase.value = Phase.READING
+            val t0 = SystemClock.elapsedRealtime()
             try {
-                // The runtime may treat the JSON format as a hint only, so an unreadable answer gets one free-form retry.
-                read(ask(e, image, hint, constrained = true))
-                    ?: read(ask(e, image, hint, constrained = false))
-                    ?: throw VisionError("Couldn't read the model's answer. Try another photo.")
+                val reply = ask(e, image, hint, onItems)
+                Vision.parse(reply) ?: run {
+                    Log.w(TAG, "unreadable reply (${reply.length} chars): ${reply.take(600)}")
+                    throw VisionError("Couldn't read the model's answer. Try another photo.")
+                }
             } finally {
+                lastReadMs = SystemClock.elapsedRealtime() - t0
+                Log.i(TAG, "read in $lastReadMs ms on $backend")
                 _phase.value = Phase.READY
                 scheduleUnload()
             }
@@ -86,45 +101,56 @@ class GemmaVision(private val ctx: Context, private val model: () -> File?, priv
     }
 
     /**
-     * One fresh conversation per photo, so nothing from the last plate leaks into this one. Thinking off,
-     * greedy decoding, output capped at [MAX_OUT] tokens and, when the runtime allows it, held to [Vision.SCHEMA].
+     * One fresh conversation per photo, so nothing from the last plate leaks into this one. Thinking off, greedy,
+     * capped at [MAX_OUT] tokens. The answer streams in; each finished line is handed to [onItems] at once.
      */
-    private fun ask(e: Engine, image: File, hint: ScaleHint, constrained: Boolean): String? = try {
+    private suspend fun ask(e: Engine, image: File, hint: ScaleHint, onItems: (List<SeenItem>) -> Unit): String = try {
         e.createConversation(
             ConversationConfig(
                 systemInstruction = Contents.of(Vision.SYSTEM),
                 samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.1),
                 maxOutputToken = MAX_OUT,
                 thinkingConfig = ThinkingConfig(enableThinking = false),
-                enableResponseFormat = constrained,
             )
         ).use { c ->
             val msg = Message.user(Contents.of(Content.ImageFile(image.absolutePath), Content.Text(Vision.prompt(hint))))
-            val reply = if (constrained) c.sendMessage(msg, responseFormat = ResponseFormat.json(Vision.SCHEMA)) else c.sendMessage(msg)
-            reply.toString()
+            val text = StringBuilder()
+            var shown = 0
+            c.sendMessageAsync(msg).collect { chunk ->
+                text.append(chunk.toString())
+                val done = text.lastIndexOf("\n")
+                if (done > 0) {
+                    val items = Vision.lines(text.substring(0, done))?.items.orEmpty()
+                    if (items.size > shown) { shown = items.size; onItems(items) }
+                }
+            }
+            text.toString()
         }
     } catch (t: Throwable) {
-        if (!constrained) throw VisionError("The model failed to read the photo.", t)
-        Log.w(TAG, "constrained decoding unavailable, retrying free-form", t)
-        null
-    }
-
-    private fun read(reply: String?): Seen? = reply?.let { r ->
-        Vision.parse(r).also { if (it == null) Log.w(TAG, "unreadable reply (${r.length} chars): ${r.take(600)}") }
+        if (t is kotlinx.coroutines.CancellationException) throw t
+        throw VisionError("The model failed to read the photo.", t)
     }
 
     private fun ensure(): Engine {
         engine?.let { return it }
         val f = model() ?: throw VisionError("The food model isn't downloaded yet.")
         _phase.value = Phase.LOADING
-        val e = open(f, gpu = true) ?: open(f, gpu = false)
+        // A phone whose GPU path failed once goes straight to CPU next time instead of paying for the failure again.
+        val prefs = ctx.getSharedPreferences("gemma", Context.MODE_PRIVATE)
+        val gpuFailed = prefs.getInt("gpu_failed_version", -1) == BuildConfig.VERSION_CODE
+        val e = (if (gpuFailed) null else open(f, gpu = true)?.also { prefs.edit().remove("gpu_failed_version").apply() }
+            ?: run { prefs.edit().putInt("gpu_failed_version", BuildConfig.VERSION_CODE).apply(); null })
+            ?: open(f, gpu = false)
         if (e == null) { _phase.value = Phase.UNLOADED; throw VisionError("The food model wouldn't start. The file may be damaged; delete and download it again.") }
         engine = e
         _phase.value = Phase.READY
         return e
     }
 
+    @OptIn(ExperimentalApi::class)
     private fun open(f: File, gpu: Boolean): Engine? = try {
+        // Fewer image tokens: the vision encoder was the slowest single step, and 140 tokens read Indian plates as well as 280.
+        ExperimentalFlags.visualTokenBudget = visualTokens
         Engine(
             EngineConfig(
                 modelPath = f.absolutePath,
@@ -161,6 +187,8 @@ class GemmaVision(private val ctx: Context, private val model: () -> File?, priv
         const val PRELOAD_IDLE_MS = 120_000L
         /** Context window: image tokens + prompt + answer fit well inside this. */
         const val CONTEXT = 2048
-        const val MAX_OUT = 768   // a 3–4 item plate in pretty-printed JSON is ~450 tokens; 300 cut answers off
+        /** The line format is ~20 tokens a food, so eight foods and the meal line fit with room to spare. */
+        const val MAX_OUT = 256
+        const val VISUAL_TOKENS = 140
     }
 }

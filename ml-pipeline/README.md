@@ -169,6 +169,20 @@ Run on the real weights (2026-12-05):
   names in the rules and a "how it looks" glossary it names paneer butter masala, poha, chole, palak paneer and dal,
   and rajma on 2–3 of 4 rajma-chawal photos. It still confuses rajma with chole or a generic "curry", and grams
   cluster on round numbers. Fine-tuning on weighed plates (step 2) is what's meant to fix that.
+- **Speed** (2026-12-06, `VisionSpeedTest`, emulator CPU; a tester waited longer than the meal took on v0.2.0). Of
+  ~95 s a photo, the image encoder took 16–26 s at the default 280 visual tokens, prefilling ~920 prompt tokens ~11 s,
+  and decoding ~450 tokens of pretty-printed JSON at 5–9 tokens/s the rest. Changes, now the contract:
+  - the answer is one `food | grams | prep | kcal | protein | carbs | fat` line per item and a last `meal:` line
+    (`Vision.render`, `contract.render`): ~20 tokens a food instead of ~110;
+  - `visualTokenBudget` 140: image encoding 17 s → 4–8 s, and identification no worse than at 280 on the 11 test
+    plates (70 is 2.5 s but starts dropping foods);
+  - a shorter prompt (~630 tokens prefilled with the image), the output cap at 256, no constrained-JSON second pass,
+    and the answer streamed so each food shows the moment its line is done.
+
+  Result on a quiet emulator: 4–14 s a photo, the first food at ~4–7 s. Speculative decoding (MTP) gave +13% decode
+  but a slower first token; YNNPACK failed to start. Identification with the line prompt is about the same as
+  before: rajma is still often called dal, and a white lump on dal was read as paneer. A plain item name now
+  grounds to the hand-written Indian row of exactly that name (paneer → Paneer, not Paneer butter masala).
 
 Not run yet:
 - **mlx-vlm and litert-torch flags.** The scripts read `--help` and pass only flags that exist. A flag that's missing is reported, never silently dropped.

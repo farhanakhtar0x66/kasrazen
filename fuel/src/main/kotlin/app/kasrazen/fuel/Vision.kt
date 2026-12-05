@@ -42,7 +42,10 @@ object Vision {
     val PREPS = listOf("grilled", "boiled", "fried", "curry", "raw", "baked", "steamed", "other")
     const val MAX_ITEMS = 8
 
-    /** JSON schema handed to the runtime's constrained decoder, so output can only take this shape. */
+    /**
+     * Shape of what [parse] returns, as JSON schema. The training pipeline checks its targets against it; the model itself
+     * answers in [render]'s line format, which costs a fifth of the tokens of JSON (decode is the slow part on a phone).
+     */
     val SCHEMA: String = """
         {"type":"object","properties":{
           "meal_name":{"type":"string"},
@@ -62,30 +65,40 @@ object Vision {
     """.trimIndent().replace("\n", "")
 
     val SYSTEM = """
-        You log food from photos for a nutrition app. You name each food and estimate its weight. You never total calories; the app looks every food up in its own database.
-        Reply with one JSON object only, no other text.
+        You log food from photos for a nutrition app. You name each food and estimate its weight; the app looks up the calories itself.
     """.trimIndent()
 
+    /** Kept short on purpose: every word is prefilled on the phone before the first food appears. */
     fun prompt(hint: ScaleHint): String = buildString {
-        appendLine("Look closely at this photo and list each food and drink that is actually in it.")
-        appendLine("Rules:")
-        appendLine("- Name each dish from what you see: its colour, shape, texture and the pieces in it. Never add a food just because it often comes with another.")
-        appendLine("- One item per food, even when foods are mixed on the plate: a curry poured over rice is two items, each with its own grams. A curry's gravy is part of that curry, not an item of its own. List each food once.")
-        appendLine("- canonical_search_term: the dish's common name as a food database lists it; for Indian dishes use the usual Indian name. No brands, no amounts.")
-        appendLine("- How common Indian foods look: dal = smooth yellow or orange lentils; chole = beige chickpeas in brown gravy; rajma = dark red kidney beans in red-brown gravy; " +
-            "paneer butter masala = white cheese cubes in orange creamy gravy; palak paneer = cheese cubes in green spinach gravy; dahi = plain white curd; raita = curd with cucumber or boondi; " +
-            "poha = yellow flattened rice flakes with peanuts and curry leaves; upma = pale semolina with vegetables; khichdi = soft mash of rice and lentils; biryani = spiced rice with meat or vegetables mixed in; " +
-            "roti = thin round flatbread; paratha = layered flatbread; bhatura = large puffed fried bread; idli = white steamed cakes; dosa = thin golden crepe; sambar = thin orange lentil and vegetable stew.")
-        appendLine("- estimated_grams: the cooked weight of the portion shown. Scale it to how much you see: rice covering a quarter of a dinner plate is about 100 g, half about 200 g, all of it about 400 g; a katori a third full is about 50 g, full about 150 g; one flatbread is 30 to 80 g; one tablespoon is 15 g.")
+        appendLine("Look closely at this photo and list every food and drink in it. Reply in exactly this form, nothing else:")
+        appendLine("<food> | <grams> | <prep> | <kcal> | <protein> | <carbs> | <fat>")
+        appendLine("meal: <short name for the meal>")
+        appendLine("One line per food, then the meal line last. prep is one of ${PREPS.joinToString(", ")}. The four numbers are per 100 g, used only if the app has no match.")
+        appendLine("- Name each food from what you see: colour, shape, texture. Never add a food that isn't there. Plates, bowls and spoons are not food.")
+        appendLine("- Dal or curry poured over rice is two lines. Gravy is part of its curry. Each food once.")
+        appendLine("- Use the common Indian name for Indian dishes. No brands, no amounts in the name.")
+        appendLine("- Indian foods: dal = yellow or orange lentils, smooth or grainy, no whole beans; chole = beige chickpeas in brown gravy; rajma = whole dark red kidney beans in red-brown gravy; " +
+            "paneer = firm white cubes with straight edges (orange gravy: paneer butter masala, green: palak paneer); dahi = soft white curd, lumpy or smooth; raita = curd with cucumber or boondi; " +
+            "ghee = golden melted fat or a small soft pale lump, about a teaspoon; poha = yellow rice flakes with peanuts; upma = pale semolina; khichdi = rice and lentil mash; " +
+            "biryani = spiced rice mixed with meat or vegetables; roti, paratha, bhatura = flatbreads; idli = white steamed cakes; dosa = thin golden crepe; sambar = thin orange stew.")
+        appendLine("- grams = cooked weight shown. Rice over a quarter of a dinner plate is about 100 g, half 200 g, all of it 400 g. A katori a third full is 50 g, full 150 g. A flatbread is 30 to 80 g, a tablespoon 15 g.")
         when (hint) {
-            is ScaleHint.Depth -> appendLine("- The phone's depth sensor measured the plate at about ${hint.plateCm.roundToInt()} cm across. Use this scale for the weights.")
-            ScaleHint.Anchors -> appendLine("- Judge size from things in the photo: a dinner plate is about 26 cm across, a katori about 10 cm, a spoon about 15 cm, a hand about 18 cm long, a roti about 15 cm.")
+            is ScaleHint.Depth -> appendLine("- The depth sensor measured the plate at ${hint.plateCm.roundToInt()} cm across.")
+            ScaleHint.Anchors -> appendLine("- Sizes: dinner plate 26 cm, katori 10 cm, spoon 15 cm, hand 18 cm, roti 15 cm.")
         }
-        appendLine("- likely_hidden_fats: true for fried food, curries and gravies, tadka, parathas, ghee or butter on top, and glossy or oily surfaces.")
-        appendLine("- fallback_kcal_per_100g and fallback_macros_per_100g: your best values per 100 g. They are only used if the database has no match.")
-        appendLine("- confidence: 0 to 1, how sure you are of what the food is.")
-        append("- If there is no food or drink, return an empty items list.")
+        append("- No food or drink: reply meal: none")
     }
+
+    /** One item as the model writes it. Numbers are whole except macros, so the line stays short. */
+    fun render(seen: Seen): String = buildString {
+        for (s in seen.items) {
+            val m = s.fallbackMacros
+            appendLine(listOf(s.term, n(s.grams), s.prep, n(s.fallbackKcal ?: 0.0), n(m?.protein ?: 0.0), n(m?.carbs ?: 0.0), n(m?.fat ?: 0.0)).joinToString(" | "))
+        }
+        append("meal: ${seen.mealName.ifBlank { "none" }}")
+    }
+
+    private fun n(x: Double): String = if (x == Math.floor(x)) x.toLong().toString() else "%.1f".format(java.util.Locale.ROOT, x)
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }
 
@@ -94,18 +107,23 @@ object Vision {
      * grams 1–2000, confidence 0–1, a known prep method, at most [MAX_ITEMS] named items. Null if there's no object.
      */
     fun parse(raw: String): Seen? {
+        lines(raw)?.let { return clean(it) }
         val start = raw.indexOf('{')
         val end = raw.lastIndexOf('}')
         if (start < 0 || end <= start) return null
         val seen = runCatching { json.decodeFromString(Seen.serializer(), raw.substring(start, end + 1)) }.getOrNull()
             ?: salvage(raw)?.let { runCatching { json.decodeFromString(Seen.serializer(), it) }.getOrNull() }
             ?: return null
+        return clean(seen)
+    }
+
+    private fun clean(seen: Seen): Seen {
         val items = seen.items.mapNotNull { s ->
-            val term = s.term.trim().ifBlank { s.displayName.trim() }
-            if (term.isBlank() || s.grams.isNaN() || s.grams <= 0) return@mapNotNull null
+            val term = s.term.replace('_', ' ').trim().ifBlank { s.displayName.replace('_', ' ').trim() }
+            if (term.isBlank() || s.grams.isNaN() || s.grams <= 0 || term.lowercase() in NOT_FOOD) return@mapNotNull null
             s.copy(
                 term = term.lowercase().take(60),
-                displayName = s.displayName.trim().ifBlank { term }.take(60),
+                displayName = s.displayName.replace('_', ' ').trim().ifBlank { term }.take(60),
                 prep = s.prep.lowercase().takeIf { it in PREPS } ?: "other",
                 grams = s.grams.coerceIn(1.0, 2000.0),
                 confidence = s.confidence.takeIf { !it.isNaN() }?.coerceIn(0.0, 1.0) ?: 0.5,
@@ -116,7 +134,45 @@ object Vision {
         return Seen(seen.mealName.trim().take(60), tidy(items).take(MAX_ITEMS))
     }
 
-    private val GRAVY_WORDS = setOf("gravy", "red", "yellow", "green", "brown", "orange", "thick", "thin", "the")
+    /** Things in the frame a small model sometimes lists as food. */
+    private val NOT_FOOD = setOf("spoon", "spoons", "fork", "knife", "plate", "steel plate", "bowl", "katori", "glass", "cup", "hand", "napkin",
+        "tissue", "tray", "table", "thali plate", "banana leaf", "container", "lid", "tablespoon", "teaspoon")
+
+    private val BULLET = Regex("""^\s*(?:[-*•]|\d+[.)])\s*""")
+    private val NUMBER = Regex("""\d+(?:\.\d+)?""")
+
+    /**
+     * The line format from [prompt]: `meal: …` then `food | grams | prep | kcal | protein | carbs | fat`. Forgiving
+     * about bullets, code fences, markdown table pipes, "150 g" and missing trailing numbers. Null when the reply has
+     * neither a meal line nor a food line, so a JSON answer can still be read.
+     */
+    fun lines(raw: String): Seen? {
+        var meal: String? = null
+        val items = mutableListOf<SeenItem>()
+        for (line in raw.lines()) {
+            val l = line.replace(BULLET, "").trim().trim('`').trim()
+            if (l.isEmpty()) continue
+            if (l.startsWith("meal:", ignoreCase = true)) {
+                meal = l.substringAfter(':').trim().trim('*', '"').let { if (it.equals("none", true)) "" else it }
+                continue
+            }
+            if ('|' !in l) continue
+            val f = l.split('|').map { it.trim() }.dropWhile { it.isEmpty() }.dropLastWhile { it.isEmpty() }
+            val name = f.getOrNull(0)?.trim('*', '"', '<', '>')?.trim().orEmpty()
+            val num = { i: Int -> f.getOrNull(i)?.let { NUMBER.find(it)?.value?.toDoubleOrNull() } }
+            val grams = num(1) ?: continue // header rows ("food | grams | …") and "---" rows have no number here
+            val m = listOf(num(4), num(5), num(6))
+            items += SeenItem(
+                displayName = name, term = name, grams = grams,
+                prep = f.getOrNull(2)?.lowercase()?.trim('<', '>').orEmpty().ifBlank { "other" },
+                fallbackKcal = num(3)?.takeIf { it > 0 },
+                fallbackMacros = if (m.any { it != null && it > 0 }) FallbackMacros(m[0] ?: 0.0, m[1] ?: 0.0, m[2] ?: 0.0) else null,
+            )
+        }
+        return if (meal == null && items.isEmpty()) null else Seen(meal.orEmpty(), items)
+    }
+
+    private val GRAVY_WORDS =setOf("gravy", "red", "yellow", "green", "brown", "orange", "thick", "thin", "the")
     private val STAPLES = setOf("rice", "roti", "chapati", "naan", "paratha", "bread", "chawal", "bhatura", "puri")
 
     /**

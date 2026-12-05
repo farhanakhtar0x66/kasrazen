@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.ContentScale
 import app.kasrazen.data.fuel.ai.ModelStore
 import app.kasrazen.data.fuel.ai.VisionError
 import app.kasrazen.data.fuel.ai.prepareForModel
+import app.kasrazen.fuel.SeenItem
 import app.kasrazen.fuel.Item
 import app.kasrazen.fuel.Route
 import app.kasrazen.fuel.ScaleHint
@@ -107,6 +108,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
             ResolutionStrategy(Size(1280, 960), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)).build()).build() }
     var photo by remember { mutableStateOf<Bitmap?>(null) }
     var stage by remember { mutableStateOf<String?>(null) }
+    var seenSoFar by remember { mutableStateOf<List<SeenItem>>(emptyList()) }
     var notFood by remember { mutableStateOf(false) }
     val modelState by fm.models.state.collectAsState()
     val phase by fm.vision.phase.collectAsState()
@@ -137,7 +139,8 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
         try {
             val file = prepareForModel(b, File(ctx.cacheDir, "plate.jpg"))
             stage = "Reading your plate"
-            val g = fm.readPlate(file, ScaleHint.Anchors)
+            seenSoFar = emptyList()
+            val g = fm.readPlate(file, ScaleHint.Anchors) { seenSoFar = it }
             if (g.items.isEmpty()) {
                 note = if (g.unmatched.isEmpty()) "Couldn't make out any food. Try again closer, from above, in good light."
                 else "Saw ${g.unmatched.joinToString()}, but couldn't match it. Search for it instead."
@@ -147,7 +150,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
             note = e.message; photo = null
         } catch (e: Exception) {
             note = "Something went wrong reading the photo. Try again."; photo = null
-        } finally { stage = null }
+        } finally { stage = null; seenSoFar = emptyList() }
     }
 
     fun snap() {
@@ -223,7 +226,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
             if (shot != null) Image(shot.asImageBitmap(), "Your photo", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             if (mode != Mode.PHOTO) Box(Modifier.align(Alignment.Center).fillMaxWidth(if (mode == Mode.BARCODE) 0.75f else 0.88f).aspectRatio(if (mode == Mode.BARCODE) 2.2f else 0.8f)
                 .border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(12.dp)))
-            stage?.let { s -> Reading(s, phase, Modifier.align(Alignment.BottomCenter)) }
+            stage?.let { s -> Reading(s, phase, seenSoFar, Modifier.align(Alignment.BottomCenter)) }
         }
         note?.let { Gap(Kz.s3); Txt(it, Kz.type.body, color = Kz.colors.inkSoft) }
         if (mode == Mode.PHOTO && photo == null && note == null) {

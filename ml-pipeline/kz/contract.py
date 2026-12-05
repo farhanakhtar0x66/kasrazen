@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from functools import lru_cache
 
 from . import ROOT
@@ -11,6 +12,9 @@ from . import ROOT
 SCHEMA_DIR = ROOT / "schema"
 PREPS = ["grilled", "boiled", "fried", "curry", "raw", "baked", "steamed", "other"]
 MAX_ITEMS = 8
+# Vision.NOT_FOOD: things in the frame a small model sometimes lists as food.
+NOT_FOOD = {"spoon", "spoons", "fork", "knife", "plate", "steel plate", "bowl", "katori", "glass", "cup", "hand", "napkin",
+            "tissue", "tray", "table", "thali plate", "banana leaf", "container", "lid", "tablespoon", "teaspoon"}
 
 
 @lru_cache
@@ -47,15 +51,74 @@ def _num(x, default=None):
         return default
 
 
+_BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s*")
+_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+def _num_of(field: str | None) -> float | None:
+    m = _NUMBER.search(field or "")
+    return float(m.group()) if m else None
+
+
+def _fmt(x: float) -> str:
+    """Kotlin's Vision.n: whole numbers bare, the rest to one decimal."""
+    return str(int(x)) if float(x) == int(x) else f"{x:.1f}"
+
+
+def render(target: dict) -> str:
+    """The answer as the model writes it on the phone (Vision.render): one `food | grams | prep | kcal | protein |
+    carbs | fat` line per item, then `meal: …`. About a fifth of the tokens of JSON, which is what makes it fast."""
+    out = []
+    for i in target.get("items") or []:
+        m = i.get("fallback_macros_per_100g") or {}
+        nums = [i.get("fallback_kcal_per_100g") or 0, m.get("protein_g") or 0, m.get("carbs_g") or 0, m.get("fat_g") or 0]
+        out.append(" | ".join([i["canonical_search_term"], _fmt(i["estimated_grams"]), i["prep_method"], *map(_fmt, nums)]))
+    out.append(f"meal: {target.get('meal_name') or 'none'}")
+    return "\n".join(out)
+
+
+def _lines(raw: str) -> dict | None:
+    """Vision.lines: the line format, forgiving about bullets, fences, table pipes and missing trailing numbers."""
+    meal, items = None, []
+    for line in raw.splitlines():
+        l = _BULLET.sub("", line).strip().strip("`").strip()
+        if not l:
+            continue
+        if l.lower().startswith("meal:"):
+            meal = l.split(":", 1)[1].strip().strip('*"')
+            meal = "" if meal.lower() == "none" else meal
+            continue
+        if "|" not in l:
+            continue
+        f = [x.strip() for x in l.split("|")]
+        while f and not f[0]:
+            f.pop(0)
+        while f and not f[-1]:
+            f.pop()
+        get = lambda i: f[i] if i < len(f) else None
+        grams = _num_of(get(1))
+        if grams is None:
+            continue
+        name = (get(0) or "").strip('*"<>').strip()
+        kcal, p, c, fat = (_num_of(get(i)) for i in (3, 4, 5, 6))
+        macros = {"protein_g": p or 0.0, "carbs_g": c or 0.0, "fat_g": fat or 0.0} if any(v for v in (p, c, fat)) else None
+        items.append({"display_name": name, "canonical_search_term": name, "prep_method": (get(2) or "other").lower().strip("<>") or "other",
+                      "estimated_grams": grams, "fallback_kcal_per_100g": kcal if kcal else None, "fallback_macros_per_100g": macros})
+    return None if meal is None and not items else {"meal_name": meal or "", "items": items}
+
+
 def parse(raw: str) -> dict | None:
-    """Tolerant read of a model reply, then the same clamping the app applies. None when there's no JSON object."""
-    start, end = raw.find("{"), raw.rfind("}")
-    if start < 0 or end <= start:
-        return None
-    try:
-        obj = json.loads(raw[start:end + 1])
-    except json.JSONDecodeError:
-        return None
+    """Tolerant read of a model reply (the line format, or JSON as older answers were), then the same clamping the
+    app applies. None when it is neither."""
+    obj = _lines(raw)
+    if obj is None:
+        start, end = raw.find("{"), raw.rfind("}")
+        if start < 0 or end <= start:
+            return None
+        try:
+            obj = json.loads(raw[start:end + 1])
+        except json.JSONDecodeError:
+            return None
     if not isinstance(obj, dict):
         return None
     items = []
@@ -64,7 +127,7 @@ def parse(raw: str) -> dict | None:
             continue
         term = str(s.get("canonical_search_term") or "").strip() or str(s.get("display_name") or "").strip()
         grams = _num(s.get("estimated_grams"), 0.0)
-        if not term or grams <= 0:
+        if not term or grams <= 0 or term.lower() in NOT_FOOD:
             continue
         kcal = _num(s.get("fallback_kcal_per_100g"))
         m = s.get("fallback_macros_per_100g") if isinstance(s.get("fallback_macros_per_100g"), dict) else None
@@ -94,5 +157,5 @@ def chat(target: dict | None, plate_cm: float | None = None) -> list[dict]:
         {"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt(plate_cm)}]},
     ]
     if target is not None:
-        turns.append({"role": "assistant", "content": [{"type": "text", "text": json.dumps(target, ensure_ascii=False, separators=(",", ":"))}]})
+        turns.append({"role": "assistant", "content": [{"type": "text", "text": render(target)}]})
     return turns

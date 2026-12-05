@@ -61,6 +61,9 @@ class VisionTest {
             Vision.tidy(listOf(item("rajma", 150.0), item("basmati rice", 150.0), item("gravy", 100.0, "curry"))).map { it.term to it.grams })
         assertEquals(listOf("basmati rice" to 150.0, "rajma masala" to 150.0, "cucumber raita" to 80.0),
             Vision.tidy(listOf(item("basmati rice", 150.0), item("rajma masala", 100.0, "curry"), item("rajma masala gravy", 50.0, "curry"), item("cucumber raita", 80.0))).map { it.term to it.grams })
+        // Written with an underscore, as Gemma did once: still folds in.
+        assertEquals(listOf("dal" to 300.0, "rice" to 150.0),
+            Vision.parse("dal | 150 | boiled\nrice | 150 | steamed\ndal_gravy | 150 | curry\nmeal: x")!!.items.map { it.term to it.grams })
         // Two different rotis stay two items.
         assertEquals(2, Vision.tidy(listOf(item("roti", 40.0), item("roti", 45.0))).size)
     }
@@ -73,6 +76,40 @@ class VisionTest {
         assertEquals(10.0 * 220 / 350, f.per100.protein, 0.01)   // macros shrink by the same factor
         // Fried food keeps its number.
         assertEquals(500.0, Ground.fallbackFood(curry.copy(prep = "fried", fallbackKcal = 500.0, fallbackMacros = null))!!.per100.kcal, 0.01)
+    }
+
+    @Test fun `reads the short line format`() {
+        val reply = """
+            ```
+            meal: Dal chawal with dahi
+            - dal | 200 | curry | 120 | 6 | 15 | 4
+            * rice | 150 g | boiled | 130 | 2.7 | 28 | 0.3
+            | dahi | 100 | raw | 61 |
+            food | grams | prep | kcal | protein | carbs | fat
+            ghee | 10
+            spoon | 15 | other
+            ```
+        """.trimIndent()
+        val s = assertNotNull(Vision.parse(reply))
+        assertEquals("Dal chawal with dahi", s.mealName)
+        assertEquals(listOf("dal" to 200.0, "rice" to 150.0, "dahi" to 100.0, "ghee" to 10.0), s.items.map { it.term to it.grams })
+        assertEquals(listOf("curry", "boiled", "raw", "other"), s.items.map { it.prep })
+        assertEquals(2.7, s.items[1].fallbackMacros!!.protein)
+        assertEquals(61.0, s.items[2].fallbackKcal); assertNull(s.items[2].fallbackMacros)
+        // Nothing on the plate, and a reply that is neither format.
+        assertEquals(0, Vision.parse("meal: none")!!.items.size)
+        assertNull(Vision.lines("I can't tell what this is."))
+    }
+
+    @Test fun `what the model is trained to write reads back the same`() {
+        val seen = Seen("Rajma chawal", listOf(
+            SeenItem(displayName = "rajma", term = "rajma", prep = "curry", grams = 150.0, fallbackKcal = 144.0, fallbackMacros = FallbackMacros(6.0, 16.4, 5.8)),
+            SeenItem(displayName = "rice", term = "rice", prep = "boiled", grams = 200.0, fallbackKcal = 130.0, fallbackMacros = FallbackMacros(2.7, 28.0, 0.3))))
+        val text = Vision.render(seen)
+        assertEquals("rajma | 150 | curry | 144 | 6 | 16.4 | 5.8\nrice | 200 | boiled | 130 | 2.7 | 28 | 0.3\nmeal: Rajma chawal", text)
+        val back = Vision.parse(text)!!
+        assertEquals(seen.items.map { it.term to it.grams }, back.items.map { it.term to it.grams })
+        assertEquals(seen.items.map { it.fallbackMacros }, back.items.map { it.fallbackMacros })
     }
 
     @Test fun `junk and empty replies`() {
@@ -115,7 +152,7 @@ class VisionTest {
 
     @Test fun `prompt carries the scale hint`() {
         assertTrue("27 cm" in Vision.prompt(ScaleHint.Depth(27.2)))
-        assertTrue("katori about 10 cm" in Vision.prompt(ScaleHint.Anchors))
+        assertTrue("katori 10 cm" in Vision.prompt(ScaleHint.Anchors))
     }
 
     @Test fun `router short-circuits packets and only wakes the model for a plate`() {
