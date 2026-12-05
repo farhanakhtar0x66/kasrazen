@@ -166,8 +166,15 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
                 scope.launch {
                     val v = runCatching { fm.router.route(b) }.getOrNull()
                     when (v?.route) {
-                        Route.BARCODE_PACKAGE -> { stage = null; photo = null; v.barcode?.let(::onBarcode) }
-                        Route.NUTRITION_LABEL -> { stage = null; photo = null; read = v.label }
+                        Route.BARCODE_PACKAGE -> {
+                            stage = null; photo = null
+                            v.barcode?.let(::onBarcode) ?: run { note = "Looks like a packet. Point the camera at its barcode and try again." }
+                        }
+                        Route.NUTRITION_LABEL -> {
+                            stage = null; photo = null
+                            read = v.label
+                            if (v.label == null) note = "Looks like a nutrition label. Get closer so the whole table fits, then try again."
+                        }
                         Route.BLURRY_UNUSABLE -> { stage = null; photo = null; note = "Too blurry to read. Hold still for a moment and try again." }
                         Route.NOT_FOOD -> { stage = null; notFood = true; note = "That doesn't look like food." }
                         else -> readPlate(b) // a plate, or the router failed: let the model decide

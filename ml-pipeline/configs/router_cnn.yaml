@@ -1,0 +1,56 @@
+# The photo router as a small image classifier (MobileNetV3). Decides what the camera sees before the 2.6 GB food
+# model is woken. Same routes, photo folders and entity splits as the SmolVLM router (configs/laya_router.yaml), so
+# the two compare on identical test photos.
+# Hardware: PyTorch on the Mac (MPS). Export runs in the separate .venv-litert (litert-torch pins an older torch).
+
+work: work/router
+
+# The app's routes (fuel/Route.kt), in that order.
+routes: [PLATED_MEAL, BARCODE_PACKAGE, NUTRITION_LABEL, BLURRY_UNUSABLE, NOT_FOOD]
+
+data:
+  jsonl: work/router/router.jsonl
+  images: data/raw
+  folders:
+    PLATED_MEAL: [data/raw/router/plated]
+    BARCODE_PACKAGE: [data/raw/router/packages]
+    NUTRITION_LABEL: [data/raw/router/labels]
+    BLURRY_UNUSABLE: [data/raw/router/blurry]
+    NOT_FOOD: [data/raw/router/not_food]
+  food_records: work/data/records.jsonl   # photos from the food dataset count as PLATED_MEAL
+  food_images: data/raw
+  food_records_max: 1500
+  per_route_max: 1500
+  synthetic_blur: 0.25                    # this share of sharp plated/package/label photos also appears blurred
+  label_smoothing: 0.05
+
+model:
+  arch: mobilenet_v3_large                # or mobilenet_v3_small: ~3× faster, a little less accurate
+  pretrained: true                        # ImageNet weights from torchvision (BSD-3); false only for tests
+  image_size: 224
+  dropout: 0.2
+  bn_momentum: null                       # keep torchvision's 0.01 (right for ImageNet-pretrained)
+  quality_weight: 0.3                     # weight of the photo-quality head's loss
+
+train:
+  epochs: 12
+  batch_size: 32
+  lr: 3.0e-4                              # backbone
+  head_lr: 2.0e-3
+  weight_decay: 0.01
+  balance: true                           # sample routes evenly, whatever their photo counts
+  workers: 0
+  seed: 17
+  device: auto                            # auto → mps on the Mac, cuda on Colab, else cpu
+  out: work/router/router_cnn.pt
+
+export:
+  out: work/router/export
+  formats: [tflite_fp32, tflite_dynamic_int8]   # add tflite_int8 (full integer) to try it; see export_router.py
+  calib_images: 200
+  max_mb: 20
+  max_ms: 50
+  bench_runs: 50
+  threads: [4, 1]
+  install: tflite_dynamic_int8            # which one --install copies into the app
+  app_assets: ../app/src/main/assets/router

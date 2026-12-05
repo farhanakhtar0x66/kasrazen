@@ -17,6 +17,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from kz.routing import fit_temperature, soft_ce  # noqa: F401  (shared with the classifier router)
+
 
 @dataclass
 class Layout:
@@ -96,29 +98,10 @@ class Router(nn.Module):
         return F.softmax(logits / self.log_t.exp(), dim=-1)
 
 
-def soft_ce(logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
-    return -(target * F.log_softmax(logits, dim=-1)).sum(-1).mean()
-
-
 def shuffled(n: int, rng: random.Random) -> list[int]:
     o = list(range(n))
     rng.shuffle(o)
     return o
-
-
-def fit_temperature(logits: torch.Tensor, labels: torch.Tensor) -> float:
-    """One temperature by LBFGS on log T, clamped to [0.1, 10] (as Laya's calibration does per question type)."""
-    log_t = torch.zeros((), requires_grad=True)
-    opt = torch.optim.LBFGS([log_t], lr=0.1, max_iter=200)
-
-    def step():
-        opt.zero_grad()
-        loss = F.cross_entropy(logits / log_t.clamp(math.log(0.1), math.log(10)).exp(), labels)
-        loss.backward()
-        return loss
-
-    opt.step(step)
-    return float(log_t.detach().clamp(math.log(0.1), math.log(10)))
 
 
 class Baked(nn.Module):

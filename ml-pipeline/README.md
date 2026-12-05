@@ -3,7 +3,7 @@
 Builds the offline food database the app ships with and trains its two on-device models:
 
 - **Food model.** Gemma 4 E2B, fine-tuned. Given a photo, it writes the app's JSON: each food, its canonical name, and its grams. The phone then looks every name up in its own database, so calories come from data, not from the model.
-- **Router.** SmolVLM-256M, cut down. It decides what the camera sees (a plated meal, a package, a nutrition label, a blurry shot, or not food) before the 2.6 GB model is loaded.
+- **Router.** A small image classifier (MobileNetV3, ~4 MB). It decides what the camera sees (a plated meal, a package, a nutrition label, a blurry shot, or not food) before the 2.6 GB model is loaded. A SmolVLM-256M router is kept as an alternative (`laya/`), but it is ~60× slower.
 
 The benchmark is a plate of **rajma + rice + dahi**. It should come back as three items with the right grams. `eval_food.py` prints a per-plate table for exactly that.
 
@@ -17,14 +17,18 @@ The benchmark is a plate of **rajma + rice + dahi**. It should come back as thre
                           terms checked against core.db)   schema, identity and gram checks)
                                                    │
  google/gemma-4-E2B-it ─► gemma/strip_audio.py ─► gemma/prune_vocab_ple.py ─► gemma/train_gemma4_food.py ─► gemma/export_litert.py ─► .litertlm
-                          (drop audio tower)      (262k → ~32k tokens; slices    (LoRA: MLX on Mac /          (merge into bf16,
+                          (drop audio tower)      (262k → ~15k tokens; slices    (LoRA: MLX on Mac /          (merge into bf16,
                                                    embeddings, LM head, PLE)      PEFT on Colab T4)            litert-torch, opt. GGUF)
                                                                                                 │
                                                                                      eval/eval_food.py   (validity, top-1/3, gram MAE, kcal MAPE
                                                                                                           two-step vs direct, benchmark plates)
 
- SmolVLM-256M ─► laya/prune_and_train_laya.py ─► router.pt ─► laya/export_laya.py ─► ONNX INT8 / INT4, LiteRT INT8 + report
-                 (slice to 10 text layers, frozen vision, soft-CE, option shuffling, temperature calibration)
+ route photos ─► classifier/train_router.py ─► router_cnn.pt ─► classifier/export_router.py ─► router.tflite ─► app/src/main/assets/router/
+ (kz/routing.py:  (MobileNetV3, ImageNet-pretrained,      (LiteRT fp32 / dynamic INT8,     (--install; the app uses it
+  same photo set   fine-tuned, soft-CE + quality head,     measured: size, ms, accuracy)     instead of ML Kit's heuristics)
+  and splits)      temperature calibration)
+
+ alternative: SmolVLM-256M ─► laya/prune_and_train_laya.py ─► laya/export_laya.py   (~670 ms on a Mac CPU: too slow for 50 ms)
 ```
 
 The app's prompt, system text and JSON schema live in `schema/`. They are written from Kotlin by `ContractTest` (`KZ_WRITE_CONTRACT=1 ./gradlew :fuel:test`), and that same test fails if the two copies drift apart. Training uses those exact files, so the model learns exactly what the phone asks.
@@ -36,7 +40,8 @@ The app's prompt, system text and JSON schema live in `schema/`. They are writte
 | Database, dataset build, eval scoring | Mac | CPU only, minutes |
 | Teacher distillation | Mac (MLX) or any OpenAI-compatible server | the teacher is the slow part; a llama-server on a bigger box works too |
 | Gemma QLoRA | **Mac M5 Air 16 GB, MLX 4-bit**, or Colab T4 with PEFT (`train.backend=peft`) | 4-bit base plus rank-16 LoRA fits in 16 GB |
-| Router training | Mac, PyTorch MPS | image features are cached once, so each epoch takes seconds |
+| Router training | Mac, PyTorch MPS | MobileNetV3 fine-tunes on a few thousand photos in minutes |
+| Router export | Mac, in `.venv-litert` | litert-torch pins its own torch, so it gets its own environment |
 | `.litertlm` export | CPU with roughly 32 GB RAM (a Colab High-RAM runtime if the Mac runs out) | litert-torch traces the whole model |
 
 ## Setup
@@ -44,11 +49,13 @@ The app's prompt, system text and JSON schema live in `schema/`. They are writte
 ```bash
 cd ml-pipeline
 uv sync --group core --group gemma --group laya      # Mac
-uv tool install litert-torch-nightly                 # only on the machine that runs the export
-.venv/bin/python -I -m pytest -q tests               # 14 smoke tests, no downloads, ~10 s
+uv pip install --python .venv/bin/python torchvision # classifier router training
+uv venv --python 3.12 .venv-litert && uv pip install --python .venv-litert/bin/python litert-torch torchvision pillow pyyaml
+uv tool install litert-torch-nightly                 # only on the machine that runs the .litertlm export
+.venv/bin/python -I -m pytest -q tests               # 17 smoke tests, no downloads, ~2 min
 ```
 
-Gemma 4 is gated on Hugging Face. Accept its licence on the model page, then run `hf auth login`. SmolVLM-256M is Apache 2.0 and needs no login.
+Gemma 4 E2B and SmolVLM-256M are not gated: `hf download` works without a login. The classifier's ImageNet weights come from torchvision (BSD-3) on first use.
 
 ## Run it
 
@@ -76,12 +83,14 @@ hf download google/gemma-4-E2B-it --local-dir work/gemma/base
 .venv/bin/python -I eval/eval_food.py --set eval.backends=[mlx] --mlx-model work/gemma/mlx-q4
 .venv/bin/python -I eval/eval_food.py --set eval.backends=[mlx] --mlx-model work/gemma/mlx-q4 --adapter work/gemma/adapters --direct
 
-# 5. router
-.venv/bin/python -I laya/prune_and_train_laya.py
-.venv/bin/python -I laya/export_laya.py
+# 5. router: photos in data/raw/router/{plated,packages,labels,blurry,not_food}/<one folder per thing>/
+.venv/bin/python -I classifier/train_router.py --build-only    # counts per route and split
+.venv/bin/python -I classifier/train_router.py
+.venv-litert/bin/python -I classifier/export_router.py --install   # measure, then copy into the app
+#    then on a phone: ./gradlew :app:connectedDebugAndroidTest   (CnnRouterTest logs the on-device time)
 ```
 
-Every script reads `configs/gemma_food.yaml` or `configs/laya_router.yaml`. Any value can be overridden with `--set a.b=value`, and the training script saves the exact config it used next to its dataset.
+Every script reads `configs/gemma_food.yaml`, `configs/router_cnn.yaml` or `configs/laya_router.yaml`. Any value can be overridden with `--set a.b=value`, and the training script saves the exact config it used next to its dataset.
 
 ## Datasets
 
@@ -110,7 +119,9 @@ Checked by the tests, on tiny synthetic checkpoints and data:
 - vocabulary pruning: in-domain text encodes identically, other text round-trips through byte tokens, and table rows follow the id map
 - LoRA merging for both the PEFT and MLX adapter formats
 - the dataset → teacher → chat set → eval chain, including the single-source refusal and the resumable teacher
-- the router training, calibration, save/load and ONNX fp32/INT8/INT4 export
+- the classifier router: training from scratch on synthetic photos (beats chance by 3×), one split per entity, the
+  baked phone graph against the net, and the LiteRT export agreeing with PyTorch
+- the SmolVLM router training, calibration, save/load and ONNX fp32/INT8/INT4 export
 
 Run on the real weights (2026-12-05):
 - **Audio strip:** removes 752 tensors (307M params, the whole USM encoder and its projector); nothing named audio is left.
@@ -122,11 +133,23 @@ Run on the real weights (2026-12-05):
 - **Router:** SmolVLM-256M loads; the phone-style preprocessing equals Hugging Face's exactly; ONNX INT8 is 127 MB and
   INT4 84 MB, both under budget. **Latency is not:** about 670 ms per photo on the Mac's CPU (INT8, 4 threads)
   against 50 ms. The SigLIP image encoder is ~350 ms of it at 512 px; 256 px with 6 of its 12 layers is still
-  ~57 ms plus ~40 ms for the text layers. Hitting 50 ms needs a phone GPU/NPU delegate, a looser budget, or a
-  small dedicated image classifier instead of a VLM.
+  ~57 ms plus ~40 ms for the text layers. So the classifier below replaced it.
+- **Classifier router** (ImageNet MobileNetV3, heads untrained, so size and speed only), Mac CPU via LiteRT:
+
+  | model | file | MB | ms, 4 threads | ms, 1 thread |
+  |---|---|---|---|---|
+  | MobileNetV3-Large | fp32 | 16.2 | 4.7 | 7.1 |
+  | MobileNetV3-Large | dynamic INT8 (default) | 4.4 | 10.9 | 15.1 |
+  | MobileNetV3-Small | fp32 | 5.9 | 2.3 | 2.5 |
+  | MobileNetV3-Small | dynamic INT8 | 1.7 | 4.4 | 6.4 |
+
+  On the Android emulator (4 cores, under load) the app's `CnnRouter` ran the Large INT8 file in 16–130 ms, plus
+  40–390 ms to shrink a 12 MP photo to 224 px. The full-integer INT8 export builds but LiteRT's CPU engine (XNNPACK)
+  can't prepare it, so it's off by default. LiteRT 2.4.1 was already in the app (via LiteRT-LM): no APK growth.
 
 Not run yet:
 - **mlx-vlm and litert-torch flags.** The scripts read `--help` and pass only flags that exist. A flag that's missing is reported, never silently dropped.
 - **The MLX LoRA scale.** The merge assumes `alpha / rank`. If your mlx-vlm version scales differently, pass `export_litert.py --scale`, then compare the merged model with the adapter in `eval_food.py`.
 - **A pruned tokenizer inside the `.litertlm`.** If the converter rejects it, set `prune_vocab.enabled: false`. You lose the size win but nothing else.
-- **Router latency on a phone.** `export_laya.py` measures on the Mac's CPU, which is faster than a phone's.
+- **The router's accuracy.** It needs route photos (none are in `data/raw/router/` yet); until a trained `router.tflite` is installed, the app keeps using ML Kit's heuristics.
+- **Router latency on a real phone.** `CnnRouterTest` logs it; the emulator numbers above are only a rough guide.

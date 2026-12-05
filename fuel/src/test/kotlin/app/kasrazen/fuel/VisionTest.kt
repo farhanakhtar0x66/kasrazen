@@ -88,4 +88,23 @@ class VisionTest {
         // A food-looking packet covered in print stays below the threshold.
         assertEquals(Route.NOT_FOOD, Router.decide(RouteSignals(food = 0.95, textWords = 60)).route)
     }
+
+    @Test fun `classifier router - reads win, plated needs the threshold`() {
+        fun p(plated: Double, pack: Double = 0.0, label: Double = 0.0, blurry: Double = 0.0) = mapOf(
+            Route.PLATED_MEAL to plated, Route.BARCODE_PACKAGE to pack, Route.NUTRITION_LABEL to label,
+            Route.BLURRY_UNUSABLE to blurry, Route.NOT_FOOD to (1 - plated - pack - label - blurry))
+        val table = Label.Read(Nutrients(450.0, 7.0, 70.0, 15.0), null, 4)
+        // A barcode or label that was read beats whatever the classifier thought.
+        assertEquals(Route.BARCODE_PACKAGE, Router.fromClassifier(p(0.95), 0.9, "8901719134845", null).route)
+        assertEquals(Route.NUTRITION_LABEL, Router.fromClassifier(p(0.9), 0.9, null, table).route)
+        // Plated only at ≥ 0.85; a hesitant plate is "not food" (the user can still insist).
+        assertEquals(Route.PLATED_MEAL, Router.fromClassifier(p(0.91), 0.9, null, null).route)
+        assertEquals(Route.NOT_FOOD, Router.fromClassifier(p(0.6), 0.9, null, null).route)
+        // Seen as a packet but nothing read: keeps the route, carries no barcode.
+        val pack = Router.fromClassifier(p(0.05, pack = 0.8), 0.9, null, null)
+        assertEquals(Route.BARCODE_PACKAGE, pack.route); assertNull(pack.barcode)
+        assertEquals(Route.BLURRY_UNUSABLE, Router.fromClassifier(p(0.2, blurry = 0.7), 0.1, null, null).route)
+        // A label with too few fields isn't a read.
+        assertNull(Router.fromClassifier(p(0.9), 0.9, null, table.copy(found = 2)).label)
+    }
 }

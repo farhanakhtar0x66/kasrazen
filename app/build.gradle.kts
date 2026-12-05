@@ -17,6 +17,7 @@ android {
         // Test APKs: 64-bit ARM only (every phone from the last ~8 years, and Apple-silicon emulators).
         // ML Kit's OCR and barcode libraries are ~16 MB per ABI; a Play bundle splits per device anyway.
         ndk { abiFilters += listOf("arm64-v8a") }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Gemma 4 E2B can also listen. Off: the audio tower is never loaded, so photo logging keeps ~230 MB more RAM free.
         buildConfigField("boolean", "ENABLE_AUDIO_NOTES", "false")
     }
@@ -63,6 +64,10 @@ dependencies {
     implementation(libs.mlkit.barcode)
     implementation(libs.mlkit.text)
     implementation(libs.litertlm)
+    implementation(libs.litert)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.junit4)
     implementation(libs.mlkit.label)
     // LiteRT-LM → Play Asset Delivery brings WorkManager 2.9 (Room 2.5, reflection-based) that breaks under R8; pin a current one.
     implementation(libs.work.runtime)

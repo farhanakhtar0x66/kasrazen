@@ -33,8 +33,8 @@ interface RouterEngine {
 
 /**
  * Today's router, built from ML Kit: the barcode and text models already in the app, plus Play services' image labeler: barcode → packet,
- * nutrition-table text → label, Laplacian blur check, and food-ness from image labels. The trained Laya-style
- * SmolVLM router (milestone 3) slots in behind the same [RouterEngine] interface.
+ * nutrition-table text → label, Laplacian blur check, and food-ness from image labels. The trained
+ * classifier router ([CnnRouter]) replaces it when the app ships one.
  */
 class KitRouter : RouterEngine {
     private val barcodes = BarcodeScanning.getClient(BarcodeScannerOptions.Builder()
@@ -101,7 +101,7 @@ suspend fun prepareForModel(photo: Bitmap, out: File, max: Int = 768): File = wi
     out
 }
 
-private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { c ->
+internal suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { c ->
     addOnSuccessListener { c.resume(it) }
     addOnFailureListener { c.resumeWithException(it) }
 }

@@ -65,4 +65,29 @@ object Router {
         val score = (1 + s.foodLabels.coerceAtMost(4)).coerceIn(1, 5)
         return RouteVerdict(route, s.food, choice, score, s.barcode, label)
     }
+
+    /**
+     * The trained classifier's verdict, with ML Kit's reads on top. A barcode or nutrition table that was actually
+     * read always wins (it is certain, and it carries the value). Otherwise the classifier's top route stands,
+     * except that PLATED_MEAL needs [threshold] confidence before the 2.6 GB model is woken; below it the photo
+     * counts as not food, and the user can still insist.
+     *
+     * A packet or label the classifier saw but ML Kit couldn't read keeps its route with no value attached, so
+     * the scanner can say "point at the barcode" instead of guessing.
+     */
+    fun fromClassifier(probs: Map<Route, Double>, quality: Double, barcode: String?, label: Label.Read?,
+                       threshold: Double = PLATED_THRESHOLD): RouteVerdict {
+        val read = label?.takeIf { it.found >= 3 }
+        val top = probs.maxByOrNull { it.value }?.key ?: Route.NOT_FOOD
+        val route = when {
+            barcode != null -> Route.BARCODE_PACKAGE
+            read != null -> Route.NUTRITION_LABEL
+            top == Route.PLATED_MEAL -> if ((probs[Route.PLATED_MEAL] ?: 0.0) >= threshold) Route.PLATED_MEAL else Route.NOT_FOOD
+            else -> top
+        }
+        val food = listOf(Route.PLATED_MEAL, Route.BARCODE_PACKAGE, Route.NUTRITION_LABEL).sumOf { probs[it] ?: 0.0 }.coerceIn(0.0, 1.0)
+        // The classifier has no plate-complexity signal; a blurry-looking photo gets more care, a clean one the middle.
+        val score = if (quality < 0.5) 4 else 3
+        return RouteVerdict(route, food, probs.filterKeys { it != Route.NOT_FOOD }, score, barcode, read)
+    }
 }

@@ -1,5 +1,6 @@
 package app.kasrazen.feature.fuel
 
+import app.kasrazen.data.fuel.ai.CnnRouter
 import app.kasrazen.data.fuel.ai.DeviceClass
 import app.kasrazen.data.fuel.ai.GemmaVision
 import app.kasrazen.data.fuel.ai.KitRouter
@@ -52,7 +53,8 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
     val device by lazy { DeviceClass.of(ctx) }
     val models by lazy { ModelStore(ctx, scope) }
     val vision by lazy { GemmaVision(ctx, { (models.state.value as? ModelStore.State.Ready)?.file }, scope) }
-    val router: RouterEngine by lazy { KitRouter() }
+    /** The trained classifier when the app ships one (assets/router/), else the ML Kit heuristics. */
+    val router: RouterEngine by lazy { CnnRouter.open(ctx) ?: KitRouter() }
 
     /** Photo → what's on it (vision model) → database rows × grams. */
     suspend fun readPlate(photo: java.io.File, hint: ScaleHint): FoodDb.Grounded = db().ground(vision.analyze(photo, hint))
