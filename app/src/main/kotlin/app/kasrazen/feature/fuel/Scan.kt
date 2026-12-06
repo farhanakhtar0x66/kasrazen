@@ -251,7 +251,7 @@ private fun SaveLabel(read: Label.Read?, code: String?, onCancel: () -> Unit, on
         // A per-serving label whose serving weight was cut off: ask for the weight and scale to 100 g on save.
         Caps(if (r.perServing) "Per serving" else "Per 100 g")
         Gap(Kz.s2)
-        Field("Name", name, { name = it }, number = false)
+        Field("Name", name, { name = it }, number = false, max = 80)
         Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
             Field("kcal", kcal, { kcal = it }, Modifier.weight(1f))
             Field("Protein g", p, { p = it }, Modifier.weight(1f))

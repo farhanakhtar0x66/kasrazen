@@ -89,7 +89,7 @@ internal fun PhotoSettings(model: AppModel) {
             })
         }
         Gap(Kz.s2)
-        Field(if (hasOwn) "New key" else "API key", keyText, { keyText = it }, number = false)
+        Field(if (hasOwn) "New key" else "API key", keyText, { keyText = it }, number = false, max = 300)
         Gap(Kz.s2)
         Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
             // Save cleans what pasting drags along, refuses the shortened copy from AI Studio's list,

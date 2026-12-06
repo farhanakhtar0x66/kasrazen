@@ -323,7 +323,7 @@ private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String
             Gap(Kz.s5)
             Label("What's wrong?")
             Gap(Kz.s1)
-            Field("it's rajma not dal, 2 roti", words, { words = it }, number = false)
+            Field("it's rajma not dal, 2 roti", words, { words = it }, number = false, max = 200)
             Gap(Kz.s2)
             Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                 KeyButton(if (busy) "Fixing…" else "Fix it", ::fix, Modifier.weight(1f), height = 48.dp, enabled = !busy && words.isNotBlank())
@@ -456,7 +456,7 @@ private fun QuickAdd(model: AppModel, visible: Boolean, onDismiss: () -> Unit, o
         Label("Quick add")
         Txt("What did you eat?", Kz.type.headline)
         Gap(Kz.s3)
-        Field("Name", name, { name = it }, number = false)
+        Field("Name", name, { name = it }, number = false, max = 80)
         Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
             Field("kcal", kcal, { kcal = it }, Modifier.weight(1f))
             Field("Protein g", p, { p = it }, Modifier.weight(1f))
@@ -479,10 +479,10 @@ private fun QuickAdd(model: AppModel, visible: Boolean, onDismiss: () -> Unit, o
 }
 
 @Composable
-fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, number: Boolean = true) {
+fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, number: Boolean = true, max: Int = 40) {
     Column(modifier.padding(vertical = Kz.s2)) {
         Label(label)
-        BasicTextField(value, { v -> onChange(if (number) v.filter { it.isDigit() || it == '.' }.take(6) else v.take(40)) },
+        BasicTextField(value, { v -> onChange(if (number) v.filter { it.isDigit() || it == '.' }.take(6) else v.take(max)) },
             Modifier.fillMaxWidth().padding(vertical = Kz.s2),
             textStyle = Kz.type.title.copy(color = Kz.colors.ink), cursorBrush = SolidColor(Kz.colors.ink), singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Decimal else KeyboardType.Text,
