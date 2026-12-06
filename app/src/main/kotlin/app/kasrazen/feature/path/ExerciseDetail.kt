@@ -128,7 +128,7 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
             if (gear.isEmpty()) Chip("Just you")
             gear.forEach { Chip(Words.equip(it), accent = if (model.engine.profile.has(it)) null else Kz.colors.danger.copy(alpha = 0.85f)) }
         }
-        if (!canDo) { Gap(Kz.s2); Txt("Not in your plan: you don't have the gear, or it's hard on something you flagged.", Kz.type.body, color = Kz.colors.inkSoft) }
+        if (!canDo) { Gap(Kz.s2); Txt("Not in your plan", Kz.type.body, color = Kz.colors.inkSoft) }
 
         if (ex.muscles.isNotEmpty()) {
             Gap(Kz.s5)
@@ -162,10 +162,10 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
 private fun Plan(model: AppModel, ex: Exercise, node: Node, targets: List<Int>?, history: List<app.kasrazen.engine.model.ProgressPoint>?, slot: app.kasrazen.engine.model.Slot?, day: Int) {
     val eta = slot?.let { remember(model.program, it, day) { model.engine.eta(model.program, it, day) } }
     val line = when (node) {
-        Node.DONE -> "Done. You've moved past this one."
-        Node.CURRENT -> if (targets != null) "You're on this now: ${targetsText(ex, targets)}." else "You're on this now."
-        Node.NEXT -> "Next up on this ladder."
-        Node.LOCKED -> "Further up the ladder."
+        Node.DONE -> "Done"
+        Node.CURRENT -> if (targets != null) "Now: ${targetsText(ex, targets)}" else "Now"
+        Node.NEXT -> "Next"
+        Node.LOCKED -> "Later"
     }
     Txt(line, Kz.type.title)
     if (node == Node.CURRENT && eta != null) Label("${model.catalog.ex(eta.exerciseId).name} in about ${days(eta.days)}")

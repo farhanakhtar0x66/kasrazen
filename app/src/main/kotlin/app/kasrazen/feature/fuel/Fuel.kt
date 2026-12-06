@@ -88,10 +88,6 @@ fun FuelPage(model: AppModel, onLog: (LogStart) -> Unit) {
             }
             if (t == null) {
                 Gap(Kz.s3)
-                Txt("Set your targets", Kz.type.headline)
-                Gap(Kz.s2)
-                Txt("Weight, height and age give your daily calories and protein. Logging works without them.", Kz.type.body, color = Kz.colors.inkSoft)
-                Gap(Kz.s3)
                 KeyButton("Set targets", { targetsOpen = true }, Modifier.fillMaxWidth())
                 Gap(Kz.s4)
                 Totals(eaten)
@@ -131,8 +127,7 @@ fun FuelPage(model: AppModel, onLog: (LogStart) -> Unit) {
             }
             if (fm.ready && fm.today.isEmpty()) {
                 Gap(Kz.s5)
-                Txt("Nothing logged yet today.", Kz.type.body, color = Kz.colors.inkSoft)
-                Txt("Try \"rajma chawal dahi\" or scan a packet.", Kz.type.body, color = Kz.colors.inkSoft)
+                Txt("Nothing logged yet.", Kz.type.body, color = Kz.colors.inkSoft)
             }
             Gap(Kz.s6)
             Week(fm.week, t, fm.day)
@@ -144,8 +139,6 @@ fun FuelPage(model: AppModel, onLog: (LogStart) -> Unit) {
                 Txt(e.name, Kz.type.headline)
                 Gap(Kz.s2)
                 Txt(macroLine(e.n), Kz.type.mono)
-                Gap(Kz.s2)
-                Txt(trustText(e.trust), Kz.type.body, color = Kz.colors.inkSoft)
                 Gap(Kz.s5)
                 HoldButton("Hold to remove", { fm.delete(e); picked = null }, accent = Kz.colors.danger)
             }
@@ -162,14 +155,13 @@ private fun Dashboard(eaten: Nutrients, t: DayTargets, trainingBonus: Int?) {
         Odometer(kotlin.math.abs(left), Kz.type.display.copy(fontSize = Kz.type.display.fontSize * 1.5f))
         Column(Modifier.padding(start = Kz.s2, bottom = Kz.s2)) {
             Label(if (left >= 0) "kcal left" else "kcal over", color = if (left >= 0) Kz.colors.inkSoft else Kz.colors.danger)
-            Label("${eaten.kcal.roundToInt()} of ${t.kcal}")
         }
     }
     Gap(Kz.s2)
     Bar(eaten.kcal.toFloat() / t.kcal, height = 8.dp, color = if (left >= 0) Kz.colors.ink else Kz.colors.danger)
     if (trainingBonus != null && trainingBonus > 0) {
         Gap(Kz.s2)
-        Txt("Train today and this goes up by $trainingBonus kcal, all of it carbs.", Kz.type.label, color = Kz.colors.inkSoft)
+        Label("+$trainingBonus kcal on training days")
     }
     Gap(Kz.s4)
     Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
@@ -245,12 +237,6 @@ fun trustColor(t: Trust): Color = when (t) {
     Trust.EXACT -> Kz.colors.core
     Trust.GROUNDED -> Kz.colors.legs
     Trust.GUESS -> Kz.colors.pull
-}
-
-fun trustText(t: Trust) = when (t) {
-    Trust.EXACT -> "Exact: from the food database or the packet's barcode."
-    Trust.GROUNDED -> "From a photo, matched to the food database."
-    Trust.GUESS -> "An estimate: no close match in the database."
 }
 
 fun macroLine(n: Nutrients) = "P ${n.protein.f1()}  ·  C ${n.carbs.f1()}  ·  F ${n.fat.f1()}  ·  Fib ${n.fiber.f1()}"

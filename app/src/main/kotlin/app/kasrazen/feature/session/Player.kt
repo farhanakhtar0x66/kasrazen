@@ -93,8 +93,6 @@ fun Player(model: AppModel, run: SessionRun) {
         }
         Sheet(confirmEnd, { confirmEnd = false }) {
             Txt("Stop here?", Kz.type.headline)
-            Gap(Kz.s2)
-            Txt("Whatever you've logged so far still counts.", Kz.type.body, color = Kz.colors.inkSoft)
             Gap(Kz.s5)
             HoldButton("Hold to finish here", { confirmEnd = false; run.endEarly() })
             Gap(Kz.s2)
@@ -252,7 +250,7 @@ private fun Work(run: SessionRun, showVideo: Boolean, setShowVideo: (Boolean) ->
                 }
             }
             run.easier?.let {
-                Txt("Do what you can, then finish the set with ${it.name}.", Kz.type.bodyStrong)
+                Txt("Then finish with ${it.name}", Kz.type.bodyStrong)
                 Gap(Kz.s2)
             }
             if (run.step.partner) run.next?.let { n ->

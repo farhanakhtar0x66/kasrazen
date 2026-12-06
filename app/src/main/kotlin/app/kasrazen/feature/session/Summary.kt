@@ -59,7 +59,7 @@ fun Summary(model: AppModel, s: Ui.Summary) {
             }
         }
         Gap(Kz.s4)
-        if (gain?.rankUp == true) Banner("Rank up", "Rank ${s.after.rank.name}", "Your strength moved you up. That one is earned, not farmed.")
+        if (gain?.rankUp == true) Banner("Rank up", "Rank ${s.after.rank.name}", "Earned by getting stronger.")
         if (gain?.levelUp == true) Banner("Level up", "Level ${s.after.level}", "From level ${gain.levelBefore}.")
         Row { Label("Level ${s.after.level}", modifier = Modifier.weight(1f)); Label("${s.after.xpInto} / ${s.after.xpNeed} xp") }
         Gap(Kz.s1)

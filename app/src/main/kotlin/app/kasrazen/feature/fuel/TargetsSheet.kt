@@ -47,10 +47,9 @@ fun TargetsSheet(model: AppModel, visible: Boolean, onClose: () -> Unit) {
         val rest = Targets.day(b, aim, sessions, false)
         val train = Targets.day(b, aim, sessions, true)
         Column(Modifier.heightIn(max = 640.dp).verticalScroll(rememberScrollState())) {
-            Label("Fuel targets")
-            Txt("Your day", Kz.type.headline)
+            Txt("Targets", Kz.type.headline)
             Gap(Kz.s2)
-            Txt("Rest day ${rest.kcal} kcal · training day ${train.kcal} kcal · protein ${rest.protein} g", Kz.type.mono)
+            Label("Rest ${rest.kcal} kcal", "Training ${train.kcal} kcal", "Protein ${rest.protein} g")
             Gap(Kz.s4)
             Label("Eating for")
             Gap(Kz.s2)

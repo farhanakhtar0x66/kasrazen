@@ -124,7 +124,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
             if (food != null) { f?.restDone(); onFood(food); return@launch }
             else {
                 code = c; mode = Mode.LABEL
-                note = "This packet isn't in the offline database yet. Point at its nutrition table and it's saved for next time."
+                note = "Not in the database. Scan its nutrition table."
                 f?.tick(0.6f)
             }
             busy = false
@@ -144,7 +144,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
         } catch (e: VisionError) {
             note = e.message; photo = null
         } catch (e: Exception) {
-            note = "Something went wrong reading the photo. Try again."; photo = null
+            note = "Couldn't read that. Try again."; photo = null
         } finally { stage = null; seenSoFar = emptyList() }
     }
 
@@ -166,26 +166,26 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
                     when (v?.route) {
                         Route.BARCODE_PACKAGE -> {
                             stage = null; photo = null
-                            v.barcode?.let(::onBarcode) ?: run { note = "Looks like a packet. Fit its whole barcode in the frame and try again." }
+                            v.barcode?.let(::onBarcode) ?: run { note = "Fit the whole barcode in the frame." }
                         }
                         Route.NUTRITION_LABEL -> {
                             stage = null; photo = null
                             read = v.label
-                            if (v.label == null) note = "Looks like a nutrition label. Get closer so the whole table fits, then try again."
+                            if (v.label == null) note = "Get the whole label in the frame."
                         }
-                        Route.BLURRY_UNUSABLE -> { stage = null; photo = null; note = "Too blurry to read. Hold still for a moment and try again." }
+                        Route.BLURRY_UNUSABLE -> { stage = null; photo = null; note = "Too blurry. Hold still." }
                         Route.NOT_FOOD -> { stage = null; notFood = true; note = "That doesn't look like food." }
                         else -> readPlate(b) // a plate, or the router failed: let the model decide
                     }
                 }
             }
-            override fun onError(e: ImageCaptureException) { stage = null; note = "The camera didn't take the photo. Try again." }
+            override fun onError(e: ImageCaptureException) { stage = null; note = "Camera failed. Try again." }
         })
     }
 
     Page(bottom = {
         if (photoReady && photo == null) KeyButton("Snap the plate", ::snap, Modifier.fillMaxWidth(), accent = Kz.colors.push, height = 64.dp, enabled = stage == null)
-        if (notFood && photo != null) KeyButton("It's food: read it anyway", { notFood = false; note = null; stage = "Reading your plate"; scope.launch { readPlate(photo!!) } },
+        if (notFood && photo != null) KeyButton("It's food", { notFood = false; note = null; stage = "Reading your plate"; scope.launch { readPlate(photo!!) } },
             Modifier.fillMaxWidth(), accent = Kz.colors.push)
         Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
             KeyButton("Photo", { mode = Mode.PHOTO; note = null; photo = null; notFood = false }, Modifier.weight(1f), accent = if (mode == Mode.PHOTO) Kz.colors.push else null)
@@ -193,19 +193,11 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
             KeyButton("Label", { mode = Mode.LABEL; photo = null; notFood = false }, Modifier.weight(1f), accent = if (mode == Mode.LABEL) Kz.colors.push else null)
         }
     }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconAction(Ico.CLOSE, "Close the scanner", onClose)
-            Column(Modifier.padding(start = Kz.s2)) {
-                when (mode) {
-                    Mode.PHOTO -> { Caps("Photo", "on this phone"); Txt("Photograph your plate", Kz.type.title) }
-                    Mode.BARCODE -> { Caps("Scan"); Txt("Point at the barcode", Kz.type.title) }
-                    Mode.LABEL -> { Caps("Read the label", code ?: ""); Txt("Point at the nutrition table", Kz.type.title) }
-                }
-            }
-        }
+        // The Photo / Barcode / Label keys below already say which mode this is: no title to read.
+        IconAction(Ico.CLOSE, "Close the scanner", onClose)
         Gap(Kz.s3)
         if (!granted) {
-            Txt("Kasrazen needs the camera for plates, barcodes and labels. Photos stay on your phone unless you turn on Gemini reading.", Kz.type.body)
+            Txt("Camera access is needed to scan.", Kz.type.body)
             Gap(Kz.s3)
             KeyButton("Allow camera", { ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth(), accent = Kz.colors.push)
             return@Page
@@ -224,15 +216,6 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
             stage?.let { s -> Reading(s, seenSoFar, Modifier.align(Alignment.BottomCenter)) }
         }
         note?.let { Gap(Kz.s3); Txt(it, Kz.type.body, color = Kz.colors.inkSoft) }
-        if (mode == Mode.PHOTO && photo == null && note == null) {
-            Gap(Kz.s3)
-            Txt("From above, the whole plate in frame. A spoon or your hand in the shot helps judge size.", Kz.type.body, color = Kz.colors.inkSoft)
-            if (!fm.keys.enabled) {
-                Gap(Kz.s3)
-                Txt("Read on this phone in under a second. For better accuracy, turn on Gemini (your own key) in You; the phone learns from it.",
-                    Kz.type.body, color = Kz.colors.inkSoft)
-            }
-        }
     }
 
     SaveLabel(read, code, onCancel = { read = null }) { name, per100, serving ->
@@ -256,10 +239,9 @@ private fun SaveLabel(read: Label.Read?, code: String?, onCancel: () -> Unit, on
         var fat by remember(r) { mutableStateOf(fmt(r.per100.fat)) }
         var serving by remember(r) { mutableStateOf(r.servingG?.let { fmt(it) } ?: "") }
         // A per-serving label whose serving weight was cut off: ask for the weight and scale to 100 g on save.
-        Caps("Read from the label", if (r.perServing) "per serving" else "per 100 g")
-        Txt("Check and name it", Kz.type.headline)
+        Caps(if (r.perServing) "Per serving" else "Per 100 g")
         Gap(Kz.s2)
-        Field("Name (brand and product)", name, { name = it }, number = false)
+        Field("Name", name, { name = it }, number = false)
         Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
             Field("kcal", kcal, { kcal = it }, Modifier.weight(1f))
             Field("Protein g", p, { p = it }, Modifier.weight(1f))
@@ -269,8 +251,7 @@ private fun SaveLabel(read: Label.Read?, code: String?, onCancel: () -> Unit, on
             Field("Fat g", fat, { fat = it }, Modifier.weight(1f))
         }
         val servingG = serving.toDoubleOrNull()?.takeIf { it in 1.0..1000.0 }
-        Field(if (r.perServing) "Serving size g (on the label)" else "Serving size g (optional)", serving, { serving = it })
-        if (r.perServing) Txt("These amounts are for one serving. Type its weight in grams and they're saved per 100 g.", Kz.type.body, color = Kz.colors.inkSoft)
+        Field(if (r.perServing) "Serving g" else "Serving g (optional)", serving, { serving = it })
         Gap(Kz.s3)
         KeyButton(if (code != null) "Save for this barcode" else "Save food", {
             val k = if (r.perServing) 100.0 / servingG!! else 1.0

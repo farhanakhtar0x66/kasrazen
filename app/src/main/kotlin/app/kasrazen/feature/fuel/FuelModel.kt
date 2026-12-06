@@ -112,7 +112,7 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
         }
         readBy = Reader.RECOGNIZER
         if (sure) onItems(mine)
-        else if (mine.isNotEmpty() && readNote == null) readNote = "Not sure about this one. If it's wrong, say what it is below."
+        else if (mine.isNotEmpty() && readNote == null) readNote = "Not sure. Fix it below if wrong."
         lastReadMs = SystemClock.elapsedRealtime() - t0
         return db().ground(phone)
     }
@@ -142,8 +142,8 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
      * [CloudError] with words for the screen.
      */
     suspend fun askGemini(current: List<Item>, correction: String? = null): FoodDb.Grounded {
-        val photo = lastPhoto ?: throw CloudError("The photo isn't here any more. Take it again.")
-        if (!keys.enabled) throw CloudError("Turn on Gemini reading in You to ask Gemini.")
+        val photo = lastPhoto ?: throw CloudError("Photo gone. Take it again.")
+        if (!keys.enabled) throw CloudError("Turn on Gemini in You.")
         val t0 = SystemClock.elapsedRealtime()
         val seen = gemini.read(photo, lastGuesses, current = current.map { "${it.food.name} ${it.grams.toInt()} g" }, correction = correction)
         readBy = Reader.GEMINI; readNote = null

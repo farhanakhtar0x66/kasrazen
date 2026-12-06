@@ -48,7 +48,6 @@ import app.kasrazen.ui.kit.WeekDots
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
 import java.time.LocalDate
-import java.time.LocalTime
 
 @Composable
 fun Home(model: AppModel, onOpen: (String) -> Unit = {}, onFuel: () -> Unit = {}) {
@@ -74,7 +73,6 @@ fun Home(model: AppModel, onOpen: (String) -> Unit = {}, onFuel: () -> Unit = {}
             }
             else HoldButton("Hold to start", { model.startSession() })
         }) {
-            Txt(greeting(), Kz.type.title, color = Kz.colors.inkSoft)
             Txt(profile.name.ifEmpty { "Athlete" }, Kz.type.display, maxLines = 1)
             Gap(Kz.s5)
             RankCard(status)
@@ -92,13 +90,8 @@ fun Home(model: AppModel, onOpen: (String) -> Unit = {}, onFuel: () -> Unit = {}
     }
     Sheet(skipRest, { skipRest = false }) {
         Txt("Train before you've rested?", Kz.type.headline)
-        Gap(Kz.s2)
-        Txt("Muscles grow back between sessions, not during them. Going again this soon usually means flatter numbers and a higher chance of a tweak. Your call.",
-            Kz.type.body, color = Kz.colors.inkSoft)
         Gap(Kz.s5)
         HoldButton("Hold to train anyway", { skipRest = false; model.trainAnyway() }, accent = Kz.colors.danger)
-        Gap(Kz.s2)
-        Txt("To stop seeing the timer at all, turn off Rest lock on the You page.", Kz.type.label, color = Kz.colors.inkSoft)
     }
     }
 }
@@ -114,30 +107,20 @@ private fun Recovering(unlockAt: Long, now: Long, since: Long) {
     val h = left / 3_600_000L
     val m = (left / 60_000L) % 60
     val opens = java.time.Instant.ofEpochMilli(unlockAt).atZone(java.time.ZoneId.systemDefault())
-    val day = if (opens.toLocalDate() == LocalDate.now()) "today" else "tomorrow"
     val time = opens.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a"))
     Column(
         Modifier.fillMaxWidth().background(Kz.colors.key, shape).border(1.dp, Kz.colors.ink.copy(alpha = 0.10f), shape)
             .padding(horizontal = Kz.s4, vertical = Kz.s3)
             .semantics(mergeDescendants = true) {},
     ) {
+        // One line: the wait, big; when it opens, small. "13 h 48 m" used to wrap its "m" under the label.
         Row(verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f)) {
-                Label("Resting up")
-                Txt(if (h > 0) "${h} h ${m} m" else "${m.coerceAtLeast(1)} m", Kz.type.headline)
-            }
-            Label("Opens $day", time, modifier = Modifier.padding(bottom = 6.dp))
+            Txt(if (h > 0) "${h}h ${m}m" else "${m.coerceAtLeast(1)}m", Kz.type.headline, Modifier.weight(1f), maxLines = 1)
+            Label("Rest", time, modifier = Modifier.padding(bottom = 6.dp))
         }
         Gap(Kz.s2)
         Bar((now - since).toFloat() / (unlockAt - since).coerceAtLeast(1), color = Kz.colors.discipline, height = 4.dp)
     }
-}
-
-private fun greeting(): String = when (LocalTime.now().hour) {
-    in 5..11 -> "Good morning,"
-    in 12..16 -> "Good afternoon,"
-    in 17..21 -> "Good evening,"
-    else -> "Late one,"
 }
 
 /** Rank letter on a keycap, level and XP beside it. */
@@ -154,9 +137,9 @@ private fun RankCard(s: Status) {
                 contentAlignment = Alignment.Center,
             ) { Txt(s.rank.name, Kz.type.display.copy(fontSize = Kz.type.display.fontSize * 1.3f), color = Kz.colors.paper) }
             Column(Modifier.padding(start = Kz.s4).weight(1f)) {
-                Label("Rank ${s.rank.name}", "Level ${s.level}")
+                Label("Rank ${s.rank.name}")
                 Gap(Kz.s1)
-                Txt(s.title ?: "No milestone yet", Kz.type.title, maxLines = 1)
+                Txt(s.title ?: "Level ${s.level}", Kz.type.title, maxLines = 1)
                 Gap(Kz.s3)
                 Bar(s.xpInto.toFloat() / s.xpNeed, color = Kz.colors.push)
                 Gap(Kz.s1)
@@ -169,7 +152,7 @@ private fun RankCard(s: Status) {
             Row { Label("To rank ${next.name}", modifier = Modifier.weight(1f)); Label("${(s.rankProgress * 100).toInt()}%") }
             Gap(Kz.s1)
             Bar(s.rankProgress, height = 4.dp)
-        } else Label("S rank. Nothing above this one.")
+        } else Label("Top rank")
     }
 }
 
@@ -183,7 +166,7 @@ private fun Stats(s: Status) {
                     val v = s.stats.getValue(st)
                     Column(Modifier.weight(1f)) {
                         Row {
-                            Label(st.name, if (Words.stat(st).equals(st.name, true)) "" else Words.stat(st), modifier = Modifier.weight(1f))
+                            Label(Words.stat(st), modifier = Modifier.weight(1f))
                             Txt("$v", Kz.type.mono)
                         }
                         Gap(Kz.s1)
@@ -198,10 +181,8 @@ private fun Stats(s: Status) {
 
 @Composable
 private fun Quest(model: AppModel, plan: SessionPlan, cleared: Boolean, onOpen: (String) -> Unit) {
-    Label(if (cleared) "Next quest" else "Today's quest", "${plan.items.size} exercises", "~${plan.estMinutes} min")
+    Label(if (cleared) "Next" else "Today", "${plan.items.size} exercises", "~${plan.estMinutes} min")
     Gap(Kz.s2)
-    Txt(if (cleared) "Done for today. Go eat something good." else "Ready when you are.", Kz.type.title)
-    Gap(Kz.s3)
     Rule()
     if (plan.warmup.isNotEmpty() && model.engine.profile.warmup) {
         Row(Modifier.fillMaxWidth().padding(vertical = Kz.s3), verticalAlignment = Alignment.CenterVertically) {

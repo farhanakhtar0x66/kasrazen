@@ -61,8 +61,9 @@ class Balance(private val catalog: Catalog, private val profile: Profile) {
                 .maxWithOrNull(compareBy<SlotState> { catalog.ex(it.exerciseId).muscles[m.muscle] ?: 0f }.thenByDescending { p.getValue(it.slot) })
                 ?: continue
             val extra = if (m.gap > 2f || m.stalled) 2 else 1
-            val why = if (m.stalled) "has stopped moving" else "is %.1f levels behind the rest".format(m.gap)
-            out += Focus(slot.slot, m.muscle, extra, "${muscleName(m.muscle)} $why, so ${catalog.ex(slot.activeId).name} goes first with +$extra set${if (extra > 1) "s" else ""}.")
+            // Shown on Path as one short line: what lags, what's done about it.
+            val why = if (m.stalled) "stalled" else "behind"
+            out += Focus(slot.slot, m.muscle, extra, "${muscleName(m.muscle)} $why: ${catalog.ex(slot.activeId).name} first, +$extra set${if (extra > 1) "s" else ""}")
         }
         // Push:pull balance, for shoulder health.
         fun pair(push: List<Slot>, pull: Slot) {

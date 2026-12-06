@@ -105,8 +105,8 @@ fun LogFlow(model: AppModel, start: LogStart, onClose: () -> Unit) {
                 onPlate = { items, name, missed ->
                     fromPhoto = true
                     notice = when {
-                        items.isEmpty() && missed.isEmpty() -> "Couldn't tell what's on this plate. Say what it is below, or add it from search."
-                        missed.isNotEmpty() -> "Also saw ${missed.joinToString()}, but couldn't match it. Add it with the button below."
+                        items.isEmpty() && missed.isEmpty() -> "Couldn't tell. Say what it is below."
+                        missed.isNotEmpty() -> "Not in the food list: ${missed.joinToString()}"
                         else -> null
                     }
                     add(items, name)
@@ -184,7 +184,7 @@ private fun SearchStep(model: AppModel, onPlate: Int, onBack: () -> Unit, onScan
             }
         }
         Gap(Kz.s2)
-        if (f.results.isEmpty()) Txt("Nothing by that name. Try another spelling, scan the packet, or quick-add it.", Kz.type.body, color = Kz.colors.inkSoft)
+        if (f.results.isEmpty()) Txt("No match.", Kz.type.body, color = Kz.colors.inkSoft)
         f.results.forEach { r ->
             when (r) {
                 is FoodDb.Result.One -> {
@@ -253,8 +253,8 @@ private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String
                     if (fm.keys.ready) {
                         val g = fm.askGemini(plate.toList(), correction = text)
                         if (g.items.isNotEmpty()) swap(g.items)
-                        fixNote = g.unmatched.takeIf { it.isNotEmpty() }?.let { "Gemini also saw ${it.joinToString()}, which isn't in the food list. Add it with the button below." }
-                    } else fixNote = "Couldn't find ${r.unknown.joinToString()} in the food list. Add it with the button below, or turn on Gemini reading in You."
+                        fixNote = g.unmatched.takeIf { it.isNotEmpty() }?.let { "Not in the food list: ${it.joinToString()}" }
+                    } else fixNote = "Not found: ${r.unknown.joinToString()}"
                 }
                 words = ""
                 f?.tick(0.5f)
@@ -293,7 +293,6 @@ private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconAction(Ico.CLOSE, "Discard this plate", onClose)
             Column(Modifier.weight(1f).padding(start = Kz.s2)) {
-                Label("Check it")
                 Txt(title ?: when (plate.size) { 0 -> "Your plate"; 1 -> plate[0].food.name; else -> "${plate.size} items" }, Kz.type.title, maxLines = 1)
             }
         }
@@ -301,9 +300,7 @@ private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String
         if (fromPhoto) {
             val ms = fm.lastReadMs
             val took = when { ms <= 0 -> ""; ms < 10_000 -> " in %.1f s".format(ms / 1000.0); else -> " in ${(ms + 500) / 1000} s" }
-            // The recognizer gives typical portions; Gemini estimates them. Either way the user checks grams.
-            val who = if (fm.readBy == FuelModel.Reader.GEMINI) "Read by Gemini$took. Check the amounts." else "Read on this phone$took. Typical portions: change them to match your plate."
-            Txt(who, Kz.type.body, color = Kz.colors.inkSoft)
+            Label(if (fm.readBy == FuelModel.Reader.GEMINI) "Gemini" else "On phone", took.removePrefix(" in "))
             fm.readNote?.let { Gap(Kz.s1); Txt(it, Kz.type.body, color = Kz.colors.pull) }
             Gap(Kz.s3)
         }
@@ -321,26 +318,18 @@ private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String
             Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
                 OilLevel.entries.forEach { lv -> Box(Modifier.clickable { f?.tick(0.3f); oil = lv }) { Chip(lv.label, accent = if (lv == oil) Kz.colors.push else null) } }
             }
-            Gap(Kz.s1)
-            Txt(when (oil) {
-                OilLevel.LIGHT -> "Less oil than home cooking: about half."
-                OilLevel.HOME -> "Home cooking, as the recipes assume."
-                OilLevel.RICH -> "Restaurant or dhaba: about twice the oil, ghee or butter."
-            }, Kz.type.body, color = Kz.colors.inkSoft)
         }
         if (fromPhoto) {
             Gap(Kz.s5)
             Label("What's wrong?")
             Gap(Kz.s1)
-            Field("e.g. it's rajma not dal, 2 rotis, add curd", words, { words = it }, number = false)
+            Field("it's rajma not dal, 2 roti", words, { words = it }, number = false)
             Gap(Kz.s2)
             Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                 KeyButton(if (busy) "Fixing…" else "Fix it", ::fix, Modifier.weight(1f), height = 48.dp, enabled = !busy && words.isNotBlank())
                 if (fm.keys.enabled) KeyButton("Ask Gemini", ::secondOpinion, Modifier.weight(1f), height = 48.dp, enabled = !busy)
             }
             fixNote?.let { Gap(Kz.s2); Txt(it, Kz.type.body, color = Kz.colors.pull) }
-            Gap(Kz.s2)
-            Txt("Your fixes teach Kasrazen: the same mistake on this phone gets corrected next time.", Kz.type.body, color = Kz.colors.inkSoft)
         }
     }
 }
@@ -355,11 +344,12 @@ private fun ItemCard(item: Item, onChange: (Item) -> Unit, onRemove: () -> Unit)
     Column(Modifier.fillMaxWidth().border(1.dp, Kz.colors.ink.copy(alpha = 0.12f), shape).background(Kz.colors.key, shape).padding(Kz.s4)) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // Only the case worth flagging gets a tag: no database match, so the numbers are an estimate.
+                if (item.trust == Trust.GUESS) Row(verticalAlignment = Alignment.CenterVertically) {
                     TrustDot(item.trust)
-                    Label(when (item.trust) { Trust.EXACT -> "Database"; Trust.GROUNDED -> "Photo + database"; Trust.GUESS -> "Estimate" }, modifier = Modifier.padding(start = Kz.s1))
+                    Label("Estimate", modifier = Modifier.padding(start = Kz.s1))
                 }
-                Txt(item.food.name, Kz.type.bodyStrong, maxLines = 2)
+                Txt(FuelModel.short(item.food.name), Kz.type.bodyStrong, maxLines = 2)
             }
             IconAction(Ico.CLOSE, "Remove ${item.food.name}", onRemove)
         }
@@ -396,10 +386,9 @@ private fun ItemCard(item: Item, onChange: (Item) -> Unit, onRemove: () -> Unit)
         }
         if (item.likelyHiddenFat) {
             Gap(Kz.s3)
-            Label("Cooked in more fat?")
-            Gap(Kz.s1)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
-                Addon.ALL.forEach { a ->
+                // Oil is the plate-wide Cooking oil pills; these are the extras added on top.
+                (Addon.ALL - Addon.OIL).forEach { a ->
                     val count = item.addons.count { it == a }
                     Box(Modifier.pointerInput(item) {
                         detectTapGestures(onTap = { f?.tick(0.4f); onChange(item.copy(addons = item.addons + a)) },

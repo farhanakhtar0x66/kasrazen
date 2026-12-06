@@ -67,7 +67,7 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             note = runCatching {
                 val text = model.exportAll()
                 withContext(Dispatchers.IO) { ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.encodeToByteArray()) } }
-            }.fold({ "Saved. Keep that file somewhere safe." }, { "Couldn't write that file. Try another spot." })
+            }.fold({ "Saved." }, { "Couldn't save. Try another spot." })
         }
     }
     val csvTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
@@ -76,21 +76,21 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             note = runCatching {
                 val text = model.fuel.csv()
                 withContext(Dispatchers.IO) { ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.encodeToByteArray()) } }
-            }.fold({ "Food log saved as a spreadsheet file." }, { "Couldn't write that file. Try another spot." })
+            }.fold({ "Exported." }, { "Couldn't save. Try another spot." })
         }
     }
     val loadFrom = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val text = withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() } }.getOrNull() }
-            note = if (text != null && model.importAll(text)) "Restored." else "That file isn't a Kasrazen backup. Nothing changed."
+            note = if (text != null && model.importAll(text)) "Restored." else "Not a Kasrazen backup."
         }
     }
 
     Box {
         Page(topInset = false) {
             Txt(p.name.ifEmpty { "You" }, Kz.type.display, maxLines = 1)
-            Label("${sessions.size} sessions logged")
+            Label(if (sessions.size == 1) "1 session" else "${sessions.size} sessions")
             Gap(Kz.s5)
 
             Label("Your setup")
@@ -98,8 +98,6 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             Rule()
             SetupSummary(p)
             KeyButton("Change setup", onEditSetup, Modifier.fillMaxWidth(), height = 48.dp, icon = Ico.PEN)
-            Txt("Gear, sore spots, running, swimming and the other paths, goal, body. Your progress stays.", Kz.type.label, color = Kz.colors.inkSoft,
-                modifier = Modifier.padding(top = Kz.s2))
             Gap(Kz.s5)
 
             Label("Reminders")
@@ -113,7 +111,7 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             Setting("Days a week", p.daysPerWeek, 2..6) { set { copy(daysPerWeek = it) } }
             Setting("Minutes a session", p.minutesPerSession, 15..90, step = 5) { set { copy(minutesPerSession = it) } }
             Setting("Most exercises", p.maxExercises, 3..10) { set { copy(maxExercises = it) } }
-            Setting("Sets each", p.setsPerExercise, 2..5, sub = "for new exercises") { set { copy(setsPerExercise = it) } }
+            Setting("Sets each", p.setsPerExercise, 2..5) { set { copy(setsPerExercise = it) } }
 
             Gap(Kz.s5)
             Label("How fast to push")
@@ -131,11 +129,11 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             Rule()
             Column {
                 Toggle("Warm-up first", p.warmup, { set { copy(warmup = !warmup) } })
-                Toggle("Move up on its own", p.autoAdvance, { set { copy(autoAdvance = !autoAdvance) } }, sub = "Turn off to be asked first")
-                Toggle("Extra work for weak spots", p.balanceFocus, { set { copy(balanceFocus = !balanceFocus) } }, sub = "Never holds the strong ones back")
-                Toggle("Supersets when short on time", p.supersets, { set { copy(supersets = !supersets) } }, sub = "Push and pull back to back")
+                Toggle("Move up on its own", p.autoAdvance, { set { copy(autoAdvance = !autoAdvance) } })
+                Toggle("Extra work for weak spots", p.balanceFocus, { set { copy(balanceFocus = !balanceFocus) } })
+                Toggle("Supersets when short on time", p.supersets, { set { copy(supersets = !supersets) } })
                 Toggle("Rest lock", model.saved.restLock, { model.setRestLock(!model.saved.restLock) },
-                    sub = "Next quest opens ${AppModel.RECOVERY_HOURS} h after the last. You can still skip it")
+                    sub = "${AppModel.RECOVERY_HOURS} h between quests")
             }
 
             Gap(Kz.s5)
@@ -143,10 +141,9 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             Gap(Kz.s1)
             Rule()
             Column {
-                Toggle("Voice coach", model.saved.voiceCoach, { model.setVoiceCoach(!model.saved.voiceCoach) },
-                    sub = "Reads the form out loud for each new exercise")
+                Toggle("Voice coach", model.saved.voiceCoach, { model.setVoiceCoach(!model.saved.voiceCoach) })
                 Toggle("Vibration", model.saved.haptics, { model.setFeel(haptics = !model.saved.haptics) })
-                Toggle("Sounds", model.saved.sound, { model.setFeel(sound = !model.saved.sound) }, sub = "Only when the phone can't vibrate")
+                Toggle("Sounds", model.saved.sound, { model.setFeel(sound = !model.saved.sound) })
                 Toggle("Dark theme", dark, onToggleDark)
             }
 
@@ -154,13 +151,12 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             Label("History")
             Gap(Kz.s1)
             Rule()
-            if (sessions.isEmpty()) Txt("Nothing yet. Your first session shows up here.", Kz.type.body, Modifier.padding(vertical = Kz.s3), color = Kz.colors.inkSoft)
+            if (sessions.isEmpty()) Txt("Nothing yet.", Kz.type.body, Modifier.padding(vertical = Kz.s3), color = Kz.colors.inkSoft)
             sessions.takeLast(10).asReversed().forEach { s -> HistoryRow(model, s) }
 
             Gap(Kz.s5)
             Label("Your data")
             Gap(Kz.s2)
-            Txt("Everything lives on this phone, food log included. Back it up to a file before you switch phones.", Kz.type.body, color = Kz.colors.inkSoft)
             Gap(Kz.s3)
             Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                 KeyButton("Back up", { saveTo.launch("kasrazen-${LocalDate.now()}.json") }, Modifier.weight(1f), height = 48.dp)
@@ -178,36 +174,23 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             TextAction("Start over", { confirmReset = true }, color = Kz.colors.danger)
             Rule()
 
+            // Credits and licences live in the GitHub README.
             Gap(Kz.s5)
-            Label("Credits")
-            Gap(Kz.s2)
-            Txt(
-                "Progressions from the r/bodyweightfitness sheet by u/shellerik. Skill tree idea from u/KNightNox. Videos belong to their creators.",
-                Kz.type.body, color = Kz.colors.inkSoft,
-            )
-            Gap(Kz.s2)
-            Txt(
-                "Food data: USDA FoodData Central, the Indian Nutrient Databank (Jaacks et al.) and Open Food Facts (ODbL). " +
-                    "The plate recognizer learned from the Khana dataset (Prabhu et al.), the Food Portion Benchmark (ISSAI, CC BY-NC 4.0) " +
-                    "and Wikimedia Commons photos. Khana and FPB allow non-commercial use only, so Kasrazen is free.",
-                Kz.type.body, color = Kz.colors.inkSoft,
-            )
-            Gap(Kz.s2)
-            Txt("Not medical advice. If something hurts (sharp, not just hard), stop.", Kz.type.body, color = Kz.colors.inkSoft)
+            Txt("Not medical advice. Sharp pain means stop.", Kz.type.body, color = Kz.colors.inkSoft)
             Gap(Kz.s4)
             Label("Kasrazen", "v" + remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull().orEmpty() })
         }
         Sheet(confirmRestore, { confirmRestore = false }) {
             Txt("Restore a backup?", Kz.type.headline)
             Gap(Kz.s2)
-            Txt("Whatever's on this phone now gets replaced by the file you pick.", Kz.type.body, color = Kz.colors.inkSoft)
+            Txt("Replaces everything on this phone.", Kz.type.body, color = Kz.colors.inkSoft)
             Gap(Kz.s5)
             HoldButton("Hold to pick a file", { confirmRestore = false; loadFrom.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })
         }
         Sheet(confirmReset, { confirmReset = false }) {
             Txt("Start over?", Kz.type.headline)
             Gap(Kz.s2)
-            Txt("Wipes your rank, level and plan, then asks the questions again. Your workout history stays.", Kz.type.body, color = Kz.colors.inkSoft)
+            Txt("Rank, level and plan reset. History stays.", Kz.type.body, color = Kz.colors.inkSoft)
             Gap(Kz.s5)
             HoldButton("Hold to start over", { confirmReset = false; model.startOver() }, accent = Kz.colors.danger)
         }

@@ -186,19 +186,19 @@ fun Onboarding(model: AppModel) {
                     Choice(t, draft.experience == e, { draft.experience = e }, sub = s)
                 }
             }
-            Q.EQUIPMENT -> Ask(step, "What do you have?", sub = "A floor and a wall are enough. Pick anything else you can use; every exercise has a way to do it without.", next = { go(Q.BODY) }) {
+            Q.EQUIPMENT -> Ask(step, "What do you have?", sub = "A floor and a wall are enough.", next = { go(Q.BODY) }) {
                 PickList(Words.pickableEquipment, draft.equipment) { e ->
                     Choice(Words.equip(e), e in draft.equipment, { draft.equipment.toggle(e) })
                 }
             }
-            Q.BODY -> Ask(step, "About your body", sub = "Optional. Age, sex and size shift where you start and how long you rest. Your test results matter more.",
+            Q.BODY -> Ask(step, "About your body", sub = "Optional.",
                 next = { go(Q.LIMITS) }, nextText = if (draft.bodyOn) "Next" else "Skip") {
                 BodyForm(draft)
             }
-            Q.LIMITS -> Ask(step, "Anything that hurts?", sub = "We'll leave out moves that load these. Not medical advice: see a professional for pain.", next = { go(Q.TRACKS) }) {
+            Q.LIMITS -> Ask(step, "Anything that hurts?", sub = "We skip moves that load these. Not medical advice.", next = { go(Q.TRACKS) }) {
                 PickList(Limitation.entries, draft.limitations) { l -> Choice(Words.limitation(l), l in draft.limitations, { draft.limitations.toggle(l) }, accent = Kz.colors.danger) }
             }
-            Q.TRACKS -> Ask(step, "Train anything else?", sub = "Strength is always in. Add any of these as their own paths.", next = { go(Q.SCHEDULE) }) {
+            Q.TRACKS -> Ask(step, "Train anything else?", sub = "Strength is always in.", next = { go(Q.SCHEDULE) }) {
                 PickList(Words.pickableTracks, draft.tracks) { t ->
                     val (title, s) = Words.track(t)
                     Choice(title, t in draft.tracks, { draft.tracks.toggle(t) }, sub = s, accent = Kz.colors.discipline)
@@ -220,9 +220,8 @@ fun Onboarding(model: AppModel) {
                 Gap(Kz.s4)
                 Label("Most exercises per session")
                 Stepper(draft.maxExercises, { draft.maxExercises = it }, range = 3..10)
-                Txt("You can change these whenever.", Kz.type.body, color = Kz.colors.inkSoft)
             }
-            Q.REMINDERS -> Ask(step, "Want a nudge?", sub = "A notification on your training days. Change it any time on the You page.", next = {
+            Q.REMINDERS -> Ask(step, "Want a nudge?", next = {
                 tests = Tests(model.engineFor(draft.profile()))
                 go(Q.TESTS)
             }, nextText = if (reminder.on) "Next" else "Skip") {
@@ -258,17 +257,12 @@ private fun <T> MutableList<T>.toggle(x: T) { if (x in this) remove(x) else add(
 
 @Composable
 private fun Intro(onStart: () -> Unit) = Page(bottom = { HoldButton("Hold to begin", onStart, hint = "Hold") }) {
-    Label("KZN×001", "Kasrazen")
     Gap(Kz.s7)
-    Txt("Train with what you have. Get a little better each time.", Kz.type.display)
-    Gap(Kz.s5)
-    Txt("Answer a few questions, do a quick test, and you get a plan. After every workout each exercise moves on at its own pace, so a weak spot never drags the rest down.", Kz.type.body, color = Kz.colors.inkSoft)
-    Gap(Kz.s5)
-    Rule()
+    Txt("Kasrazen", Kz.type.display)
     Gap(Kz.s3)
-    Label("Takes about 3 minutes")
-    Gap(Kz.s1)
-    Label("Nothing leaves your phone")
+    Txt("Train with what you have. Get a little better each time.", Kz.type.title, color = Kz.colors.inkSoft)
+    Gap(Kz.s5)
+    Label("About 3 minutes")
 }
 
 /** Frame for one question: progress, title, optional line, answers, a Next key at the bottom. */
@@ -333,7 +327,6 @@ private fun BodyForm(d: Draft) {
     Stepper(d.height, { d.height = it }, range = 120..220, unit = "cm", width = 150.dp)
     Label("Weight")
     Stepper(d.weight, { d.weight = it }, range = 30..200, unit = "kg", width = 150.dp)
-    Txt("Only used to tune your plan. It stays on your phone.", Kz.type.label, color = Kz.colors.inkSoft)
 }
 
 @Composable
@@ -359,7 +352,7 @@ private fun TestStep(t: Tests, model: AppModel, onDone: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) { FamilyMark(ex.family); Label(Words.tier(ex.tier)) }
         Txt(ex.name, Kz.type.headline)
         Gap(Kz.s2)
-        Txt(if (hold) "How long can you hold it, with clean form?" else "How many in a row, with clean form?", Kz.type.body, color = Kz.colors.inkSoft)
+        Txt(if (hold) "Longest clean hold" else "Most clean reps in a row", Kz.type.body, color = Kz.colors.inkSoft)
         Gap(Kz.s4)
         ex.cues.take(3).forEach { Txt("— $it", Kz.type.body) }
         Gap(Kz.s2)
@@ -373,7 +366,7 @@ private fun TestStep(t: Tests, model: AppModel, onDone: () -> Unit) {
             Stepper(value, { value = it }, range = 0..300, unit = SessionRun.unit(ex), width = 150.dp, step = if (hold) 5 else 1)
         }
         Gap(Kz.s3)
-        Txt("Not sure? Do a set now and count. Stop when your form goes.", Kz.type.label, color = Kz.colors.inkSoft, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Txt("Not sure? Do a set and count.", Kz.type.label, color = Kz.colors.inkSoft, modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }
 
@@ -393,11 +386,11 @@ private fun DisciplineStep(engine: Kasrazen, slots: List<Slot>, picks: MutableMa
         Gap(Kz.s6)
         Txt("${Words.slot(slot)}: where are you at?", Kz.type.headline)
         Gap(Kz.s2)
-        Txt("Pick the hardest one you could do today.", Kz.type.body, color = Kz.colors.inkSoft)
+        Txt("The hardest you can do today", Kz.type.body, color = Kz.colors.inkSoft)
         Gap(Kz.s5)
         Column(verticalArrangement = Arrangement.spacedBy(Kz.s3)) {
             options.forEachIndexed { n, idx ->
-                Choice(ladder[idx].name, chosen == idx, { picks[slot] = idx }, sub = if (n == 0) "Start from the beginning" else "Step ${idx + 1} of ${ladder.size}", accent = Kz.colors.discipline)
+                Choice(ladder[idx].name, chosen == idx, { picks[slot] = idx }, sub = if (n == 0) "Start here" else "Step ${idx + 1} of ${ladder.size}", accent = Kz.colors.discipline)
             }
         }
     }
@@ -407,15 +400,13 @@ private fun DisciplineStep(engine: Kasrazen, slots: List<Slot>, picks: MutableMa
 private fun PathStep(model: AppModel, engine: Kasrazen, program: ProgramState, name: String, onBegin: () -> Unit) {
     val status = remember(program) { engine.status(program, 0) }
     Page(bottom = { HoldButton("Hold to start", onBegin) }) {
-        Label("Your path")
         Gap(Kz.s5)
-        Txt(if (name.isNotEmpty()) "Here's where you start, $name." else "Here's where you start.", Kz.type.headline)
+        Txt(if (name.isNotEmpty()) "Your start, $name" else "Your start", Kz.type.headline)
         Gap(Kz.s4)
         Row(verticalAlignment = Alignment.Bottom) {
             Txt(status.rank.name, Kz.type.giant.copy(fontSize = Kz.type.giant.fontSize * 0.6f))
             Column(Modifier.padding(start = Kz.s4, bottom = Kz.s3)) {
                 Label("Starting rank")
-                Txt("Your rank only goes up when you actually get stronger.", Kz.type.body, color = Kz.colors.inkSoft)
             }
         }
         Gap(Kz.s5)

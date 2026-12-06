@@ -66,68 +66,62 @@ internal fun PhotoSettings(model: AppModel) {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             exportNote = runCatching { ctx.contentResolver.openOutputStream(uri, "wt")!!.use { fm.exportCorrections(it) } }
-                .fold({ n -> "Saved $n plates with their photos. Send the file only to someone you trust with your food photos." }, { "Couldn't write that file. Try another spot." })
+                .fold({ n -> "Saved $n plates." }, { "Couldn't save. Try another spot." })
         }
     }
 
     Label("Photo reading")
     Gap(Kz.s2)
-    Toggle("Read plates with Gemini", enabled, { enabled = !enabled; keys.enabled = enabled },
-        sub = "More accurate. The phone's own guess learns from it")
+    Toggle("Read plates with Gemini", enabled, { enabled = !enabled; keys.enabled = enabled }, sub = "Your own API key")
     if (enabled) {
         Gap(Kz.s2)
-        Txt("Every plate photo goes to Gemini with your own API key; offline, the phone reads it alone. The phone's guess and Gemini's answer are kept on this phone to teach the phone's model. Only the photo is sent. With a free key, Google may use the photos to improve its products; a paid key keeps them out.",
-            Kz.type.body, color = Kz.colors.inkSoft)
+        // The one sentence that must stay: where the photos go, and what a free key allows.
+        Txt("Photos go to Google. Free keys let Google use them.", Kz.type.body, color = Kz.colors.inkSoft)
         Gap(Kz.s2)
         when {
-            hasOwn -> Txt("Your key is saved, encrypted on this phone.", Kz.type.body)
-            keys.hasBuildKey -> Txt("Using the developer key built into this test version.", Kz.type.body)
-            else -> TextAction("Get a free key at aistudio.google.com", {
+            hasOwn -> Label("Key saved")
+            keys.hasBuildKey -> Label("Developer key")
+            else -> TextAction("Get a free key", {
                 ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             })
         }
         Gap(Kz.s2)
-        Field(if (hasOwn) "Replace key" else "Paste your Gemini API key", keyText, { keyText = it }, number = false)
+        Field(if (hasOwn) "New key" else "API key", keyText, { keyText = it }, number = false)
         Gap(Kz.s2)
         Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
-            KeyButton("Save key", {
+            KeyButton("Save", {
                 keys.set(keyText); keyText = ""; hasOwn = true; keyNote = "Saved."
             }, Modifier.weight(1f), height = 48.dp, enabled = keyText.trim().length >= 20)
-            KeyButton(if (testing) "Testing…" else "Test key", {
+            KeyButton(if (testing) "Testing…" else "Test", {
                 testing = true; keyNote = null
                 scope.launch {
-                    keyNote = try { fm.testCloud(); "Gemini answered. Gemini reading is ready." } catch (e: CloudError) { e.message } finally { testing = false }
+                    keyNote = try { fm.testCloud(); "Working." } catch (e: CloudError) { e.message } finally { testing = false }
                 }
             }, Modifier.weight(1f), height = 48.dp, enabled = !testing && keys.get() != null)
         }
-        if (hasOwn) TextAction("Remove my key", { keys.clear(); hasOwn = false; keyNote = "Removed." }, color = Kz.colors.danger)
+        if (hasOwn) TextAction("Remove key", { keys.clear(); hasOwn = false; keyNote = "Removed." }, color = Kz.colors.danger)
         keyNote?.let { Gap(Kz.s1); Txt(it, Kz.type.body) }
     }
 
     Gap(Kz.s4)
-    Label("Your plate and katori")
-    Gap(Kz.s1)
-    Txt("Portions are scaled to these. Measure across the plate rim; a katori is usually 150 ml.", Kz.type.body, color = Kz.colors.inkSoft)
+    Label("Sizes")
     Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
         Field("Plate cm", plate, { plate = it; saveSizes() }, Modifier.weight(1f))
         Field("Katori ml", katori, { katori = it; saveSizes() }, Modifier.weight(1f))
         Field("Glass ml", glass, { glass = it; saveSizes() }, Modifier.weight(1f))
     }
 
-    Gap(Kz.s4)
-    Label("Teach the recognizer")
-    Gap(Kz.s1)
+    // Learning: only once there is something learned to show or export.
     val plates = agree?.plates ?: 0
-    Txt(if (fixes == 0 && plates == 0) "When you fix a photo's foods, or Gemini reads one, it's remembered here, so the phone's model gets the same plate right next time."
-        else "$fixes fixes of yours and $plates plates Gemini read are remembered on this phone. Export them (with their photos) to retrain the phone's model.",
-        Kz.type.body, color = Kz.colors.inkSoft)
-    agree?.takeIf { it.plates > 0 }?.let { a ->
-        Gap(Kz.s1)
-        Txt("Phone vs Gemini: matched exactly on ${a.exact} of ${a.plates} plates, ${(a.overlap * 100).toInt()}% of foods in common on average.", Kz.type.body)
-    }
     if (fixes > 0 || plates > 0) {
+        Gap(Kz.s4)
+        Label("Learning", "$fixes fixes", "$plates plates")
+        agree?.takeIf { it.plates > 0 }?.let { a ->
+            Gap(Kz.s1)
+            Label("Matches Gemini", "${a.exact}/${a.plates}", "${(a.overlap * 100).toInt()}% overlap")
+        }
         Gap(Kz.s2)
-        KeyButton("Export for retraining", { zipTo.launch("kasrazen-fixes-${LocalDate.now()}.zip") }, Modifier.fillMaxWidth(), height = 48.dp)
+        KeyButton("Export", { zipTo.launch("kasrazen-fixes-${LocalDate.now()}.zip") }, Modifier.fillMaxWidth(), height = 48.dp)
     }
     exportNote?.let { Gap(Kz.s1); Txt(it, Kz.type.body) }
 }

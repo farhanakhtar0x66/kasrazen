@@ -96,8 +96,6 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
             }
             IconAction(Ico.CLOSE, "Close without saving", onClose)
         }
-        Gap(Kz.s2)
-        Txt("Your plan keeps its progress. Only what the change touches moves.", Kz.type.body, color = Kz.colors.inkSoft)
 
         Section("Name")
         BasicTextField(
@@ -129,7 +127,7 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
             }
         }
 
-        Section("Gear", "A floor and a wall are always assumed")
+        Section("Gear")
         Picks { Words.pickableEquipment.forEach { e -> Choice(Words.equip(e), e in gear, { gear.toggle(e) }) } }
 
         Section("Sore spots", "Moves that load these are left out")
@@ -176,10 +174,6 @@ private fun Done(changes: List<Change>, onClose: () -> Unit) {
                 Txt(c.message, Kz.type.body)
             }
             Rule()
-        }
-        if (changes.isNotEmpty()) {
-            Gap(Kz.s3)
-            Txt("Progress on everything else is untouched.", Kz.type.body, color = Kz.colors.inkSoft)
         }
     }
 }

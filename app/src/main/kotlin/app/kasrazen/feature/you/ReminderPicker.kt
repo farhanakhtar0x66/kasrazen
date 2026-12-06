@@ -48,7 +48,7 @@ fun ReminderPicker(r: Reminder, onChange: (Reminder) -> Unit) {
             else if (Build.VERSION.SDK_INT >= 33 && !Reminders.canNotify(ctx)) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
             else onChange(r.copy(on = true))
         }, sub = if (r.on) "On your days, at ${time(r.minute)}" else "Off", accent = Kz.colors.discipline)
-        if (denied) Txt("Notifications are blocked for Kasrazen. Allow them in the phone's settings to get reminders.", Kz.type.label, color = Kz.colors.danger)
+        if (denied) Txt("Notifications are off in phone settings.", Kz.type.label, color = Kz.colors.danger)
         if (r.on) {
             Label("Days")
             Days(r.days) { onChange(r.copy(days = it)) }
