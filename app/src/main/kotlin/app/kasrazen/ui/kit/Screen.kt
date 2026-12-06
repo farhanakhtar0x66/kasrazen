@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -39,16 +42,21 @@ import app.kasrazen.ui.theme.Txt
  * (the one primary action lives there, under the thumb).
  */
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun Page(
     modifier: Modifier = Modifier,
     scroll: Boolean = true,
     /** False when something above (the tab strip) already sits under the status bar. */
     topInset: Boolean = true,
     bottom: (@Composable ColumnScope.() -> Unit)? = null,
+    /** Hide [bottom] while the keyboard is up, for pages whose field sits low (the plate's "What's wrong?" box). */
+    hideBottomWhileTyping: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Box(modifier.fillMaxSize().background(Kz.colors.paper)) {
-    Column(Modifier.fillMaxSize()) {
+    // Edge to edge, the keyboard doesn't resize the window: imePadding shrinks the page above it, so a focused field
+    // (the "What's wrong?" box) scrolls into view and its button stays tappable.
+    Column(Modifier.fillMaxSize().imePadding()) {
         Column(
             Modifier.weight(1f).fillMaxWidth()
                 .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
@@ -57,7 +65,8 @@ fun Page(
                 .padding(top = Kz.s4, bottom = Kz.s5),
             content = content,
         )
-        if (bottom != null) {
+        // While typing, the keyboard leaves little room: on pages that ask, the bottom bar steps aside for the field.
+        if (bottom != null && !(hideBottomWhileTyping && WindowInsets.isImeVisible)) {
             Column(
                 Modifier.fillMaxWidth().background(Kz.colors.paper).navigationBarsPadding()
                     .padding(horizontal = Kz.s5).padding(top = Kz.s3, bottom = Kz.s4),

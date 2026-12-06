@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -12,18 +14,25 @@ android {
         applicationId = "app.kasrazen"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.2.2"
+        versionCode = 5
+        versionName = "0.3.0"
         // Test APKs: 64-bit ARM only (every phone from the last ~8 years, and Apple-silicon emulators).
         // ML Kit's OCR and barcode libraries are ~16 MB per ABI; a Play bundle splits per device anyway.
         ndk { abiFilters += listOf("arm64-v8a") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Gemma 4 E2B can also listen. Off: the audio tower is never loaded, so photo logging keeps ~230 MB more RAM free.
-        buildConfigField("boolean", "ENABLE_AUDIO_NOTES", "false")
     }
 
+    // The developer's own Gemini key for debug builds only, from local.properties (git-ignored): GEMINI_API_KEY=...
+    // Release builds always get an empty key; users paste their own in You → Precise photo reading.
+    val devKey = rootProject.file("local.properties").takeIf { it.exists() }
+        ?.let { f -> Properties().apply { f.inputStream().use { load(it) } }.getProperty("GEMINI_API_KEY") }.orEmpty()
+
     buildTypes {
+        debug {
+            buildConfigField("String", "DEV_GEMINI_KEY", "\"${devKey.replace("\"", "")}\"")
+        }
         release {
+            buildConfigField("String", "DEV_GEMINI_KEY", "\"\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -63,12 +72,12 @@ dependencies {
     implementation(libs.camera.view)
     implementation(libs.mlkit.barcode)
     implementation(libs.mlkit.text)
-    implementation(libs.litertlm)
     implementation(libs.litert)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.junit4)
     implementation(libs.mlkit.label)
-    // LiteRT-LM → Play Asset Delivery brings WorkManager 2.9 (Room 2.5, reflection-based) that breaks under R8; pin a current one.
+    // WorkManager arrives transitively (Play services / ML Kit), as an old 2.9 whose reflection-based Room breaks
+    // under R8 (release crashed at startup in v0.3 testing): pin a current one.
     implementation(libs.work.runtime)
 }

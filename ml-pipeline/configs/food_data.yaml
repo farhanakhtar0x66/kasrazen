@@ -1,0 +1,41 @@
+# Food photo data: dataset building, teacher labelling and evaluation (the recognizer itself is configs/dish.yaml).
+# Gemma (on-device VLM) was removed in v0.3; these tools now feed and measure the recognizer and the Gemini fallback.
+work: work/data
+
+dataset:
+  jsonl: work/data/records.jsonl     # built by dataset/build_dataset.py
+  report: work/data/build_report.json
+  images: data/raw                   # image paths in records are relative to this (absolute if outside it)
+  min_sources: 2                     # refuse to build from fewer distinct sources (no single-dataset bias)
+  depth_hint_share: 0.5              # of records with a known plate size, this share is prompted with the depth line
+  missing: skip                      # skip | fail, for a listed source whose folder isn't downloaded yet
+  sources:
+    # adapter: nutrition5k | portion_csv | imagefolder (see dataset/sources.py for the layout each expects)
+    - {adapter: nutrition5k, root: data/raw/nutrition5k, max_records: 3000}
+    - {adapter: portion_csv, root: data/raw/fpb/portions.csv, name: fpb}
+    - {adapter: portion_csv, root: data/raw/kz_plates/portions.csv, name: kz_plates, repeat: 3}       # your weighed Indian plates
+    - {adapter: portion_csv, root: data/raw/kz_bench/portions.csv, name: kz_bench, force_split: test}  # the benchmark: never trained on
+    - {adapter: imagefolder, root: data/raw/indian_food, name: indian, per_class: 300}
+    - {adapter: imagefolder, root: data/raw/food101, name: food101, per_class: 120}
+    - {adapter: imagefolder, root: data/raw/uec256, name: uec256, names: category.txt, per_class: 80}
+
+distill:
+  in: work/data/records.jsonl
+  out: work/data/distilled.jsonl     # silver records; training reads records.jsonl + this
+  labels: [weak]                     # which records go to the teacher; add gold to fill prep / hidden fats too
+  backend: http                      # http (any OpenAI-compatible server: llama-server, vLLM, LM Studio, a cloud API) · mlx
+  http_url: http://127.0.0.1:8080/v1/chat/completions
+  http_model: teacher
+  api_key_env: TEACHER_API_KEY       # read from the environment, never stored in the config
+  mlx_model: mlx-community/Qwen2.5-VL-7B-Instruct-4bit
+  max_tokens: 700
+  temperature: 0.0
+  grams_ratio: [0.25, 4.0]           # reject teacher grams outside this × the database's typical serving
+  max_plate_grams: 2500
+  limit: null                        # stop after this many requests (for a dry run)
+
+eval:
+  splits: [test]
+  backends: [predictions]            # predictions (JSONL from any runner) · http (llama-server / LiteRT bridge, OpenAI-compatible) · mlx
+  http_url: http://127.0.0.1:8080/v1/chat/completions
+  report: work/eval/report.md

@@ -4,8 +4,8 @@
     .venv/bin/python -I eval/eval_food.py --set eval.backends=[predictions] --predictions work/eval/preds.jsonl
     # a live OpenAI-compatible endpoint (llama-server with the GGUF + mmproj, or any bridge to the .litertlm)
     .venv/bin/python -I eval/eval_food.py --set eval.backends=[http] --direct
-    # MLX on the Mac, base model or with the trained adapter
-    .venv/bin/python -I eval/eval_food.py --set eval.backends=[mlx] --mlx-model work/gemma/mlx-q4 --adapter work/gemma/adapters
+    # MLX on the Mac, any vision model mlx-vlm loads (optionally with a LoRA adapter)
+    .venv/bin/python -I eval/eval_food.py --set eval.backends=[mlx] --mlx-model <any mlx-vlm model dir>
 
 Per source dataset (and for the Indian benchmark plates, per plate):
   valid %      answers that parse and pass the app's schema
@@ -157,7 +157,7 @@ def report(res: dict, rows: list[dict], bench: str) -> str:
 
 
 def main():
-    ap = config.parser(__doc__, "gemma_food.yaml")
+    ap = config.parser(__doc__, "food_data.yaml")
     ap.add_argument("--predictions", help="JSONL of {image, raw[, direct_kcal]} for the predictions backend")
     ap.add_argument("--mlx-model")
     ap.add_argument("--adapter")

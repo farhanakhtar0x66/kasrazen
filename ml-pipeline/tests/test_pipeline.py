@@ -14,7 +14,7 @@ import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT), str(ROOT / "gemma"), str(ROOT / "dataset")]
+sys.path[:0] = [str(ROOT), str(ROOT / "dataset")]
 PY = [sys.executable, "-I"]
 from kz import contract, metrics, records  # noqa: E402
 from kz.records import Item, Record  # noqa: E402
@@ -104,123 +104,7 @@ def test_metrics(tax):
 
 # ---------------------------------------------------------------- checkpoints: strip, prune, merge
 
-def tiny_tokenizer(corpus: list[str]) -> dict:
-    """A small Gemma-like BPE with byte fallback and the 256 <0xNN> tokens."""
-    from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
-    t = Tokenizer(models.BPE(byte_fallback=True))
-    t.pre_tokenizer = pre_tokenizers.Metaspace()
-    t.decoder = decoders.Sequence([decoders.ByteFallback(), decoders.Metaspace()])
-    t.train_from_iterator(corpus, trainers.BpeTrainer(vocab_size=700, special_tokens=["<pad>", "<eos>", "<bos>", "<image_soft_token>"] + [f"<unused{i}>" for i in range(5)]))
-    d = json.loads(t.to_str())
-    for b in range(256):
-        d["model"]["vocab"].setdefault(f"<0x{b:02X}>", len(d["model"]["vocab"]))
-    return d
-
-
-def tiny_checkpoint(dst: Path, vocab: int, audio: bool = True):
-    from safetensors.torch import save_file
-    torch.manual_seed(0)
-    w = {"model.language_model.embed_tokens.weight": torch.randn(vocab, 8),
-         "model.language_model.embed_tokens_per_layer.weight": torch.randn(vocab, 3 * 4),
-         "model.language_model.layers.0.self_attn.q_proj.weight": torch.randn(8, 8),
-         "model.language_model.layers.1.mlp.down_proj.weight": torch.randn(8, 8),
-         "model.embed_vision.embedding_projection.weight": torch.randn(8, 6),
-         "model.vision_tower.encoder.layers.0.attn.q_proj.weight": torch.randn(6, 6)}
-    if audio:
-        w |= {"model.audio_tower.conformer.0.ffw.weight": torch.randn(16, 16), "model.embed_audio.embedding_projection.weight": torch.randn(8, 16)}
-    dst.mkdir(parents=True, exist_ok=True)
-    save_file(w, str(dst / "model.safetensors"), metadata={"format": "pt"})
-    (dst / "config.json").write_text(json.dumps({"model_type": "gemma4", "audio_config": {"x": 1} if audio else None, "image_token_id": 3,
-                                                 "text_config": {"vocab_size": vocab, "vocab_size_per_layer_input": vocab, "pad_token_id": 0, "eos_token_id": 1, "bos_token_id": 2}}))
-    return w
-
-
-def test_strip_audio_drops_only_audio(tmp_path):
-    import strip_audio
-    import yaml
-    from kz import ckpt
-    tiny_checkpoint(tmp_path / "src", 50)
-    cfg = yaml.safe_load((ROOT / "configs" / "gemma_food.yaml").read_text())["strip_audio"]
-    st = strip_audio.strip(tmp_path / "src", tmp_path / "dst", cfg)
-    left = ckpt.shards(tmp_path / "dst")
-    assert st["dropped"] == 2 and not any("audio" in n for n in left) and len(left) == 6
-    assert json.loads((tmp_path / "dst" / "config.json").read_text())["audio_config"] is None
-
-
-@needs_db
-def test_prune_vocab_end_to_end(tmp_path, tax):
-    from kz import corpus
-    from tokenizers import Tokenizer
-    lines = corpus.build(tax, [ROOT / "configs" / "corpus_extra.txt"], samples=200)
-    other = ["Quarterly revenue forecasts depend on semiconductor supply, logistics and geopolitical volatility."] * 30 + \
-            ["Photosynthesis converts sunlight, water and carbon dioxide into glucose within chloroplast membranes."] * 30 + \
-            ["Съешь же ещё этих мягких французских булок да выпей чаю", "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία σου"] * 40
-    tok = tiny_tokenizer(lines[::3] + other)               # some tokens the food domain never uses
-    vocab = len(tok["model"]["vocab"])
-    src = tmp_path / "src"
-    w = tiny_checkpoint(src, vocab, audio=False)
-    (src / "tokenizer.json").write_text(json.dumps(tok))
-    p = subprocess.run(PY + [str(ROOT / "gemma" / "prune_vocab_ple.py"), "--src", str(src), "--dst", str(tmp_path / "dst"),
-                             "--set", "prune_vocab.keep=5000", "--set", "prune_vocab.pad_to=16"], capture_output=True, text=True, cwd=ROOT)
-    assert p.returncode == 0, p.stdout + p.stderr
-    dst = tmp_path / "dst"
-    rep = json.loads((dst / "prune_report.json").read_text())
-    new_size = rep["vocab"][1]
-    assert new_size < vocab and new_size % 16 == 0
-    assert rep["in_domain_identical_encoding"] == 1.0      # every token the food corpus uses is kept
-    conf = json.loads((dst / "config.json").read_text())["text_config"]
-    assert conf["vocab_size"] == new_size == conf["vocab_size_per_layer_input"]
-    from safetensors.torch import load_file
-    nw = load_file(str(dst / "model.safetensors"))
-    remap = {int(k): v for k, v in json.loads((dst / "vocab_remap.json").read_text())["old_to_new"].items()}
-    emb_old, emb_new = w["model.language_model.embed_tokens.weight"], nw["model.language_model.embed_tokens.weight"]
-    assert emb_new.shape == (new_size, 8) and nw["model.language_model.embed_tokens_per_layer.weight"].shape == (new_size, 12)
-    assert all(torch.equal(emb_old[o], emb_new[n]) for o, n in list(remap.items())[:50])
-    assert torch.equal(nw["model.language_model.layers.0.self_attn.q_proj.weight"], w["model.language_model.layers.0.self_attn.q_proj.weight"])
-    old, new = Tokenizer.from_str(json.dumps(tok)), Tokenizer.from_file(str(dst / "tokenizer.json"))
-    for s in ("rajma rice dahi", "paneer butter masala 150 g", '{"estimated_grams":200}'):
-        assert [remap[i] for i in old.encode(s).ids] == new.encode(s).ids
-    weird = "Quixotic jazz ✓"                               # out of domain: still encodes (bytes) and round-trips
-    assert new.decode(new.encode(weird).ids).strip() == weird
-
-
-def test_merge_peft_and_mlx_adapters(tmp_path):
-    import export_litert
-    from safetensors.torch import load_file, save_file
-    w = tiny_checkpoint(tmp_path / "base", 40, audio=False)
-    torch.manual_seed(1)
-    A, B = torch.randn(4, 8), torch.randn(8, 4)              # rank 4, q_proj is 8×8
-    Ap, Bp = torch.randn(4, 6), torch.randn(8, 4)            # projector 8×6
-    peft = tmp_path / "peft_run" / "peft"
-    peft.mkdir(parents=True)
-    save_file({"base_model.model.model.language_model.layers.0.self_attn.q_proj.lora_A.weight": A,
-               "base_model.model.model.language_model.layers.0.self_attn.q_proj.lora_B.weight": B,
-               "base_model.model.model.embed_vision.embedding_projection.lora_A.weight": Ap,
-               "base_model.model.model.embed_vision.embedding_projection.lora_B.weight": Bp}, str(peft / "adapter_model.safetensors"))
-    (peft / "adapter_config.json").write_text(json.dumps({"r": 4, "lora_alpha": 8}))
-    export_litert.merge(tmp_path / "base", tmp_path / "peft_run", tmp_path / "m1")
-    m = load_file(str(tmp_path / "m1" / "model.safetensors"))
-    q = "model.language_model.layers.0.self_attn.q_proj.weight"
-    assert torch.allclose(m[q], w[q] + 2.0 * B @ A, atol=1e-5)
-    pj = "model.embed_vision.embedding_projection.weight"
-    assert torch.allclose(m[pj], w[pj] + 2.0 * Bp @ Ap, atol=1e-5)
-    assert torch.equal(m["model.language_model.layers.1.mlp.down_proj.weight"], w["model.language_model.layers.1.mlp.down_proj.weight"])
-
-    mlx = tmp_path / "mlx_run"
-    mlx.mkdir()
-    save_file({"language_model.model.layers.0.self_attn.q_proj.lora_a": A.T.contiguous(),
-               "language_model.model.layers.0.self_attn.q_proj.lora_b": B.T.contiguous()}, str(mlx / "adapters.safetensors"))
-    (mlx / "adapter_config.json").write_text(json.dumps({"rank": 4, "alpha": 8}))
-    export_litert.merge(tmp_path / "base", mlx, tmp_path / "m2")
-    assert torch.allclose(load_file(str(tmp_path / "m2" / "model.safetensors"))[q], w[q] + 2.0 * B @ A, atol=1e-5)
-
-    save_file({"language_model.model.layers.9.self_attn.q_proj.lora_a": A.T.contiguous(),
-               "language_model.model.layers.9.self_attn.q_proj.lora_b": B.T.contiguous()}, str(mlx / "adapters.safetensors"))
-    with pytest.raises(SystemExit, match="found no weight"):
-        export_litert.merge(tmp_path / "base", mlx, tmp_path / "m3")
-
-
-# ---------------------------------------------------------------- dataset → teacher → chat set → eval
+# ---------------------------------------------------------------- dataset → teacher → eval
 
 @needs_db
 def test_dataset_teacher_training_set_and_eval(tmp_path):
@@ -287,10 +171,6 @@ def test_dataset_teacher_training_set_and_eval(tmp_path):
                 "--set", f"distill.http_url=http://127.0.0.1:{srv.server_port}/v1/chat/completions")
     assert "0 photos to label" in again                                         # resumable
 
-    out = run("gemma/train_gemma4_food.py", "--prepare-only")
-    first = json.loads((S / "work" / "chat_ds" / "train.jsonl").read_text().splitlines()[0])
-    assert contract.parse(first["messages"][2]["content"][0]["text"])["items"]
-
     tax = Taxonomy()
     with open(S / "preds.jsonl", "w") as f:
         for r in records.merged(S / "records.jsonl", S / "distilled.jsonl"):
@@ -304,21 +184,3 @@ def test_dataset_teacher_training_set_and_eval(tmp_path):
     assert res["kz_bench"]["gram_mae"] == pytest.approx(10.0)
     assert res["kz_bench"]["kcal_mape_two_step"] < res["kz_bench"]["kcal_mape_direct"]
     assert "Benchmark plates (kz_bench)" in (S / "eval" / "report.md").read_text()
-
-
-def test_prune_keeps_every_merge_path():
-    """Gemma lists every split of a token as a merge ("db"+"d" and "d"+"bd" both make "dbd"). "bdbd" is encoded with
-    "d b" then "db d", so pruning must keep "db" even though another merge for "dbd" comes later in the list."""
-    from collections import Counter
-    from tokenizers import Tokenizer
-    from prune_vocab_ple import plan, rebuild_tokenizer
-    vocab = {t: i for i, t in enumerate(["b", "d", "db", "bd", "dbd"])}
-    tok = {"version": "1.0", "added_tokens": [], "normalizer": None, "pre_tokenizer": None, "post_processor": None, "decoder": None,
-           "model": {"type": "BPE", "dropout": None, "unk_token": None, "continuing_subword_prefix": None,
-                     "end_of_word_suffix": None, "fuse_unk": False, "byte_fallback": False, "ignore_merges": False,
-                     "vocab": vocab, "merges": ["d b", "b d", "db d", "d bd"]}}
-    old = Tokenizer.from_str(json.dumps(tok))
-    assert old.encode("bdbd").tokens == ["b", "dbd"]
-    order, _ = plan(tok, Counter(old.encode("bdbd").ids), keep_n=2, pad_to=1, config_ids=set())
-    new_tok, remap = rebuild_tokenizer(tok, order, 0)
-    assert [remap[i] for i in old.encode("bdbd").ids] == Tokenizer.from_str(json.dumps(new_tok)).encode("bdbd").ids

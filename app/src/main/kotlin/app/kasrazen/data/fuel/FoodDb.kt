@@ -8,6 +8,7 @@ import androidx.sqlite.driver.bundled.SQLITE_OPEN_READONLY
 import app.kasrazen.fuel.Food
 import app.kasrazen.fuel.Ground
 import app.kasrazen.fuel.Seen
+import app.kasrazen.fuel.SeenItem
 import app.kasrazen.fuel.Item
 import app.kasrazen.fuel.Nutrients
 import app.kasrazen.fuel.Portion
@@ -66,6 +67,8 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
         val items = mutableListOf<Item>()
         val missed = mutableListOf<String>()
         for (s in seen.items) {
+            // The dish recognizer names rows exactly ("Dal tadka (toor / arhar)", "Rajma chawal"): no search needed.
+            exact(s)?.let { items += it; continue }
             // "curry", "gravy", "sabzi": the model didn't say which dish, so no row may pretend it did.
             // The model's own per-100 g numbers are unreliable (it once said 350 kcal for a curry), so a typical
             // home-style curry from the database stands in, still marked as an estimate for the user to correct.
@@ -105,6 +108,21 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
             }
         }
         Grounded(items, missed)
+    }
+
+    /**
+     * The food or plate named exactly [SeenItem.term], if there is one. A plate given 0 g keeps the database's own
+     * portions (the recognizer can't weigh it); otherwise its grams are spread over its parts as usual.
+     */
+    private fun exact(s: SeenItem): List<Item>? {
+        var id: Long? = null
+        query("SELECT id FROM food WHERE name = ? ORDER BY rank DESC LIMIT 1", { bindText(1, s.term) }) { id = it.getLong(0) }
+        id?.let { f -> return food(f)?.let { listOf(Ground.grounded(it, s)) } }
+        var cid: Long? = null
+        query("SELECT id FROM combo WHERE name = ? LIMIT 1", { bindText(1, s.term) }) { cid = it.getLong(0) }
+        val c = cid?.let { combo(it) } ?: return null
+        return if (s.grams > 0) Ground.splitCombo(c.items, s.grams)
+        else c.items.map { it.copy(source = Source.PHOTO, trust = Trust.GROUNDED) }
     }
 
     /** Typos ("panner", "chiken"): any shared three-letter piece, ranked by how many are shared. */
@@ -190,7 +208,7 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
             "indian", "style", "garnish", "side", "small", "large", "bowl", "serving", "portion", "hot", "warm")
 
         /** Bump with every rebuilt foods.db so phones copy the new one over. */
-        private const val VERSION = "2026.12.05-2"
+        private const val VERSION = "2026.12.06-1"
 
         fun open(context: Context): FoodDb {
             val dir = File(context.filesDir, "fuel").apply { mkdirs() }

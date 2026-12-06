@@ -1,6 +1,5 @@
 package app.kasrazen.feature.you
 
-import app.kasrazen.data.fuel.ai.ModelStore
 import androidx.compose.runtime.collectAsState
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -170,12 +169,9 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             Gap(Kz.s3)
             KeyButton("Export food log (CSV)", { csvTo.launch("kasrazen-food-${LocalDate.now()}.csv") }, Modifier.fillMaxWidth(), height = 48.dp)
             note?.let { Gap(Kz.s2); Txt(it, Kz.type.body) }
-            val modelState by model.fuel.models.state.collectAsState()
-            if (modelState is ModelStore.State.Ready) {
-                Gap(Kz.s3)
-                Txt("The photo food model takes 2.6 GB. Deleting it frees the space; photo logging asks to download it again.", Kz.type.body, color = Kz.colors.inkSoft)
-                TextAction("Delete food model (2.6 GB)", { model.fuel.models.delete() }, color = Kz.colors.danger)
-            }
+
+            Gap(Kz.s5)
+            PhotoSettings(model)
 
             Gap(Kz.s5)
             Rule()
@@ -187,6 +183,13 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             Gap(Kz.s2)
             Txt(
                 "Progressions from the r/bodyweightfitness sheet by u/shellerik. Skill tree idea from u/KNightNox. Videos belong to their creators.",
+                Kz.type.body, color = Kz.colors.inkSoft,
+            )
+            Gap(Kz.s2)
+            Txt(
+                "Food data: USDA FoodData Central, the Indian Nutrient Databank (Jaacks et al.) and Open Food Facts (ODbL). " +
+                    "The plate recognizer learned from the Khana dataset (Prabhu et al.), the Food Portion Benchmark (ISSAI, CC BY-NC 4.0) " +
+                    "and Wikimedia Commons photos. Khana and FPB allow non-commercial use only, so Kasrazen is free.",
                 Kz.type.body, color = Kz.colors.inkSoft,
             )
             Gap(Kz.s2)
@@ -266,7 +269,7 @@ private fun HistoryRow(model: AppModel, s: SessionLog) {
 
 /** An on/off row: a quiet line with a small switch, so a page of settings doesn't shout. */
 @Composable
-private fun Toggle(title: String, on: Boolean, onClick: () -> Unit, sub: String? = null) {
+internal fun Toggle(title: String, on: Boolean, onClick: () -> Unit, sub: String? = null) {
     val f = feel
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
     val knob by androidx.compose.animation.core.animateDpAsState(if (on) 20.dp else 2.dp, label = "knob")

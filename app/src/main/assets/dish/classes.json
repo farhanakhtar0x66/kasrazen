@@ -1,0 +1,934 @@
+{
+ "size": 256,
+ "tile": 0.6,
+ "views": [
+  "whole",
+  "top_left",
+  "top_right",
+  "bottom_left",
+  "bottom_right"
+ ],
+ "input": {
+  "shape": [
+   5,
+   256,
+   256,
+   3
+  ],
+  "layout": "NHWC",
+  "color": "RGB",
+  "range": [
+   0,
+   1
+  ],
+  "resize": "stretch, bilinear"
+ },
+ "threshold": 0.83,
+ "classes": [
+  {
+   "key": "rajma_chawal",
+   "food": "combo:Rajma chawal",
+   "grams": 400,
+   "count": false,
+   "parts": [
+    "rajma",
+    "rice"
+   ],
+   "type": null
+  },
+  {
+   "key": "chole_bhature",
+   "food": "combo:Chole bhature",
+   "grams": 350,
+   "count": false,
+   "parts": [
+    "chole",
+    "bhatura"
+   ],
+   "type": null
+  },
+  {
+   "key": "thali",
+   "food": "combo:Thali (dal, sabzi, rice, 2 roti, dahi)",
+   "grams": 650,
+   "count": false,
+   "parts": [
+    "dal",
+    "mixed_veg",
+    "rice",
+    "roti",
+    "dahi"
+   ],
+   "type": null
+  },
+  {
+   "key": "pav_bhaji",
+   "food": "combo:Pav bhaji plate",
+   "grams": 300,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "puri_bhaji",
+   "food": "combo:Poori bhaji",
+   "grams": 250,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "misal_pav",
+   "food": "combo:Misal pav",
+   "grams": 300,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "roti",
+   "food": "Roti / chapati (plain, no ghee)",
+   "grams": 40,
+   "count": true,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "aloo_paratha",
+   "food": "Aloo paratha",
+   "grams": 120,
+   "count": true,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "paratha",
+   "food": "Paratha (plain)",
+   "grams": 80,
+   "count": true,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "naan",
+   "food": "Naan",
+   "grams": 90,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "kulcha",
+   "food": "Amritsari kulcha",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "bhatura",
+   "food": "Bhatura",
+   "grams": 90,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "bread",
+   "food": "Bread, white (slice)",
+   "grams": 60,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "rice",
+   "food": "Rice, plain (boiled chawal)",
+   "grams": 180,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "biryani",
+   "food": "Chicken biryani",
+   "grams": 300,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "pulao",
+   "food": "Veg pulao",
+   "grams": 250,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "khichdi",
+   "food": "Khichdi (rice and moong dal)",
+   "grams": 250,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "curd_rice",
+   "food": "Curd rice",
+   "grams": 250,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "lemon_rice",
+   "food": "Lemon rice",
+   "grams": 220,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "fried_rice",
+   "food": "Rice, fried, meatless",
+   "grams": 250,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "pongal",
+   "food": "Ven pongal",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "dal",
+   "food": "Dal tadka (toor / arhar)",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "dal_makhani",
+   "food": "Dal makhani",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "rajma",
+   "food": "Rajma (kidney bean curry)",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "chole",
+   "food": "Chole (chickpea curry)",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "kadhi",
+   "food": "Kadhi (with pakoras)",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "sambar",
+   "food": "Sambar",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "rasam",
+   "food": "Rasam with tamarind (Puli rasam/ Chintapandu rasam/ Charu/Saaru)",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "solkadhi",
+   "food": "Solkadhi",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": "glass"
+  },
+  {
+   "key": "aloo_gobi",
+   "food": "Aloo gobi",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "aloo_methi",
+   "food": "Potato fenugreek (Aloo methi)",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "aloo_matar",
+   "food": "Aloo matar",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "bhindi",
+   "food": "Bhindi sabzi",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "mixed_veg",
+   "food": "Mixed veg sabzi",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "palak_paneer",
+   "food": "Palak paneer",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "paneer_masala",
+   "food": "Paneer butter masala",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "paneer_tikka",
+   "food": "Paneer tikka",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "egg_curry",
+   "food": "Egg curry",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "egg",
+   "food": "Egg, boiled",
+   "grams": 50,
+   "count": true,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "omelette",
+   "food": "Egg omelette (masala)",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "chicken_curry",
+   "food": "Chicken curry (home style)",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "butter_chicken",
+   "food": "Butter chicken",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "tandoori",
+   "food": "Tandoori chicken",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "chicken_wings",
+   "food": "Chicken wing, baked, broiled, or roasted, from raw",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "seekh_kebab",
+   "food": "Mutton seekh kebab",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "hara_bhara",
+   "food": "Hara bhara kabab",
+   "grams": 100,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "fish_curry",
+   "food": "Fish curry",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "idli",
+   "food": "Idli",
+   "grams": 120,
+   "count": true,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "masala_dosa",
+   "food": "Masala dosa",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "rava_dosa",
+   "food": "Semolina dosa (Suji/Rava dosa)",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "set_dosa",
+   "food": "Set dosa",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "neer_dosa",
+   "food": "Neer dosa",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "uttapam",
+   "food": "Uttapam",
+   "grams": 180,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "medu_vada",
+   "food": "Medu vada",
+   "grams": 100,
+   "count": true,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "idiyappam",
+   "food": "Idiyappam",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "paniyaram",
+   "food": "Paniyaram",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "upma",
+   "food": "Upma",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "chutney",
+   "food": "Coconut chutney",
+   "grams": 40,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "poha",
+   "food": "Poha",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "sabudana_khichdi",
+   "food": "Sago khitchdi/khichri (Sabudana khitchdi/khichri)",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "sabudana_vada",
+   "food": "Peanut sago vada (Sabudana mungfali vada)",
+   "grams": 100,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "dhokla",
+   "food": "Khaman (dhokla)",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "samosa",
+   "food": "Samosa",
+   "grams": 100,
+   "count": true,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "pakora",
+   "food": "Onion pakora/pakoda (Pyaaz ke pakode)",
+   "grams": 100,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "vada_pav",
+   "food": "Vada pav",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "dabeli",
+   "food": "Dabeli",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "pani_puri",
+   "food": "Pani puri",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "sev_puri",
+   "food": "Sev puri",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "papdi_chaat",
+   "food": "Papdi chaat",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "patrode",
+   "food": "Patrode",
+   "grams": 100,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "momos",
+   "food": "Veg momos (steamed)",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "thukpa",
+   "food": "Thukpa",
+   "grams": 350,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "masala_papad",
+   "food": "Masala papad",
+   "grams": 30,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "papad",
+   "food": "Papad",
+   "grams": 15,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "khakhra",
+   "food": "Khakhra",
+   "grams": 30,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "chivda",
+   "food": "Chivda (poha namkeen)",
+   "grams": 40,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "murukku",
+   "food": "Rice murukku",
+   "grams": 30,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "banana_chips",
+   "food": "Banana chips",
+   "grams": 30,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "dahi",
+   "food": "Dahi (curd, whole milk)",
+   "grams": 100,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "raita",
+   "food": "Raita (cucumber)",
+   "grams": 100,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "salad",
+   "food": "Green salad (kachumber)",
+   "grams": 80,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "pickle",
+   "food": "Mango pickle (Aam ka achaar)",
+   "grams": 15,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "gulab_jamun",
+   "food": "Gulab jamun",
+   "grams": 80,
+   "count": true,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "jalebi",
+   "food": "Jalebi",
+   "grams": 60,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "rasgulla",
+   "food": "Rasgulla",
+   "grams": 80,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "kheer",
+   "food": "Kheer",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "phirni",
+   "food": "Phirni",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": "katori"
+  },
+  {
+   "key": "gajar_halwa",
+   "food": "Gajar halwa",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "moong_halwa",
+   "food": "Moong dal halwa",
+   "grams": 100,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "ladoo",
+   "food": "Ladoo (besan)",
+   "grams": 40,
+   "count": true,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "barfi",
+   "food": "Cashewnut burfi (Kaju burfi/Kaju katli)",
+   "grams": 40,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "balushahi",
+   "food": "Balushahi",
+   "grams": 50,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "ghevar",
+   "food": "Ghevar",
+   "grams": 80,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "gujiya",
+   "food": "Gujiya",
+   "grams": 50,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "modak",
+   "food": "Modak (steamed)",
+   "grams": 60,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "chikki",
+   "food": "Peanut brittle (Moongfali ki chikki)",
+   "grams": 30,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "kulfi",
+   "food": "Kulfi",
+   "grams": 70,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "falooda",
+   "food": "Falooda",
+   "grams": 250,
+   "count": false,
+   "parts": [],
+   "type": "glass"
+  },
+  {
+   "key": "chai",
+   "food": "Chai (milk tea with sugar)",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": "glass"
+  },
+  {
+   "key": "chaas",
+   "food": "Chaas (buttermilk)",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": "glass"
+  },
+  {
+   "key": "lassi",
+   "food": "Lassi, sweet",
+   "grams": 250,
+   "count": false,
+   "parts": [],
+   "type": "glass"
+  },
+  {
+   "key": "banana",
+   "food": "Banana",
+   "grams": 120,
+   "count": true,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "apple",
+   "food": "Apple",
+   "grams": 150,
+   "count": true,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "pizza",
+   "food": "Pizza",
+   "grams": 200,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "burger",
+   "food": "Vegetable burger",
+   "grams": 220,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "fries",
+   "food": "Potato, french fries, NFS",
+   "grams": 120,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "sandwich",
+   "food": "Tomato sandwich (grilled)",
+   "grams": 150,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "garlic_bread",
+   "food": "Garlic bread, NFS",
+   "grams": 80,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "noodles",
+   "food": "Vegetable chowmein",
+   "grams": 250,
+   "count": false,
+   "parts": [],
+   "type": null
+  },
+  {
+   "key": "pasta",
+   "food": "Pasta, cooked",
+   "grams": 250,
+   "count": false,
+   "parts": [],
+   "type": null
+  }
+ ],
+ "test": {
+  "singles_top1": 0.884,
+  "singles_top3": 0.9618,
+  "plates": {
+   "n": 1000,
+   "threshold": 0.83,
+   "precision": 0.8455,
+   "recall": 0.6774,
+   "f1": 0.7522,
+   "exact_plate": 0.288
+  }
+ },
+ "also": 0.5
+}

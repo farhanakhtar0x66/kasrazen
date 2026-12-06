@@ -1,11 +1,21 @@
 package app.kasrazen.feature.fuel
 
+import android.graphics.Bitmap
+import android.os.SystemClock
 import app.kasrazen.data.fuel.ai.DeviceClass
-import app.kasrazen.data.fuel.ai.GemmaVision
-import app.kasrazen.data.fuel.ai.ModelStore
+import app.kasrazen.data.fuel.ai.DishNet
+import app.kasrazen.fuel.Seen
+import app.kasrazen.fuel.SeenItem
+import app.kasrazen.data.fuel.ai.CloudKey
+import app.kasrazen.data.fuel.ai.GeminiCloud
 import app.kasrazen.data.fuel.ai.RouterEngine
 import app.kasrazen.fuel.Ground
-import app.kasrazen.fuel.ScaleHint
+import app.kasrazen.fuel.CloudError
+import app.kasrazen.fuel.Amount
+import app.kasrazen.fuel.Correct
+import app.kasrazen.fuel.Edit
+import app.kasrazen.fuel.Plate
+import app.kasrazen.fuel.Text
 
 import android.content.Context
 import androidx.compose.runtime.getValue
@@ -46,17 +56,180 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
     var meals by mutableStateOf<List<SavedMeal>>(emptyList()); private set
     var frequent by mutableStateOf<List<Pair<Long, String>>>(emptyList()); private set
 
-    // ---- Photo logging (milestone 2) ----
-    /** RAM class decides Lite Mode: under ~4 GB the camera does barcode and label only. */
+    // ---- Photo logging ----
     val device by lazy { DeviceClass.of(ctx) }
-    // Shared with the whole process (AppContainer), so a rebuilt screen never loads a second food model.
-    val models: ModelStore get() = shared.models
-    val vision: GemmaVision get() = shared.vision
+    // Shared with the whole process (AppContainer), so a rebuilt screen never loads a second copy.
     val router: RouterEngine get() = shared.router
+    val dishes: DishNet? get() = shared.dishes
+    val keys: CloudKey get() = shared.cloudKey
+    val gemini: GeminiCloud get() = shared.gemini
 
-    /** Photo → what's on it (vision model) → database rows × grams. */
-    suspend fun readPlate(photo: java.io.File, hint: ScaleHint, onItems: (List<app.kasrazen.fuel.SeenItem>) -> Unit = {}): FoodDb.Grounded =
-        db().ground(vision.analyze(photo, hint, onItems))
+    enum class Reader { RECOGNIZER, GEMINI }
+
+    /** The last plate read: its photo (for a second opinion or a correction), who read it, how long it took. */
+    var lastPhoto: java.io.File? = null; private set
+    var lastReadMs: Long = 0; private set
+    var readBy: Reader = Reader.RECOGNIZER; private set
+    /** Why Gemini wasn't used or failed, for one line on the confirm screen; null when all went as planned. */
+    var readNote: String? = null; private set
+    /** The recognizer's best rows for the last photo: passed to Gemini as hints. */
+    private var lastGuesses: List<String> = emptyList()
+
+    /**
+     * Photo → foods → database rows × grams. The recognizer reads first (about 0.1 s), with this phone's learned
+     * corrections applied. When it isn't sure and precise reading is on, Gemini reads the photo instead; if Gemini
+     * can't (offline, no key, limit), the recognizer's best guess stays and [readNote] says why.
+     */
+    suspend fun readPlate(photo: java.io.File, bitmap: Bitmap, hint: String? = null, onItems: (List<SeenItem>) -> Unit = {}): FoodDb.Grounded {
+        val t0 = SystemClock.elapsedRealtime()
+        lastPhoto = photo; readNote = null
+        val r = dishes?.let { d -> runCatching { d.read(bitmap, keys.dishware) }.onFailure { android.util.Log.w("FuelModel", "recognizer failed", it) }.getOrNull() }
+        val learned = diary().learned()
+        // A food this phone's user has fixed the same way twice becomes what they fixed it to (rice and all).
+        val mine = r?.items.orEmpty().flatMap { s ->
+            learned[s.term]?.map { (name, g) -> s.copy(term = name, displayName = Plate.display(name), grams = g, confidence = 0.9) } ?: listOf(s)
+        }.distinctBy { it.term }
+        lastGuesses = (mine.map { it.term } + r?.scores.orEmpty().mapNotNull { (key, _) -> dishes?.meta?.classes?.firstOrNull { it.key == key }?.row }).distinct().take(5)
+        val sure = r?.sure == true || (mine != r?.items && mine.isNotEmpty())
+        val seen = when {
+            sure -> { readBy = Reader.RECOGNIZER; onItems(mine); Seen(mine.joinToString(" + ") { it.displayName }, mine) }
+            gemini.ready -> try {
+                gemini.read(photo, lastGuesses, hint).also { readBy = Reader.GEMINI }
+            } catch (e: CloudError) {
+                readBy = Reader.RECOGNIZER; readNote = e.message
+                Seen(mine.joinToString(" + ") { it.displayName }, mine)
+            }
+            else -> {
+                readBy = Reader.RECOGNIZER
+                if (mine.isNotEmpty()) readNote = "Not sure about this one. If it's wrong, say what it is below."
+                Seen(mine.joinToString(" + ") { it.displayName }, mine)
+            }
+        }
+        lastReadMs = SystemClock.elapsedRealtime() - t0
+        return db().ground(seen)
+    }
+
+    /**
+     * Gemini's reading of the last photo: a second opinion, or the plate fixed to match what the user wrote. Throws
+     * [CloudError] with words for the screen.
+     */
+    suspend fun askGemini(current: List<Item>, correction: String? = null): FoodDb.Grounded {
+        val photo = lastPhoto ?: throw CloudError("The photo isn't here any more. Take it again.")
+        if (!keys.enabled) throw CloudError("Turn on precise photo reading in You to ask Gemini.")
+        val t0 = SystemClock.elapsedRealtime()
+        val seen = gemini.read(photo, lastGuesses, current = current.map { "${it.food.name} ${it.grams.toInt()} g" }, correction = correction)
+        readBy = Reader.GEMINI; readNote = null
+        lastReadMs = SystemClock.elapsedRealtime() - t0
+        return db().ground(seen)
+    }
+
+    /** The plate after the user's words, and the names in them nothing matched (left for Gemini or search). */
+    data class Fixed(val items: List<Item>, val unknown: List<String>)
+
+    /** Applies "it's rajma not dal, 2 rotis, add curd" to the plate on screen, using the food database only. */
+    suspend fun applyWords(text: String, plate: List<Item>): Fixed {
+        val items = plate.toMutableList()
+        val unknown = mutableListOf<String>()
+        val katori = keys.dishware.katoriMl
+        /**
+         * The food (or whole plate, as its parts) the user named. Only a result sharing a whole word with what they
+         * typed counts: a typo like "cur" must not become "Rajma (kidney bean curry)".
+         */
+        suspend fun find(name: String): List<Item>? {
+            val db = db()
+            val results = db.search(name, limit = 8).results
+            // "curd" means Dahi (curd → dahi in the database's synonyms), not Curd rice: a name that starts with the
+            // typed words wins; otherwise the first result sharing a whole word with them.
+            val want = Text.words(name, db.synonyms)
+            val hit = results.firstOrNull { want.isNotEmpty() && Text.words(it.title, db.synonyms).take(want.size) == want }
+                ?: results.firstOrNull { Correct.match(name, listOf(it.title)) != null } ?: return null
+            return when (hit) {
+                is FoodDb.Result.One -> listOf(Item(hit.food, hit.food.mainPortion.grams, source = Source.PHOTO, trust = Trust.EXACT))
+                is FoodDb.Result.Combo -> hit.items.map { it.copy(source = Source.PHOTO, trust = Trust.EXACT) }
+            }
+        }
+        fun idx(name: String) = Correct.match(name, items.map { it.food.name })
+        fun sized(found: List<Item>, a: Amount?, keep: Double?): List<Item> = when {
+            found.size != 1 -> found                       // a whole plate keeps its usual portions
+            a != null -> listOfNotNull(Correct.grams(a, found[0].food, katori)?.let { found[0].copy(grams = it) } ?: found[0])
+            keep != null -> listOf(found[0].copy(grams = keep))
+            else -> found
+        }
+        val edits = Correct.parse(text, items.map { it.food.name })
+        android.util.Log.i("FuelModel", "words '$text' → $edits")
+        for (e in edits) when (e) {
+            is Edit.Remove -> idx(e.name)?.let { items.removeAt(it) } ?: unknown.add(e.name)
+            is Edit.Replace -> {
+                val found = find(e.new) ?: run { unknown += e.new; null } ?: continue
+                val i = idx(e.old)
+                val add = sized(found, e.amount, i?.let { items[it].grams })
+                if (i != null) items.removeAt(i)
+                // Already on the plate (a learned fix may have put it there): kept once, not added again.
+                val fresh = add.filter { a -> items.none { it.food.id == a.food.id } }
+                if (i != null) items.addAll(i.coerceAtMost(items.size), fresh) else items += fresh
+            }
+            is Edit.Add -> {
+                val found = find(e.name) ?: run { unknown += e.name; null } ?: continue
+                items += sized(found, e.amount, null)
+            }
+            is Edit.SetAmount -> idx(e.name)?.let { i -> Correct.grams(e.amount, items[i].food, katori)?.let { g -> items[i] = items[i].copy(grams = g) } }
+                ?: unknown.add(e.name)
+        }
+        android.util.Log.i("FuelModel", "plate now ${items.map { it.food.name }}, unknown $unknown")
+        return Fixed(items, unknown)
+    }
+
+    /**
+     * Remembers how the user changed a photo's plate before logging it: each food the reader named that was swapped
+     * for another, removed or added. The photo is kept with the fixes (private storage) for an opt-in export.
+     */
+    fun learn(read: List<Item>, logged: List<Item>, words: String?) = scope.launch(Dispatchers.IO) {
+        val before = read.map { it.food.name }
+        val after = logged.map { it.food.name }
+        val removed = before.filter { it !in after }
+        val added = logged.filter { it.food.name !in before }
+        if (removed.isEmpty() && added.isEmpty()) return@launch
+        val kept = lastPhoto?.takeIf { it.exists() }?.let { src ->
+            java.io.File(ctx.filesDir, "fuel/corrections").apply { mkdirs() }.resolve("${System.currentTimeMillis()}.jpg").also { src.copyTo(it, overwrite = true) }.name
+        }
+        val reader = if (readBy == Reader.GEMINI) "gemini" else "recognizer"
+        val d = diary()
+        fun fix(items: List<Item>) = items.joinToString(";") { "${it.food.name}|${it.grams.toInt()}" }
+        if (removed.size == 1 && added.isNotEmpty()) {
+            // "rajma chawal, not pulao": one food became a plate's worth (rajma + rice), remembered together.
+            d.correct(kept, removed[0], added[0].food.id, fix(added), words, reader)
+        } else {
+            removed.forEachIndexed { i, said -> val to = added.getOrNull(i); d.correct(kept, said, to?.food?.id, to?.let { fix(listOf(it)) }, words, reader) }
+            added.drop(removed.size).forEach { d.correct(kept, null, it.food.id, fix(listOf(it)), words, reader) }
+        }
+    }
+
+    /** Every fix and its photo, zipped, for the user to send for retraining (they choose where it goes). */
+    suspend fun exportCorrections(out: java.io.OutputStream): Int = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val fixes = diary().corrections()
+        java.util.zip.ZipOutputStream(out).use { z ->
+            z.putNextEntry(java.util.zip.ZipEntry("corrections.json"))
+            z.write(kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Diary.Fix.serializer()), fixes).toByteArray())
+            z.closeEntry()
+            val dir = java.io.File(ctx.filesDir, "fuel/corrections")
+            fixes.mapNotNull { it.photo }.distinct().forEach { name ->
+                val f = dir.resolve(name)
+                if (f.exists()) { z.putNextEntry(java.util.zip.ZipEntry("photos/$name")); f.inputStream().use { it.copyTo(z) }; z.closeEntry() }
+            }
+        }
+        fixes.size
+    }
+
+    suspend fun correctionCount(): Int = diary().corrections().size
+
+    /** Sends one small blank photo to Gemini to check the key works. Throws [CloudError] with words for the screen. */
+    suspend fun testCloud() {
+        val f = java.io.File(ctx.cacheDir, "keytest.jpg")
+        if (!f.exists()) f.outputStream().use { o ->
+            Bitmap.createBitmap(64, 64, Bitmap.Config.RGB_565).apply { eraseColor(android.graphics.Color.WHITE) }.compress(Bitmap.CompressFormat.JPEG, 80, o)
+        }
+        gemini.read(f, emptyList())
+    }
 
     val day: Long get() = LocalDate.now().toEpochDay()
     val eaten: Nutrients get() = Nutrients.sum(today.map { it.n })

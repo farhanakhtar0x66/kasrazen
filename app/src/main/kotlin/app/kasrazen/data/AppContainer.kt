@@ -3,9 +3,11 @@ package app.kasrazen.data
 import android.content.Context
 import android.util.AtomicFile
 import app.kasrazen.data.fuel.ai.CnnRouter
-import app.kasrazen.data.fuel.ai.GemmaVision
+import app.kasrazen.data.fuel.ai.DishNet
+import app.kasrazen.data.fuel.ai.CloudKey
+import app.kasrazen.data.fuel.ai.DeviceClass
+import app.kasrazen.data.fuel.ai.GeminiCloud
 import app.kasrazen.data.fuel.ai.KitRouter
-import app.kasrazen.data.fuel.ai.ModelStore
 import app.kasrazen.data.fuel.ai.RouterEngine
 import app.kasrazen.engine.model.Catalog
 import app.kasrazen.engine.model.ProgramState
@@ -18,6 +20,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -77,6 +80,11 @@ class AppContainer(context: Context) {
     val app: Context = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    init {
+        // v0.2.x could download a 2.6 GB food model; v0.3 doesn't use it, so give the space back.
+        scope.launch(Dispatchers.IO) { DeviceClass.removeOldFoodModel(app) }
+    }
+
     val catalog: Deferred<Catalog> = scope.async {
         app.assets.open("catalog.json").bufferedReader().use { Catalog.parse(it.readText()) }
     }
@@ -85,12 +93,11 @@ class AppContainer(context: Context) {
     val feel = Feel(app)
     val voice = Voice(app)
 
-    // Photo logging lives as long as the process, not a screen. The screen's view model is rebuilt each time you back
-    // out and reopen the app; when the food model hung off it, every reopen left another ~600 MB engine behind.
-    val models by lazy { ModelStore(app, scope) }
-    val vision by lazy {
-        GemmaVision(app, { (models.state.value as? ModelStore.State.Ready)?.file }, scope)
-    }
+    // Photo reading lives as long as the process, not a screen.
+    val cloudKey by lazy { CloudKey(app) }
+    val gemini by lazy { GeminiCloud(cloudKey) }
+    /** The fast dish recognizer shipped in assets/dish/ (null if this build has none): the first reader of every plate photo. */
+    val dishes: DishNet? by lazy { DishNet.open(app) }
     /** The trained classifier when the app ships one (assets/router/), else the ML Kit heuristics. */
     val router: RouterEngine by lazy {
         CnnRouter.open(app) ?: KitRouter()

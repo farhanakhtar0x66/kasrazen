@@ -1,0 +1,178 @@
+# DishNet: the fast Indian-first plate recognizer (the app's first reader of plate photos; Gemma is the fallback).
+# Each class names its foods.db row exactly (`food:`; `combo:` for whole-plate rows), so the phone never
+# searches: DishTest checks every name exists.
+# A multi-label MobileNetV3 run on the whole photo and on four overlapping tiles, so a thali's katoris and a banana
+# beside the plate each get found. Every class is a search term the app grounds in foods.db (FoodDb.ground), with a
+# typical single serving in grams; whole-plate terms ("rajma chawal") ground to the database's combo rows, which
+# split the grams into their parts.
+#
+# Sources per class (licences in data/raw/dish/SOURCES.csv):
+#   khana:   Khana dataset labels (131k photos, 80 Indian dishes; non-commercial research use)
+#   fpb:     Food Portion Benchmark classes (crops from its boxes; CC BY-NC 4.0)
+#   commons: Wikimedia Commons search phrases (CC BY / BY-SA / CC0 only)
+# `type: katori|glass` scales the typical grams by the user's own katori/glass size (Dishware in the app).
+# Whole-plate classes list their `parts`: when the plate class is seen, a part seen with it isn't logged twice,
+# and the plate's grams come from the database combo (its usual portions).
+# The user allowed non-commercial data (2026-12-06): the app must stay free while a model trained on it ships.
+
+work: work/dish
+
+data:
+  root: data/raw/dish
+  per_class_max: 1200          # Khana has ~1,600 a class; cap so the gap classes aren't drowned out
+  commons_per_query: 60
+  val_frac: 0.1
+  test_frac: 0.1
+  composite_p: 0.5             # share of training samples built as 2–4 dishes on one plate (multi-label)
+
+model:
+  arch: mobilenet_v3_large
+  image_size: 256
+  dropout: 0.2
+
+train:
+  epochs: 10
+  batch_size: 48
+  lr: 4.0e-4
+  head_lr: 2.0e-3
+  weight_decay: 0.02
+  label_smoothing: 0.05
+  workers: 4
+  seed: 23
+  device: auto
+  out: work/dish/dishnet.pt
+
+infer:
+  tiles: 0.6                   # four corner tiles, each this share of the photo's side, plus the whole photo
+  threshold: 0.5               # refit on validation composites by train_dish.py (calibrate)
+  also: 0.5                    # once one dish passes the threshold, others this sure join it (real plates' second dish scores lower)
+
+export:
+  out: work/dish/export
+  install: ../app/src/main/assets/dish
+
+classes:
+  # ── whole plates (ground to combo rows) ──
+  - {key: rajma_chawal,   food: "combo:Rajma chawal", term: rajma chawal,   grams: 400, khana: [rajma chawal], parts: [rajma, rice]}
+  - {key: chole_bhature,  food: "combo:Chole bhature", term: chole bhature,  grams: 350, khana: [chole bhature], parts: [chole, bhatura]}
+  - {key: thali,          food: "combo:Thali (dal, sabzi, rice, 2 roti, dahi)", term: thali,          grams: 650, khana: [thali], parts: [dal, mixed_veg, rice, roti, dahi]}
+  - {key: pav_bhaji,      food: "combo:Pav bhaji plate", term: pav bhaji plate, grams: 300, khana: [pav bhaji], parts: []}
+  - {key: puri_bhaji,     food: "combo:Poori bhaji", term: poori aloo sabzi, grams: 250, khana: [puri bhaji], parts: []}
+  - {key: misal_pav,      food: "combo:Misal pav", term: misal pav,      grams: 300, khana: [misal pav], parts: []}
+  # ── breads ──
+  - {key: roti,           food: "Roti / chapati (plain, no ghee)", term: roti,           grams: 40,  count: true, khana: [chapati], commons: [phulka, chapati roti]}
+  - {key: aloo_paratha,   food: "Aloo paratha", term: aloo paratha,   grams: 120, count: true, khana: [aloo paratha]}
+  - {key: paratha,        food: "Paratha (plain)", term: paratha,        grams: 80,  count: true, commons: [plain paratha, lachha paratha]}
+  - {key: naan,           food: "Naan", term: naan,           grams: 90,  khana: [garlic naan], commons: [butter naan]}
+  - {key: kulcha,         food: "Amritsari kulcha", term: kulcha,         grams: 120, khana: [amritsari kulcha]}
+  - {key: bhatura,        food: "Bhatura", term: bhatura,        grams: 90,  commons: [bhatura bread]}
+  - {key: bread,          food: "Bread, white (slice)", term: bread,          grams: 60,  fpb: [bread, toast, ciabatta], commons: [bread slices plate]}
+  # ── rice ──
+  - {key: rice,           food: "Rice, plain (boiled chawal)", term: rice,           grams: 180, fpb: [rice], commons: [steamed rice plate, plain white rice bowl, chawal]}
+  - {key: biryani,        food: "Chicken biryani", term: biryani,        grams: 300, khana: [biryani]}
+  - {key: pulao,          food: "Veg pulao", term: veg pulao,      grams: 250, fpb: [plov], commons: [veg pulao, jeera rice]}
+  - {key: khichdi,        food: "Khichdi (rice and moong dal)", term: khichdi,        grams: 250, khana: [dal khichdi]}
+  - {key: curd_rice,      food: "Curd rice", term: curd rice,      grams: 250, commons: [curd rice, thayir sadam]}
+  - {key: lemon_rice,     food: "Lemon rice", term: lemon rice,     grams: 220, commons: [lemon rice]}
+  - {key: fried_rice,     food: "Rice, fried, meatless", term: fried rice,     grams: 250, commons: [veg fried rice, chinese fried rice]}
+  - {key: pongal,         food: "Ven pongal", term: pongal,         grams: 200, khana: [pongal]}
+  # ── dals and gravies ──
+  - {key: dal,            food: "Dal tadka (toor / arhar)", term: dal tadka,      grams: 150, fpb: [lentiil_soup], commons: [dal tadka, yellow dal, toor dal, dal fry], type: katori}
+  - {key: dal_makhani,    food: "Dal makhani", term: dal makhani,    grams: 150, commons: [dal makhani], type: katori}
+  - {key: rajma,          food: "Rajma (kidney bean curry)", term: rajma,          grams: 150, commons: [rajma curry, rajma masala, kidney bean curry], type: katori}
+  - {key: chole,          food: "Chole (chickpea curry)", term: chana masala,   grams: 150, khana: [chana masala], type: katori}
+  - {key: kadhi,          food: "Kadhi (with pakoras)", term: kadhi,          grams: 150, commons: [kadhi pakora, punjabi kadhi], type: katori}
+  - {key: sambar,         food: "Sambar", term: sambar,         grams: 150, commons: [sambar, sambhar], type: katori}
+  - {key: rasam,          food: "Rasam with tamarind (Puli rasam/ Chintapandu rasam/ Charu/Saaru)", term: rasam,          grams: 150, commons: [rasam], type: katori}
+  - {key: solkadhi,       food: "Solkadhi", term: solkadhi,       grams: 200, khana: [solkadhi], type: glass}
+  # ── sabzis ──
+  - {key: aloo_gobi,      food: "Aloo gobi", term: aloo gobi,      grams: 150, khana: [aloo gobi], type: katori}
+  - {key: aloo_methi,     food: "Potato fenugreek (Aloo methi)", term: aloo methi,     grams: 150, khana: [aloo methi], type: katori}
+  - {key: aloo_matar,     food: "Aloo matar", term: aloo matar,     grams: 150, khana: [aloo mutter], type: katori}
+  - {key: bhindi,         food: "Bhindi sabzi", term: bhindi masala,  grams: 120, khana: [bhindi masala], type: katori}
+  - {key: mixed_veg,      food: "Mixed veg sabzi", term: mixed veg sabzi, grams: 150, khana: [navratan korma], commons: [mixed vegetable sabzi, aloo sabzi], type: katori}
+  # ── paneer ──
+  - {key: palak_paneer,   food: "Palak paneer", term: palak paneer,   grams: 150, khana: [palak paneer], type: katori}
+  - {key: paneer_masala,  food: "Paneer butter masala", term: paneer butter masala, grams: 150, khana: [paneer masala], type: katori}
+  - {key: paneer_tikka,   food: "Paneer tikka", term: paneer tikka,   grams: 150, commons: [paneer tikka]}
+  # ── eggs, meat, fish ──
+  - {key: egg_curry,      food: "Egg curry", term: egg curry,      grams: 200, khana: [anda curry], type: katori}
+  - {key: egg,            food: "Egg, boiled", term: boiled egg,     grams: 50,  count: true, fpb: [egg], commons: [boiled eggs plate]}
+  - {key: omelette,       food: "Egg omelette (masala)", term: egg omelette,   grams: 120, commons: [masala omelette]}
+  - {key: chicken_curry,  food: "Chicken curry (home style)", term: chicken curry,  grams: 200, commons: [chicken curry indian, chicken masala curry], type: katori}
+  - {key: butter_chicken, food: "Butter chicken", term: butter chicken, grams: 200, commons: [butter chicken, murgh makhani], type: katori}
+  - {key: tandoori,       food: "Tandoori chicken", term: tandoori chicken, grams: 200, fpb: [shashlyk_chicken], commons: [tandoori chicken]}
+  - {key: chicken_wings,  food: "Chicken wing, baked, broiled, or roasted, from raw", term: chicken wings,  grams: 150, khana: [chicken wings]}
+  - {key: seekh_kebab,    food: "Mutton seekh kebab", term: seekh kebab,    grams: 120, khana: [seekh kebab], fpb: [lulya_kebab]}
+  - {key: hara_bhara,     food: "Hara bhara kabab", term: hara bhara kabab, grams: 100, khana: [hara bhara kabab]}
+  - {key: fish_curry,     food: "Fish curry", term: fish curry,     grams: 200, khana: [fish curry], type: katori}
+  # ── south Indian ──
+  - {key: idli,           food: "Idli", term: idli,           grams: 120, count: true, khana: [idli]}
+  - {key: masala_dosa,    food: "Masala dosa", term: masala dosa,    grams: 200, khana: [masala dosa]}
+  - {key: rava_dosa,      food: "Semolina dosa (Suji/Rava dosa)", term: rava dosa,      grams: 150, khana: [rava dosa]}
+  - {key: set_dosa,       food: "Set dosa", term: set dosa,       grams: 150, khana: [set dosa]}
+  - {key: neer_dosa,      food: "Neer dosa", term: neer dosa,      grams: 120, khana: [neer dosa]}
+  - {key: uttapam,        food: "Uttapam", term: uttapam,        grams: 180, khana: [uttapam]}
+  - {key: medu_vada,      food: "Medu vada", term: medu vada,      grams: 100, count: true, khana: [medu vada]}
+  - {key: idiyappam,      food: "Idiyappam", term: idiyappam,      grams: 150, khana: [idiyappam]}
+  - {key: paniyaram,      food: "Paniyaram", term: paniyaram,      grams: 120, khana: [paniyaram]}
+  - {key: upma,           food: "Upma", term: upma,           grams: 200, commons: [upma, rava upma]}
+  - {key: chutney,        food: "Coconut chutney", term: coconut chutney, grams: 40, commons: [coconut chutney]}
+  # ── breakfast and snacks ──
+  - {key: poha,           food: "Poha", term: poha,           grams: 200, khana: [poha]}
+  - {key: sabudana_khichdi, food: "Sago khitchdi/khichri (Sabudana khitchdi/khichri)", term: sabudana khichdi, grams: 200, khana: [sabudana khichdi]}
+  - {key: sabudana_vada,  food: "Peanut sago vada (Sabudana mungfali vada)", term: sabudana vada,  grams: 100, khana: [sabudana vada]}
+  - {key: dhokla,         food: "Khaman (dhokla)", term: dhokla,         grams: 120, khana: [dhokla]}
+  - {key: samosa,         food: "Samosa", term: samosa,         grams: 100, count: true, khana: [samosa], fpb: [samsa]}
+  - {key: pakora,         food: "Onion pakora/pakoda (Pyaaz ke pakode)", term: onion pakora,   grams: 100, khana: [onion pakoda]}
+  - {key: vada_pav,       food: "Vada pav", term: vada pav,       grams: 150, khana: [vada pav]}
+  - {key: dabeli,         food: "Dabeli", term: dabeli,         grams: 120, khana: [dabeli]}
+  - {key: pani_puri,      food: "Pani puri", term: pani puri,      grams: 120, khana: [pani puri]}
+  - {key: sev_puri,       food: "Sev puri", term: sev puri,       grams: 120, khana: [sev puri]}
+  - {key: papdi_chaat,    food: "Papdi chaat", term: papdi chaat,    grams: 150, khana: [papdi chaat]}
+  - {key: patrode,        food: "Patrode", term: patrode,        grams: 100, khana: [patrode]}
+  - {key: momos,          food: "Veg momos (steamed)", term: momos,          grams: 150, khana: [steamed momo], fpb: [fried_dumplings]}
+  - {key: thukpa,         food: "Thukpa", term: thukpa,         grams: 350, khana: [thukpa], fpb: [ramen, udon]}
+  - {key: masala_papad,   food: "Masala papad", term: masala papad,   grams: 30,  khana: [masala papad]}
+  - {key: papad,          food: "Papad", term: papad,          grams: 15,  commons: [papad, papadum]}
+  - {key: khakhra,        food: "Khakhra", term: khakhra,        grams: 30,  khana: [khakhra]}
+  - {key: chivda,         food: "Chivda (poha namkeen)", term: chivda,         grams: 40,  khana: [chivda]}
+  - {key: murukku,        food: "Rice murukku", term: murukku,        grams: 30,  khana: [murukku]}
+  - {key: banana_chips,   food: "Banana chips", term: banana chips,   grams: 30,  khana: [banana chips]}
+  # ── sides ──
+  - {key: dahi,           food: "Dahi (curd, whole milk)", term: dahi,           grams: 100, fpb: [cottage_cheese], commons: [dahi bowl, curd bowl, plain yogurt bowl], type: katori}
+  - {key: raita,          food: "Raita (cucumber)", term: raita,          grams: 100, commons: [cucumber raita, boondi raita], type: katori}
+  - {key: salad,          food: "Green salad (kachumber)", term: green salad,    grams: 80,  fpb: [fresh_salad, greek_salad], commons: [kachumber salad]}
+  - {key: pickle,         food: "Mango pickle (Aam ka achaar)", term: mango pickle,   grams: 15,  commons: [mango pickle, achar]}
+  # ── sweets ──
+  - {key: gulab_jamun,    food: "Gulab jamun", term: gulab jamun,    grams: 80,  count: true, khana: [gulab jamun]}
+  - {key: jalebi,         food: "Jalebi", term: jalebi,         grams: 60,  khana: [jalebi]}
+  - {key: rasgulla,       food: "Rasgulla", term: rasgulla,       grams: 80,  khana: [rasgulla]}
+  - {key: kheer,          food: "Kheer", term: kheer,          grams: 150, khana: [kheer], fpb: [rice_porridge], type: katori}
+  - {key: phirni,         food: "Phirni", term: phirni,         grams: 120, khana: [phirni], type: katori}
+  - {key: gajar_halwa,    food: "Gajar halwa", term: gajar halwa,    grams: 120, khana: [gajar ka halwa]}
+  - {key: moong_halwa,    food: "Moong dal halwa", term: moong dal halwa, grams: 100, khana: [moong dal halwa]}
+  - {key: ladoo,          food: "Ladoo (besan)", term: besan ladoo,    grams: 40,  count: true, khana: [besan laddu, boondi laddu]}
+  - {key: barfi,          food: "Cashewnut burfi (Kaju burfi/Kaju katli)", term: kaju katli,     grams: 40,  khana: [kaju katli, mysore pak]}
+  - {key: balushahi,      food: "Balushahi", term: balushahi,      grams: 50,  khana: [balushahi]}
+  - {key: ghevar,         food: "Ghevar", term: ghevar,         grams: 80,  khana: [ghevar]}
+  - {key: gujiya,         food: "Gujiya", term: gujiya,         grams: 50,  khana: [gujhia]}
+  - {key: modak,          food: "Modak (steamed)", term: modak,          grams: 60,  khana: [modak]}
+  - {key: chikki,         food: "Peanut brittle (Moongfali ki chikki)", term: chikki,         grams: 30,  khana: [chikki]}
+  - {key: kulfi,          food: "Kulfi", term: kulfi,          grams: 70,  khana: [kulfi], fpb: [icecream]}
+  - {key: falooda,        food: "Falooda", term: falooda,        grams: 250, khana: [falooda], type: glass}
+  # ── drinks ──
+  - {key: chai,           food: "Chai (milk tea with sugar)", term: chai,           grams: 150, fpb: [tea_with_milk], commons: [masala chai cup], type: glass}
+  - {key: chaas,          food: "Chaas (buttermilk)", term: chaas,          grams: 200, khana: [chaas], type: glass}
+  - {key: lassi,          food: "Lassi, sweet", term: sweet lassi,    grams: 250, commons: [lassi glass], type: glass}
+  # ── fruit ──
+  - {key: banana,         food: "Banana", term: banana,         grams: 120, count: true, commons: [banana fruit, bananas on plate]}
+  - {key: apple,          food: "Apple", term: apple,          grams: 150, count: true, commons: [apple fruit, sliced apple plate]}
+  # ── everyday non-Indian ──
+  - {key: pizza,          food: "Pizza", term: pizza,          grams: 200, khana: [margherita pizza, pepperoni pizza, chicken pizza, paneer pizza], fpb: [pizza]}
+  - {key: burger,         food: "Vegetable burger", term: burger,         grams: 220, fpb: [burger]}
+  - {key: fries,          food: "Potato, french fries, NFS", term: french fries,   grams: 120, fpb: [french_fries]}
+  - {key: sandwich,       food: "Tomato sandwich (grilled)", term: grilled sandwich, grams: 150, khana: [grilled sandwich], fpb: [sandwich]}
+  - {key: garlic_bread,   food: "Garlic bread, NFS", term: garlic bread,   grams: 80,  khana: [garlic bread]}
+  - {key: noodles,        food: "Vegetable chowmein", term: hakka noodles,  grams: 250, fpb: [fried_lagman, funchosa], commons: [hakka noodles, vegetable chow mein]}
+  - {key: pasta,          food: "Pasta, cooked", term: pasta,          grams: 250, fpb: [fettucini], commons: [pasta plate]}

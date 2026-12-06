@@ -1,0 +1,150 @@
+"""Collects the dish recognizer's photos (configs/dish.yaml), with attribution.
+
+    .venv/bin/python -I dataset/fetch_dish_data.py commons          # Commons photos for each class's `commons:` phrases
+    .venv/bin/python -I dataset/fetch_dish_data.py khana            # unpack the Khana zip(s) gdown fetched
+    .venv/bin/python -I dataset/fetch_dish_data.py fpb              # crop FPB's boxes into per-class photos (keeps grams)
+
+Downloads themselves:
+- Khana (non-commercial research use): gdown --folder <Drive folder from khana.omkarprabhu.in> -O data/raw/dish/khana
+- FPB (CC BY-NC 4.0):  hf download issai/Food_Portion_Benchmark --repo-type dataset --include "FPB_Dataset/RGB/train/*"
+  "FPB_Dataset/RGB/val/*" --local-dir data/raw/dish/fpb
+- IIIT-H Indian Thali ITD/WED: cvit.iiit.ac.in/images/datasets/food_nutrition/{ITD,WED}.tar.gz (host down 2026-12-06)
+
+Every photo used ends up in data/raw/dish/SOURCES.csv with its source and licence.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+import time
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "dataset"))
+
+from kz.config import load  # noqa: E402
+import fetch_router_photos as frp  # noqa: E402
+
+RAW = ROOT / "data" / "raw" / "dish"
+
+
+def commons(cfg) -> None:
+    frp.CACHE = RAW / ".cache"
+    frp.PAUSE = 1.0
+    jobs, seen = [], set()
+    for c in cfg["classes"]:
+        for q in c.get("commons", []):
+            for it in frp.commons(q, cfg["data"]["commons_per_query"]):
+                if it["entity"] in seen:
+                    continue
+                seen.add(it["entity"])
+                jobs.append(({**it, "source": "commons", "cls": c["key"], "term": q},
+                             RAW / "commons" / c["key"] / (frp.slug(it["entity"]) + ".jpg")))
+            print(f"  {c['key']}: '{q}' → {sum(1 for j in jobs if j[0]['cls'] == c['key'])} so far", flush=True)
+            time.sleep(1.0)
+    print(f"downloading {len(jobs)} Commons photos …", flush=True)
+    with ThreadPoolExecutor(2) as ex:
+        rows = [r for r in ex.map(lambda j: frp.save(*j), jobs) if r]
+    write_sources("commons", [{"source": "commons", "cls": r["cls"], "file": r["file"], "licence": r["licence"],
+                               "author": r["author"], "page": r["page"]} for r in rows])
+    print(f"saved {len(rows)}")
+
+
+def khana(cfg) -> None:
+    """Unpacks whatever gdown left in data/raw/dish/khana (dataset.tar.gz, or zips) into khana/images/<label>/."""
+    src = RAW / "khana"
+    out = src / "images"
+    for z in sorted(src.glob("*.zip")):
+        print("unzipping", z.name, flush=True)
+        with zipfile.ZipFile(z) as f:
+            f.extractall(out)
+    for t in sorted(src.glob("*.tar.gz")):
+        if (out / f".unpacked_{t.name}").exists():
+            continue
+        print("unpacking", t.name, flush=True)
+        import tarfile
+        with tarfile.open(t) as f:
+            f.extractall(out, filter="data")      # refuses absolute paths, links out of the folder, device files
+        (out / f".unpacked_{t.name}").touch()
+    labels = {l for c in cfg["classes"] for l in c.get("khana", [])}
+    found = {}
+    for d in out.rglob("*"):
+        if d.is_dir() and d.name.replace("_", " ").lower() in labels:
+            found[d.name.replace("_", " ").lower()] = sum(1 for f in d.glob("*") if not f.name.startswith("."))
+    print("Khana folders:", len(found), "of", len(labels), "| missing:", sorted(labels - set(found)))
+    print("photos:", sum(found.values()))
+
+
+def fpb(cfg) -> None:
+    """Crops each FPB box (with a margin) into fpb/crops/<fpb class>/, and writes fpb/boxes.csv with the grams."""
+    from PIL import Image
+    import yaml
+    src = RAW / "fpb" / "FPB_Dataset" / "RGB"
+    names = yaml.safe_load((src / "data.yaml").read_text())["names"]
+    want = {n for c in cfg["classes"] for n in c.get("fpb", [])}
+    rows = []
+    for split in ("train", "val"):
+        for lab in sorted((src / split / "labels").glob("*.txt")):
+            img = src / split / "images" / (lab.stem + ".jpg")
+            if not img.exists():
+                continue
+            lines = [l.split() for l in lab.read_text().splitlines() if l.strip()]
+            boxes = [(names[int(p[0])], *map(float, p[1:6])) for p in lines if len(p) >= 6]
+            if not any(b[0] in want for b in boxes):
+                continue
+            im = None
+            for k, (n, x, y, w, h, g) in enumerate(boxes):
+                rows.append({"split": split, "image": str(img.relative_to(RAW)), "cls": n, "x": x, "y": y, "w": w, "h": h, "grams": g})
+                if n not in want:
+                    continue
+                dst = RAW / "fpb" / "crops" / n / f"{lab.stem}_{k}.jpg"
+                if dst.exists():
+                    continue
+                im = im or Image.open(img).convert("RGB")
+                W, H = im.size
+                m = 0.08
+                box = (max(0, (x - w / 2 - m * w) * W), max(0, (y - h / 2 - m * h) * H),
+                       min(W, (x + w / 2 + m * w) * W), min(H, (y + h / 2 + m * h) * H))
+                if box[2] - box[0] < 8 or box[3] - box[1] < 8:   # a few labels are degenerate boxes
+                    continue
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                c = im.crop(box)
+                c.thumbnail((512, 512))
+                c.save(dst, quality=90)
+    with open(RAW / "fpb" / "boxes.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    from collections import Counter
+    print("FPB crops per class:", dict(Counter(r["cls"] for r in rows if r["cls"] in want)))
+
+
+def write_sources(source: str, rows: list[dict]) -> None:
+    f = RAW / "SOURCES.csv"
+    old = []
+    if f.exists():
+        with open(f) as fh:
+            old = [r for r in csv.DictReader(fh) if r["source"] != source]
+    fields = ["source", "cls", "file", "licence", "author", "page"]
+    with open(f, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=fields)
+        w.writeheader()
+        for r in old + rows:
+            w.writerow({k: r.get(k, "") for k in fields})
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=["commons", "khana", "fpb"])
+    ap.add_argument("--config", default=str(ROOT / "configs" / "dish.yaml"))
+    a = ap.parse_args()
+    cfg = load(a.config)
+    {"commons": commons, "khana": khana, "fpb": fpb}[a.what](cfg)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,6 +1,6 @@
 """Blends every downloaded food dataset into one JSONL of kz.records.Record, with leak-free entity splits.
 
-    .venv/bin/python -I dataset/build_dataset.py                       # all sources in configs/gemma_food.yaml
+    .venv/bin/python -I dataset/build_dataset.py                       # all sources in configs/food_data.yaml
     .venv/bin/python -I dataset/build_dataset.py --set dataset.min_sources=1   # only for a quick local test
 
 What it guarantees:
@@ -132,7 +132,7 @@ def build(cfg: dict, tax: Taxonomy) -> dict:
 
 
 def main():
-    ap = config.parser(__doc__, "gemma_food.yaml")
+    ap = config.parser(__doc__, "food_data.yaml")
     ap.add_argument("--db", default=None, help="food database (default out/core.db)")
     a = ap.parse_args()
     cfg = config.load(a.config, a.set)["dataset"]

@@ -6,8 +6,8 @@ import kotlinx.serialization.json.Json
 import kotlin.math.roundToInt
 
 /**
- * The contract with the on-device vision model (Gemma 4 E2B). The model says *what* is on the plate and
- * *how many grams*; it never decides the calories. Those come from the database: kcal = kcal_per_100g / 100 × grams.
+ * The contract with a photo reader (the dish recognizer, Gemini; until v0.3 the on-device Gemma 4 E2B). A reader says
+ * *what* is on the plate and *how many grams*; it never decides the calories. Those come from the database: kcal = kcal_per_100g / 100 × grams.
  */
 @Serializable
 data class FallbackMacros(
@@ -117,7 +117,8 @@ object Vision {
         return clean(seen)
     }
 
-    private fun clean(seen: Seen): Seen {
+    /** Makes any model answer safe to show: grams 1–2000, a known prep, no utensils, at most [MAX_ITEMS]. */
+    fun clean(seen: Seen): Seen {
         val items = seen.items.mapNotNull { s ->
             val term = s.term.replace('_', ' ').trim().ifBlank { s.displayName.replace('_', ' ').trim() }
             if (term.isBlank() || s.grams.isNaN() || s.grams <= 0 || term.lowercase() in NOT_FOOD) return@mapNotNull null

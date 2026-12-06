@@ -162,7 +162,7 @@ def done_images(*paths: Path) -> set[str]:
 
 
 def main():
-    ap = config.parser(__doc__, "gemma_food.yaml")
+    ap = config.parser(__doc__, "food_data.yaml")
     a = ap.parse_args()
     full = config.load(a.config, a.set)
     cfg, base = full["distill"], config.path(full["dataset"]["images"])

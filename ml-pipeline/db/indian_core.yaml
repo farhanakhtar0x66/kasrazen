@@ -642,7 +642,147 @@ foods:
     rank: 65
 
 # Plates people eat as one thing. Searching the combo name logs every item at these grams.
+  # ---------- Added for the dish recognizer (2026-12-06): Khana dishes the database lacked ----------
+  - name: Misal
+    n: {kcal: 135, protein: 6.5, carbs: 15, fat: 5.0, fiber: 4.0, sugar: 2.5, sodium: 380}
+    aliases: [misal, usal, matki misal]
+    portions: [[1 bowl, 200, main]]
+    prep: curry
+    rank: 45
+  - name: Amritsari kulcha
+    n: {kcal: 290, protein: 7.0, carbs: 42, fat: 10.0, fiber: 2.5, sugar: 2.0, sodium: 420}
+    aliases: [kulcha, aloo kulcha, stuffed kulcha]
+    portions: [[1 kulcha, 120, main]]
+    prep: baked
+    rank: 45
+  - name: Ven pongal
+    n: {kcal: 150, protein: 4.5, carbs: 20, fat: 5.8, fiber: 1.2, sugar: 0.5, sodium: 280}
+    aliases: [pongal, khara pongal, ven pongal]
+    portions: [[1 katori, 150], [1 plate, 200, main]]
+    prep: boiled
+    rank: 45
+  - name: Solkadhi
+    n: {kcal: 75, protein: 1.0, carbs: 4.0, fat: 6.2, fiber: 0.5, sugar: 2.0, sodium: 250}
+    aliases: [sol kadhi, kokum kadhi]
+    portions: [[1 glass, 200, main]]
+    prep: other
+    rank: 30
+  - name: Hara bhara kabab
+    n: {kcal: 190, protein: 5.0, carbs: 22, fat: 9.2, fiber: 4.0, sugar: 2.0, sodium: 360}
+    aliases: [hara bhara kebab, veg kabab, spinach kabab]
+    portions: [[1 piece, 35], [3 pieces, 105, main]]
+    prep: fried
+    rank: 40
+  - name: Set dosa
+    n: {kcal: 190, protein: 4.5, carbs: 32, fat: 4.8, fiber: 1.5, sugar: 0.5, sodium: 300}
+    aliases: [set dose, sponge dosa]
+    portions: [[1 set (3), 150, main]]
+    prep: other
+    rank: 40
+  - name: Neer dosa
+    n: {kcal: 150, protein: 2.5, carbs: 30, fat: 2.2, fiber: 0.6, sugar: 0.2, sodium: 180}
+    aliases: [neer dose, rice crepe]
+    portions: [[1 dosa, 40], [3 dosa, 120, main]]
+    prep: other
+    rank: 40
+  - name: Idiyappam
+    n: {kcal: 135, protein: 2.4, carbs: 30, fat: 0.4, fiber: 0.8, sugar: 0.2, sodium: 10}
+    aliases: [string hoppers, nool puttu, sevai]
+    portions: [[1 piece, 30], [5 pieces, 150, main]]
+    prep: steamed
+    rank: 40
+  - name: Paniyaram
+    n: {kcal: 210, protein: 4.5, carbs: 30, fat: 8.0, fiber: 1.5, sugar: 0.8, sodium: 280}
+    aliases: [kuzhi paniyaram, appe, guliyappa, paddu]
+    portions: [[1 piece, 20], [6 pieces, 120, main]]
+    prep: fried
+    rank: 40
+  - name: Dabeli
+    n: {kcal: 230, protein: 5.5, carbs: 33, fat: 8.5, fiber: 3.0, sugar: 6.0, sodium: 420}
+    aliases: [kutchi dabeli, double roti]
+    portions: [[1 dabeli, 120, main]]
+    prep: other
+    rank: 40
+  - name: Sev puri
+    n: {kcal: 290, protein: 6.0, carbs: 38, fat: 12.5, fiber: 3.5, sugar: 5.0, sodium: 480}
+    aliases: [sev poori, sev batata puri]
+    portions: [[1 plate (6), 120, main]]
+    prep: other
+    rank: 40
+  - name: Papdi chaat
+    n: {kcal: 220, protein: 6.0, carbs: 30, fat: 8.5, fiber: 3.0, sugar: 7.0, sodium: 450}
+    aliases: [papri chaat, papdi chat, dahi papdi chaat]
+    portions: [[1 plate, 150, main]]
+    prep: other
+    rank: 45
+  - name: Patrode
+    n: {kcal: 180, protein: 5.0, carbs: 25, fat: 6.8, fiber: 4.0, sugar: 3.0, sodium: 320}
+    aliases: [patra, alu vadi, pathrode]
+    portions: [[2 pieces, 100, main]]
+    prep: fried
+    rank: 30
+  - name: Veg momos (steamed)
+    n: {kcal: 165, protein: 5.5, carbs: 26, fat: 4.2, fiber: 2.0, sugar: 1.5, sodium: 380}
+    aliases: [momos, momo, veg momo, dumplings, dim sum]
+    portions: [[1 piece, 25], [6 pieces, 150, main]]
+    prep: steamed
+    rank: 55
+  - name: Thukpa
+    n: {kcal: 85, protein: 4.0, carbs: 12, fat: 2.3, fiber: 1.2, sugar: 1.0, sodium: 380}
+    aliases: [thukpa soup, noodle soup tibetan]
+    portions: [[1 bowl, 350, main]]
+    prep: boiled
+    rank: 35
+  - name: Masala papad
+    n: {kcal: 260, protein: 12.0, carbs: 32, fat: 9.0, fiber: 6.0, sugar: 2.0, sodium: 900}
+    aliases: [papad masala, masala papadum]
+    portions: [[1 papad, 30, main]]
+    prep: roasted
+    rank: 40
+  - name: Chivda (poha namkeen)
+    n: {kcal: 470, protein: 9.0, carbs: 55, fat: 24, fiber: 3.0, sugar: 4.0, sodium: 650}
+    aliases: [chivda, chiwda, poha chivda, mixture]
+    portions: [[1 small bowl, 40, main]]
+    prep: fried
+    rank: 40
+  - name: Balushahi
+    n: {kcal: 450, protein: 4.5, carbs: 55, fat: 23.5, fiber: 1.0, sugar: 30, sodium: 60}
+    aliases: [badusha, balusahi]
+    portions: [[1 piece, 50, main]]
+    prep: fried
+    rank: 35
+  - name: Ghevar
+    n: {kcal: 420, protein: 5.0, carbs: 52, fat: 21.5, fiber: 0.8, sugar: 28, sodium: 40}
+    aliases: [malai ghevar]
+    portions: [[1 piece, 80, main]]
+    prep: fried
+    rank: 30
+  - name: Gujiya
+    n: {kcal: 420, protein: 6.5, carbs: 48, fat: 22.5, fiber: 2.0, sugar: 25, sodium: 40}
+    aliases: [gujhia, karanji, pedakiya]
+    portions: [[1 piece, 50, main]]
+    prep: fried
+    rank: 35
+  - name: Modak (steamed)
+    n: {kcal: 230, protein: 3.0, carbs: 38, fat: 7.5, fiber: 2.5, sugar: 18, sodium: 20}
+    aliases: [modak, ukadiche modak, kozhukattai]
+    portions: [[1 piece, 60, main]]
+    prep: steamed
+    rank: 35
+  - name: Falooda
+    n: {kcal: 160, protein: 3.8, carbs: 25, fat: 5.0, fiber: 0.5, sugar: 20, sodium: 60}
+    aliases: [faluda, kulfi falooda, royal falooda]
+    portions: [[1 glass, 250, main]]
+    prep: other
+    rank: 35
+
 combos:
+  - name: Poori bhaji
+    aliases: [puri bhaji, poori aloo, puri sabzi, poori sabzi]
+    items: [["Poori", 70, 2 poori], ["Aloo sabzi (dry)", 150, 1 katori]]
+  - name: Misal pav
+    aliases: [misal pao]
+    items: [["Misal", 200, 1 bowl], ["Pav", 80, 2 pav]]
   - name: Rajma chawal
     aliases: [rajma rice, rajma chawal plate]
     items: [["Rajma (kidney bean curry)", 150, 1 katori], ["Rice, plain (boiled chawal)", 200, 1 plate]]

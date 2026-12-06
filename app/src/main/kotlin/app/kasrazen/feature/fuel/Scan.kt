@@ -14,14 +14,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import app.kasrazen.data.fuel.ai.ModelStore
 import app.kasrazen.data.fuel.ai.VisionError
 import app.kasrazen.data.fuel.ai.prepareForModel
 import app.kasrazen.data.fuel.ai.wholeCode
 import app.kasrazen.fuel.SeenItem
 import app.kasrazen.fuel.Item
 import app.kasrazen.fuel.Route
-import app.kasrazen.fuel.ScaleHint
 import java.io.File
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -99,7 +97,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
     val fm = model.fuel
     var granted by remember { mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
-    var mode by remember { mutableStateOf(if (fm.device.lite) Mode.BARCODE else Mode.PHOTO) }
+    var mode by remember { mutableStateOf(Mode.PHOTO) }
     var code by remember { mutableStateOf<String?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
     var read by remember { mutableStateOf<Label.Read?>(null) }
@@ -111,14 +109,10 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
     var stage by remember { mutableStateOf<String?>(null) }
     var seenSoFar by remember { mutableStateOf<List<SeenItem>>(emptyList()) }
     var notFood by remember { mutableStateOf(false) }
-    val modelState by fm.models.state.collectAsState()
-    val phase by fm.vision.phase.collectAsState()
     val scope = rememberCoroutineScope()
     val f = feel
-    val photoReady = mode == Mode.PHOTO && !fm.device.lite && modelState is ModelStore.State.Ready
-
-    // Warm the model while the shot is framed: loading takes a few seconds, reading the plate a few more.
-    LaunchedEffect(photoReady) { if (photoReady) fm.vision.preload() }
+    // The recognizer ships in the app; Gemini (the user's key) reads the plates it isn't sure of.
+    val photoReady = mode == Mode.PHOTO && (fm.dishes != null || fm.keys.ready)
 
     fun onBarcode(c: String) {
         if (busy || read != null) return
@@ -137,18 +131,16 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
         }
     }
 
-    /** Vision model → database. Runs after the router said "plate", or when the user insists it is food. */
+    /** Recognizer (then Gemini, if on) → database. Runs after the router said "plate", or when the user insists it is food. */
     suspend fun readPlate(b: Bitmap) {
         try {
             val file = prepareForModel(b, File(ctx.cacheDir, "plate.jpg"))
             stage = "Reading your plate"
             seenSoFar = emptyList()
-            val g = fm.readPlate(file, ScaleHint.Anchors) { seenSoFar = it }
-            if (g.items.isEmpty()) {
-                note = if (g.unmatched.isEmpty()) "Couldn't make out any food. Try again closer, from above, in good light."
-                else "Saw ${g.unmatched.joinToString()}, but couldn't match it. Search for it instead."
-                photo = null
-            } else { f?.restDone(); onPlate(g.items, null, g.unmatched) }
+            val g = fm.readPlate(file, b) { seenSoFar = it }
+            // Even an empty reading opens the plate: the user can say what it is in the "What's wrong?" box.
+            if (g.items.isNotEmpty()) f?.restDone()
+            onPlate(g.items, null, g.unmatched)
         } catch (e: VisionError) {
             note = e.message; photo = null
         } catch (e: Exception) {
@@ -213,13 +205,11 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
         }
         Gap(Kz.s3)
         if (!granted) {
-            Txt("Kasrazen needs the camera for plates, barcodes and labels. Nothing leaves your phone.", Kz.type.body)
+            Txt("Kasrazen needs the camera for plates, barcodes and labels. Photos stay on your phone unless you turn on precise reading.", Kz.type.body)
             Gap(Kz.s3)
             KeyButton("Allow camera", { ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth(), accent = Kz.colors.push)
             return@Page
         }
-        if (mode == Mode.PHOTO && fm.device.lite) { LiteNote(fm.device); return@Page }
-        if (mode == Mode.PHOTO && modelState !is ModelStore.State.Ready) { ModelCard(fm.models, modelState, fm.device); return@Page }
         val shape = RoundedCornerShape(Kz.radius)
         Box(Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(shape).border(1.dp, Kz.colors.ink.copy(alpha = 0.2f), shape).background(Color.Black)) {
             // The camera stops while a photo is frozen on screen: on a 4-core phone the live preview was taking CPU
@@ -231,12 +221,17 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
             if (shot != null) Image(shot.asImageBitmap(), "Your photo", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             if (mode != Mode.PHOTO) Box(Modifier.align(Alignment.Center).fillMaxWidth(if (mode == Mode.BARCODE) 0.75f else 0.88f).aspectRatio(if (mode == Mode.BARCODE) 2.2f else 0.8f)
                 .border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(12.dp)))
-            stage?.let { s -> Reading(s, phase, seenSoFar, Modifier.align(Alignment.BottomCenter)) }
+            stage?.let { s -> Reading(s, seenSoFar, Modifier.align(Alignment.BottomCenter)) }
         }
         note?.let { Gap(Kz.s3); Txt(it, Kz.type.body, color = Kz.colors.inkSoft) }
         if (mode == Mode.PHOTO && photo == null && note == null) {
             Gap(Kz.s3)
             Txt("From above, the whole plate in frame. A spoon or your hand in the shot helps judge size.", Kz.type.body, color = Kz.colors.inkSoft)
+            if (!fm.keys.enabled) {
+                Gap(Kz.s3)
+                Txt("Read on this phone in under a second. For plates it isn't sure of, turn on precise reading (Gemini, your own key) in You.",
+                    Kz.type.body, color = Kz.colors.inkSoft)
+            }
         }
     }
 

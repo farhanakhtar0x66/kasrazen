@@ -83,7 +83,60 @@ class Diary private constructor(private val conn: SQLiteConnection) {
             id INTEGER PRIMARY KEY, name TEXT NOT NULL, kcal REAL NOT NULL, protein REAL NOT NULL, carbs REAL NOT NULL, fat REAL NOT NULL,
             fiber REAL NOT NULL, serving_g REAL, barcode TEXT, created_at INTEGER NOT NULL)""")
         conn.execSQL("CREATE INDEX IF NOT EXISTS custom_barcode ON custom_food(barcode)")
+        // What the photo reader said and what the user changed it to. Used on this phone to stop repeating a mistake
+        // (see [learned]), and exported by the user (opt-in) to retrain the recognizer.
+        conn.execSQL("""CREATE TABLE IF NOT EXISTS correction (
+            id INTEGER PRIMARY KEY, at INTEGER NOT NULL, photo TEXT, said TEXT, right_food INTEGER, right_name TEXT,
+            words TEXT, reader TEXT NOT NULL)""")
     }
+
+    /** One fix: the reader [said] a food (null when it missed one), the user made it [rightName] (null when removed). */
+    suspend fun correct(photo: String?, said: String?, rightFood: Long?, rightName: String?, words: String?, reader: String) = withContext(io) {
+        exec("INSERT INTO correction (at, photo, said, right_food, right_name, words, reader) VALUES (?, ?, ?, ?, ?, ?, ?)") {
+            bindLong(1, System.currentTimeMillis())
+            photo?.let { bindText(2, it) } ?: bindNull(2)
+            said?.let { bindText(3, it) } ?: bindNull(3)
+            rightFood?.let { bindLong(4, it) } ?: bindNull(4)
+            rightName?.let { bindText(5, it) } ?: bindNull(5)
+            words?.let { bindText(6, it) } ?: bindNull(6)
+            bindText(7, reader)
+        }
+    }
+
+    /**
+     * Mistakes the recognizer keeps making on this phone: a food it named that the user changed to the same thing at
+     * least twice, and in at least two of three fixes of that food. said → the foods (and grams) it became.
+     */
+    suspend fun learned(): Map<String, List<Pair<String, Double>>> = withContext(io) {
+        val counts = HashMap<String, HashMap<String, Int>>()
+        query("SELECT said, right_name FROM correction WHERE reader = 'recognizer' AND said IS NOT NULL AND right_name IS NOT NULL") {
+            counts.getOrPut(it.getText(0)) { HashMap() }.merge(it.getText(1), 1, Int::plus)
+        }
+        counts.mapNotNull { (said, to) ->
+            val (best, n) = to.maxBy { it.value }
+            if (n < 2 || n * 3 < to.values.sum() * 2) return@mapNotNull null
+            // "Rajma (kidney bean curry)|150;Rice, plain (boiled chawal)|200" (older rows: a bare name)
+            val foods = best.split(';').mapNotNull { part ->
+                val name = part.substringBeforeLast('|', part).trim()
+                val g = part.substringAfterLast('|', "").toDoubleOrNull() ?: 0.0
+                (name to g).takeIf { name.isNotEmpty() && name != said && g > 0 }
+            }
+            if (foods.isEmpty()) null else said to foods
+        }.toMap()
+    }
+
+    @Serializable
+    data class Fix(val at: Long, val photo: String?, val said: String?, val rightFood: Long?, val rightName: String?, val words: String?, val reader: String)
+
+    suspend fun corrections(): List<Fix> = withContext(io) {
+        buildList {
+            query("SELECT at, photo, said, right_food, right_name, words, reader FROM correction ORDER BY at") {
+                add(Fix(it.getLong(0), it.textOrNull(1), it.textOrNull(2), if (it.isNull(3)) null else it.getLong(3), it.textOrNull(4), it.textOrNull(5), it.getText(6)))
+            }
+        }
+    }
+
+    private fun SQLiteStatement.textOrNull(i: Int) = if (isNull(i)) null else getText(i)
 
     suspend fun day(day: Long): List<Entry> = withContext(io) { entries("WHERE day = ? ORDER BY at", day) }
 

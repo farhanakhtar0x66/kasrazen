@@ -1,5 +1,8 @@
 package app.kasrazen.feature.fuel
 
+import app.kasrazen.fuel.CloudError
+import app.kasrazen.fuel.OilLevel
+import app.kasrazen.fuel.Fat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -85,6 +88,7 @@ fun LogFlow(model: AppModel, start: LogStart, onClose: () -> Unit) {
     val plate = remember { mutableStateListOf<Item>().apply { if (start is LogStart.Plate) addAll(start.items) } }
     var title by remember { mutableStateOf((start as? LogStart.Plate)?.title) }
     var notice by remember { mutableStateOf<String?>(null) }
+    var fromPhoto by remember { mutableStateOf(false) }
     var step by remember { mutableStateOf(when (start) { LogStart.Scan -> Step.SCAN; is LogStart.Plate -> Step.CONFIRM; else -> Step.SEARCH }) }
     val back = { if (step != Step.CONFIRM && plate.isNotEmpty()) step = Step.CONFIRM else onClose() }
     BackHandler { back() }
@@ -99,10 +103,15 @@ fun LogFlow(model: AppModel, start: LogStart, onClose: () -> Unit) {
             Step.SCAN -> Scan(model, onClose = back,
                 onFood = { f -> add(listOf(Item(f, f.mainPortion.grams, source = Source.BARCODE, trust = Trust.EXACT, portionLabel = f.mainPortion.label))) },
                 onPlate = { items, name, missed ->
-                    notice = missed.takeIf { it.isNotEmpty() }?.let { "Also saw ${it.joinToString()}, but couldn't match it. Add it with the button below." }
+                    fromPhoto = true
+                    notice = when {
+                        items.isEmpty() && missed.isEmpty() -> "Couldn't tell what's on this plate. Say what it is below, or add it from search."
+                        missed.isNotEmpty() -> "Also saw ${missed.joinToString()}, but couldn't match it. Add it with the button below."
+                        else -> null
+                    }
                     add(items, name)
                 })
-            Step.CONFIRM -> ConfirmStep(model, plate, title, notice, onAddMore = { notice = null; step = Step.SEARCH }, onClose = onClose)
+            Step.CONFIRM -> ConfirmStep(model, plate, title, notice, fromPhoto, onAddMore = { notice = null; step = Step.SEARCH }, onClose = onClose)
         }
     }
 }
@@ -215,12 +224,55 @@ private fun packName(p: String) = when (p) {
 // ---------------------------------------------------------------- Confirm
 
 @Composable
-private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String?, notice: String?, onAddMore: () -> Unit, onClose: () -> Unit) {
+private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String?, notice: String?, fromPhoto: Boolean, onAddMore: () -> Unit, onClose: () -> Unit) {
     val fm = model.fuel
     var meal by remember { mutableStateOf(Meal.at()) }
-    val total = Nutrients.sum(plate.map { it.nutrients })
+    // A photo's plate: what the reader said (to learn from the user's changes), how oily it was, the user's words.
+    val read = remember { plate.toList() }
+    var oil by remember { mutableStateOf(Fat.guess(plate.map { it.hiddenFat })) }
+    var words by remember { mutableStateOf("") }
+    var said by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var fixNote by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val withOil = Fat.apply(plate, oil)
+    val total = Nutrients.sum(withOil.map { it.nutrients })
     val f = feel
-    Page(bottom = {
+    fun swap(items: List<Item>) { plate.clear(); plate.addAll(items) }
+
+    /** The user's words first fix the plate from the database; whatever they name that isn't found goes to Gemini. */
+    fun fix() {
+        val text = words.trim().takeIf { it.isNotEmpty() } ?: return
+        busy = true; fixNote = null
+        scope.launch {
+            try {
+                said = listOfNotNull(said, text).joinToString("; ")
+                val r = fm.applyWords(text, plate.toList())
+                swap(r.items)
+                if (r.unknown.isNotEmpty()) {
+                    if (fm.keys.ready) {
+                        val g = fm.askGemini(plate.toList(), correction = text)
+                        if (g.items.isNotEmpty()) swap(g.items)
+                        fixNote = g.unmatched.takeIf { it.isNotEmpty() }?.let { "Gemini also saw ${it.joinToString()}, which isn't in the food list. Add it with the button below." }
+                    } else fixNote = "Couldn't find ${r.unknown.joinToString()} in the food list. Add it with the button below, or turn on precise reading in You."
+                }
+                words = ""
+                f?.tick(0.5f)
+            } catch (e: CloudError) { fixNote = e.message } finally { busy = false }
+        }
+    }
+
+    fun secondOpinion() {
+        busy = true; fixNote = null
+        scope.launch {
+            try {
+                val g = fm.askGemini(plate.toList(), correction = words.trim().ifEmpty { null })
+                if (g.items.isNotEmpty()) { swap(g.items); oil = Fat.guess(g.items.map { it.hiddenFat }) } else fixNote = "Gemini didn't see any food."
+                f?.tick(0.5f)
+            } catch (e: CloudError) { fixNote = e.message } finally { busy = false }
+        }
+    }
+    Page(hideBottomWhileTyping = true, bottom = {
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Label("Plate")
@@ -232,29 +284,64 @@ private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
             Meal.entries.forEach { m -> Box(Modifier.clickable { f?.tick(0.3f); meal = m }) { Chip(m.title, accent = if (m == meal) Kz.colors.ink.copy(alpha = 0.85f) else null) } }
         }
-        KeyButton("Log ${total.kcal.roundToInt()} kcal", { fm.log(plate.toList(), meal, title); f?.restDone(); onClose() }, Modifier.fillMaxWidth(),
+        KeyButton("Log ${total.kcal.roundToInt()} kcal", {
+            if (fromPhoto) fm.learn(read, plate.toList(), said)
+            fm.log(withOil, meal, title); f?.restDone(); onClose()
+        }, Modifier.fillMaxWidth(),
             accent = Kz.colors.push, height = 64.dp, icon = Ico.CHECK, enabled = plate.isNotEmpty())
     }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconAction(Ico.CLOSE, "Discard this plate", onClose)
             Column(Modifier.weight(1f).padding(start = Kz.s2)) {
                 Label("Check it")
-                Txt(title ?: if (plate.size == 1) plate[0].food.name else "${plate.size} items", Kz.type.title, maxLines = 1)
+                Txt(title ?: when (plate.size) { 0 -> "Your plate"; 1 -> plate[0].food.name; else -> "${plate.size} items" }, Kz.type.title, maxLines = 1)
             }
         }
         Gap(Kz.s3)
-        if (plate.any { it.source == Source.PHOTO || it.source == Source.FALLBACK }) {
-            val secs = (fm.vision.lastReadMs + 500) / 1000
-            Txt((if (secs > 0) "Read from your photo in $secs s. " else "Read from your photo. ") + "Check the amounts: the calories come from the food database.",
-                Kz.type.body, color = Kz.colors.inkSoft)
+        if (fromPhoto) {
+            val ms = fm.lastReadMs
+            val took = when { ms <= 0 -> ""; ms < 10_000 -> " in %.1f s".format(ms / 1000.0); else -> " in ${(ms + 500) / 1000} s" }
+            // The recognizer gives typical portions; Gemini estimates them. Either way the user checks grams.
+            val who = if (fm.readBy == FuelModel.Reader.GEMINI) "Read by Gemini$took. Check the amounts." else "Read on this phone$took. Typical portions: change them to match your plate."
+            Txt(who, Kz.type.body, color = Kz.colors.inkSoft)
+            fm.readNote?.let { Gap(Kz.s1); Txt(it, Kz.type.body, color = Kz.colors.pull) }
             Gap(Kz.s3)
         }
         notice?.let { Txt(it, Kz.type.body, color = Kz.colors.pull); Gap(Kz.s3) }
         plate.forEachIndexed { i, item ->
-            ItemCard(item, onChange = { plate[i] = it }, onRemove = { plate.removeAt(i) })
+            ItemCard(withOil.getOrElse(i) { item }, onChange = { plate[i] = it.copy(addons = it.addons.filterNot { a -> a.label.startsWith("Oil: ") }) },
+                onRemove = { plate.removeAt(i) })
             Gap(Kz.s3)
         }
         TextAction("+ Add another food", onAddMore)
+        if (plate.any { Fat.cooked(it.food) }) {
+            Gap(Kz.s4)
+            Label("Cooking oil")
+            Gap(Kz.s2)
+            Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
+                OilLevel.entries.forEach { lv -> Box(Modifier.clickable { f?.tick(0.3f); oil = lv }) { Chip(lv.label, accent = if (lv == oil) Kz.colors.push else null) } }
+            }
+            Gap(Kz.s1)
+            Txt(when (oil) {
+                OilLevel.LIGHT -> "Less oil than home cooking: about half."
+                OilLevel.HOME -> "Home cooking, as the recipes assume."
+                OilLevel.RICH -> "Restaurant or dhaba: about twice the oil, ghee or butter."
+            }, Kz.type.body, color = Kz.colors.inkSoft)
+        }
+        if (fromPhoto) {
+            Gap(Kz.s5)
+            Label("What's wrong?")
+            Gap(Kz.s1)
+            Field("e.g. it's rajma not dal, 2 rotis, add curd", words, { words = it }, number = false)
+            Gap(Kz.s2)
+            Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
+                KeyButton(if (busy) "Fixing…" else "Fix it", ::fix, Modifier.weight(1f), height = 48.dp, enabled = !busy && words.isNotBlank())
+                if (fm.keys.enabled) KeyButton("Ask Gemini", ::secondOpinion, Modifier.weight(1f), height = 48.dp, enabled = !busy)
+            }
+            fixNote?.let { Gap(Kz.s2); Txt(it, Kz.type.body, color = Kz.colors.pull) }
+            Gap(Kz.s2)
+            Txt("Your fixes teach Kasrazen: the same mistake on this phone gets corrected next time.", Kz.type.body, color = Kz.colors.inkSoft)
+        }
     }
 }
 
