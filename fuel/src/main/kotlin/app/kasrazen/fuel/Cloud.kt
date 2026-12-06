@@ -167,11 +167,30 @@ object Cloud {
         return Vision.clean(Seen(items.joinToString(" + ") { it.term }, items))
     }
 
+    /**
+     * A pasted key with what pasting drags along removed: spaces and line breaks (also inside it), invisible
+     * characters, quotes, and a "GEMINI_API_KEY=" or "API key:" label in front.
+     */
+    fun cleanKey(raw: String): String {
+        val s = raw.replace(Regex("[\\s\u200B-\u200D\u2060\uFEFF]"), "")
+            .replace(Regex("^(?i)[a-z_\\-]*key[a-z_\\-]*[:=]"), "")
+        return s.filter { (it.code < 128 && it.isLetterOrDigit()) || it in "._-" }
+    }
+
+    /** Why a pasted key can't be right, before asking Google: the masked copy from a key list, or far too short. */
+    fun keyProblem(raw: String): String? = when {
+        "…" in raw || "..." in raw || "•" in raw || "*" in raw -> "That's the shortened key from the list. In AI Studio, tap the copy button next to the key."
+        cleanKey(raw).length < 30 -> "That's too short for a key. Copy the whole key from AI Studio."
+        else -> null
+    }
+
     /** API errors in plain words; the API's own message goes to the log, not the screen. */
     fun explain(code: Int, body: String): String = when (code) {
         400 -> if ("API_KEY" in body || "API key" in body) "Gemini didn't accept the key. Check it in You → Photo reading."
                else "Gemini couldn't read this photo. The phone's reading is kept."
-        401 -> if ("ACCESS_TOKEN_TYPE_UNSUPPORTED" in body) "Google refuses this kind of key (it starts with \"AQ.\") for apps. Create a key that starts with \"AIza\" in Google Cloud → Credentials, and paste that."
+        // Google answers 401 ACCESS_TOKEN_TYPE_UNSUPPORTED when the text isn't a whole key (cut short, or the
+        // shortened copy from AI Studio's list). "AQ." and "AIza" keys both work.
+        401 -> if ("ACCESS_TOKEN_TYPE_UNSUPPORTED" in body) "That isn't the whole key. In AI Studio, tap the copy button next to the key and paste it again."
                else "Gemini didn't accept the key. Check it in You → Photo reading."
         403 -> "Gemini didn't accept the key. Check it in You → Photo reading."
         404 -> "This Gemini model isn't available to your key."

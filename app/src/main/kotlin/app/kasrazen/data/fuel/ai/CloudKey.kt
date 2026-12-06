@@ -24,7 +24,7 @@ class CloudKey(ctx: Context) {
     private val prefs = ctx.getSharedPreferences("fuel_cloud", Context.MODE_PRIVATE)
 
     /** The key to use: the one pasted in settings, else the developer's debug key. Null when there's none. */
-    fun get(): String? = own() ?: BuildConfig.DEV_GEMINI_KEY.takeIf { it.isNotBlank() }
+    fun get(): String? = own()?.let(app.kasrazen.fuel.Cloud::cleanKey) ?: BuildConfig.DEV_GEMINI_KEY.takeIf { it.isNotBlank() }
 
     /** A key was pasted in settings (as opposed to only the developer's debug key). */
     val hasOwn: Boolean get() = prefs.contains("key")
@@ -32,7 +32,7 @@ class CloudKey(ctx: Context) {
 
     fun set(key: String) {
         val c = Cipher.getInstance(AES).apply { init(Cipher.ENCRYPT_MODE, secret()) }
-        val sealed = c.doFinal(key.trim().toByteArray())
+        val sealed = c.doFinal(app.kasrazen.fuel.Cloud.cleanKey(key).toByteArray())
         prefs.edit { putString("key", b64(sealed)); putString("iv", b64(c.iv)) }
     }
 

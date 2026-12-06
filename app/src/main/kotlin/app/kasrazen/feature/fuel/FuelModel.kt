@@ -284,6 +284,8 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
 
     suspend fun search(q: String) = db().search(q)
 
+    suspend fun named(name: String): Food? = db().named(name)
+
     suspend fun food(id: Long): Food? = if (id >= Diary.CUSTOM) diary().custom(id) else db().get(id)
 
     /** Packaged food by barcode: the shipped Open Food Facts pack first, then foods the user saved from a label. */

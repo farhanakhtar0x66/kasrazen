@@ -99,4 +99,24 @@ class CloudTest {
         assertContains(p, "Do not calculate calories")
         assertContains(Cloud.prompt(emptyList(), null, Dishware(), menu = listOf("Ghee", "Dahi (curd, whole milk)")), "exact database names when one fits; otherwise a plain common name: Ghee; Dahi (curd, whole milk).")
     }
+
+    @Test fun pastedKeysAreCleaned() {
+        val k = "AQ." + "x".repeat(50)   // a made-up key of the newer shape
+        assertEquals(k, Cloud.cleanKey(k))
+        assertEquals(k, Cloud.cleanKey("  \"$k\"\n"))
+        assertEquals(k, Cloud.cleanKey(k.substring(0, 20) + "\n" + k.substring(20)))   // broken across two lines
+        assertEquals(k, Cloud.cleanKey("GEMINI_API_KEY=$k"))
+        assertEquals(k, Cloud.cleanKey("API key: $k"))
+        assertEquals(k, Cloud.cleanKey("\u200B$k\uFEFF"))
+        val old = "AIza" + "y".repeat(35)
+        assertEquals(old, Cloud.cleanKey(" $old "))
+    }
+
+    @Test fun shortenedOrPartialKeysAreCaught() {
+        kotlin.test.assertNotNull(Cloud.keyProblem("...xYz9"))
+        kotlin.test.assertNotNull(Cloud.keyProblem("AQ.Ab8R…xYz9"))
+        kotlin.test.assertNotNull(Cloud.keyProblem("AQ.Ab8RN6"))
+        kotlin.test.assertNull(Cloud.keyProblem("AQ." + "x".repeat(50)))
+        assertContains(Cloud.explain(401, "ACCESS_TOKEN_TYPE_UNSUPPORTED"), "copy button")
+    }
 }

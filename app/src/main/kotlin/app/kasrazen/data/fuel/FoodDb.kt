@@ -154,6 +154,13 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
 
     suspend fun get(id: Long): Food? = withContext(io) { food(id) }
 
+    /** The food with exactly this name (any case), the highest-ranked if names repeat. */
+    suspend fun named(name: String): Food? = withContext(io) {
+        var id: Long? = null
+        query("SELECT id FROM food WHERE name = ? COLLATE NOCASE ORDER BY rank DESC LIMIT 1", { bindText(1, name) }) { id = it.getLong(0) }
+        id?.let { food(it) }
+    }
+
     suspend fun barcode(code: String): Food? = withContext(io) {
         var id: Long? = null
         query("SELECT food FROM barcode WHERE code = ?", { bindText(1, code) }) { id = it.getLong(0) }
@@ -209,7 +216,7 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
             "indian", "style", "garnish", "side", "small", "large", "bowl", "serving", "portion", "hot", "warm")
 
         /** Bump with every rebuilt foods.db so phones copy the new one over. */
-        private const val VERSION = "2026.12.06-1"
+        private const val VERSION = "2026.12.06-2"
 
         fun open(context: Context): FoodDb {
             val dir = File(context.filesDir, "fuel").apply { mkdirs() }

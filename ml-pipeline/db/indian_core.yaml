@@ -310,6 +310,11 @@ foods:
     aliases: [low fat paneer, skim paneer, toned milk paneer]
     portions: [[100 g, 100, main]]
     rank: 50
+  - name: Soya chunks (dry)
+    n: {kcal: 345, protein: 52.0, carbs: 33.0, fat: 0.5, fiber: 13.0, sugar: 3.0, sodium: 20}
+    aliases: [soya chunks, soyabean chunks, soybean chunks, nutrela, meal maker, soya badi, soya bari, soya nuggets, soya, soyabean]
+    portions: [[1 handful dry (25 g), 25], [1 katori dry (50 g), 50, main]]
+    rank: 80
   - name: Milk, whole (full cream)
     from: {pack: usda_sr, name: "Milk, whole, 3.25% milkfat, with added vitamin D"}
     aliases: [doodh, full cream milk, whole milk, milk]

@@ -81,7 +81,10 @@ internal fun PhotoSettings(model: AppModel) {
         when {
             hasOwn -> Label("Key saved")
             keys.hasBuildKey -> Label("Developer key")
-            else -> TextAction("Get a free key", {
+            else -> null
+        }
+        if (!hasOwn || keyNote?.let { it != "Saved. Working." && it != "Working." && it != "Removed." } == true) {
+            TextAction("Get a free key", {
                 ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             })
         }
@@ -89,9 +92,18 @@ internal fun PhotoSettings(model: AppModel) {
         Field(if (hasOwn) "New key" else "API key", keyText, { keyText = it }, number = false)
         Gap(Kz.s2)
         Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
+            // Save cleans what pasting drags along, refuses the shortened copy from AI Studio's list,
+            // then asks Google straight away so a bad key shows up here, not at the next plate.
             KeyButton("Save", {
-                keys.set(keyText); keyText = ""; hasOwn = true; keyNote = "Saved."
-            }, Modifier.weight(1f), height = 48.dp, enabled = keyText.trim().length >= 20)
+                val problem = app.kasrazen.fuel.Cloud.keyProblem(keyText)
+                if (problem != null) keyNote = problem
+                else {
+                    keys.set(keyText); keyText = ""; hasOwn = true; testing = true; keyNote = null
+                    scope.launch {
+                        keyNote = try { fm.testCloud(); "Saved. Working." } catch (e: CloudError) { e.message } finally { testing = false }
+                    }
+                }
+            }, Modifier.weight(1f), height = 48.dp, enabled = keyText.isNotBlank() && !testing)
             KeyButton(if (testing) "Testing…" else "Test", {
                 testing = true; keyNote = null
                 scope.launch {
