@@ -100,7 +100,8 @@ internal fun PhotoSettings(model: AppModel) {
                 else {
                     keys.set(keyText); keyText = ""; hasOwn = true; testing = true; keyNote = null
                     scope.launch {
-                        keyNote = try { fm.testCloud(); "Saved. Working." } catch (e: CloudError) { e.message } finally { testing = false }
+                        // On failure, the saved key's length (never its characters) to compare with AI Studio's.
+                        keyNote = try { fm.testCloud(); "Saved. Working." } catch (e: CloudError) { "${e.message} Saved key: ${keys.get()?.length ?: 0} characters." } finally { testing = false }
                     }
                 }
             }, Modifier.weight(1f), height = 48.dp, enabled = keyText.isNotBlank() && !testing)

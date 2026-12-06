@@ -188,9 +188,9 @@ object Cloud {
     fun explain(code: Int, body: String): String = when (code) {
         400 -> if ("API_KEY" in body || "API key" in body) "Gemini didn't accept the key. Check it in You → Photo reading."
                else "Gemini couldn't read this photo. The phone's reading is kept."
-        // Google answers 401 ACCESS_TOKEN_TYPE_UNSUPPORTED when the text isn't a whole key (cut short, or the
-        // shortened copy from AI Studio's list). "AQ." and "AIza" keys both work.
-        401 -> if ("ACCESS_TOKEN_TYPE_UNSUPPORTED" in body) "That isn't the whole key. In AI Studio, tap the copy button next to the key and paste it again."
+        // Google answers 401 ACCESS_TOKEN_TYPE_UNSUPPORTED for any "AQ." text it can't accept: cut short, mistyped,
+        // deleted, or not a key at all. Whole "AQ." and "AIza" keys both work.
+        401 -> if ("ACCESS_TOKEN_TYPE_UNSUPPORTED" in body) "Google didn't accept this key. Make a new key in AI Studio, copy it with its copy button, and paste it here."
                else "Gemini didn't accept the key. Check it in You → Photo reading."
         403 -> "Gemini didn't accept the key. Check it in You → Photo reading."
         404 -> "This Gemini model isn't available to your key."

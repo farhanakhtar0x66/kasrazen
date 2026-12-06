@@ -117,6 +117,6 @@ class CloudTest {
         kotlin.test.assertNotNull(Cloud.keyProblem("AQ.Ab8R…xYz9"))
         kotlin.test.assertNotNull(Cloud.keyProblem("AQ.Ab8RN6"))
         kotlin.test.assertNull(Cloud.keyProblem("AQ." + "x".repeat(50)))
-        assertContains(Cloud.explain(401, "ACCESS_TOKEN_TYPE_UNSUPPORTED"), "copy button")
+        assertContains(Cloud.explain(401, "ACCESS_TOKEN_TYPE_UNSUPPORTED"), "new key")
     }
 }
