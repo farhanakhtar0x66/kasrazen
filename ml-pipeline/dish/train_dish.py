@@ -85,13 +85,25 @@ def build(cfg: dict) -> list[dict]:
                 # Several photos (and angles) of one weighed portion share a split: "<class>_<size>_RGB_…".
                 ent = p.stem.split("_RGB")[0]
                 add(p, i, "fpb:" + ent, "fpb")
+    # Real home plates the app exported (dataset/fetch_dish_data.py fixes): several classes each, labelled by what the
+    # user logged or, failing that, what Gemini said. Never capped: they're the photos most like the phone's.
+    key_idx = {k: i for i, k in enumerate(keys)}
+    for lab in sorted((root / "fixes").glob("*/labels.jsonl")) if (root / "fixes").exists() else []:
+        for line in lab.read_text().splitlines():
+            r = json.loads(line)
+            cls = [key_idx[k] for k in r["classes"] if k in key_idx]
+            p = root / r["image"]
+            if cls and p.exists():
+                ent = "home:" + p.name
+                rows.append({"image": str(p.relative_to(root)), "cls": cls[0], "classes": cls, "entity": ent, "source": "home",
+                             "split": split_of(ent, d["val_frac"], d["test_frac"])})
     # Cap each class's training photos, so Khana's ~1,600 a dish don't drown the classes Commons fills.
     rng = random.Random(cfg["train"]["seed"])
     rng.shuffle(rows)
     seen: Counter = Counter()
     kept = []
     for r in rows:
-        if r["split"] == "train":
+        if r["split"] == "train" and r["source"] != "home":
             if seen[r["cls"]] >= d["per_class_max"]:
                 continue
             seen[r["cls"]] += 1
@@ -179,7 +191,7 @@ class Photos(torch.utils.data.Dataset):
     def __getitem__(self, i):
         rng = random.Random(torch.initial_seed() * 1000003 + i)
         r = self.rows[i]
-        if rng.random() < self.cp:
+        if r.get("source") != "home" and rng.random() < self.cp:
             pool = [c for c in self.by_cls if c != r["cls"]]
             k = min(rng.choice([2, 3, 3, 4]), len(pool) + 1)
             others = rng.sample(pool, k - 1)
@@ -188,7 +200,7 @@ class Photos(torch.utils.data.Dataset):
             classes = [p["cls"] for p in picks]
         else:
             im = open_rgb(self.root / r["image"], self.size * 2)
-            classes = [r["cls"]]
+            classes = r.get("classes", [r["cls"]])
         x = to_tensor(self._aug()(im), self.size)
         return normalise(x), self.target(classes)
 
@@ -293,8 +305,12 @@ def train(net: DishNet, rows: dict, root: Path, cfg: dict, dev) -> dict:
     size, n = m["image_size"], net.n
     torch.manual_seed(t["seed"]); random.seed(t["seed"])
     ds = Photos(rows["train"], root, n, size, d["composite_p"], t["label_smoothing"], t["seed"])
-    count = Counter(r["cls"] for r in rows["train"])
-    w = [1.0 / count[r["cls"]] for r in rows["train"]]
+    # Every web class is drawn equally often (each sums to weight 1). Real home plates, the photos most like the
+    # phone's, together weigh as much as `home_weight` classes.
+    count = Counter(r["cls"] for r in rows["train"] if r.get("source") != "home")
+    n_home = sum(1 for r in rows["train"] if r.get("source") == "home")
+    home_w = t.get("home_weight", 4.0)
+    w = [home_w / n_home if r.get("source") == "home" else 1.0 / count[r["cls"]] for r in rows["train"]]
     per_epoch = min(len(rows["train"]), t.get("samples_per_epoch", 60000))
     sampler = torch.utils.data.WeightedRandomSampler(w, per_epoch, replacement=True, generator=torch.Generator().manual_seed(t["seed"]))
     tr = torch.utils.data.DataLoader(ds, batch_size=t["batch_size"], sampler=sampler, num_workers=t["workers"],
@@ -335,13 +351,33 @@ def plates_probs(net, rows, plates, root, size, tile, dev, workers):
 def evaluate(net: DishNet, rows: dict, root: Path, cfg: dict, dev) -> dict:
     t, size, tile = cfg["train"], cfg["model"]["image_size"], cfg["infer"]["tiles"]
     keys = [c["key"] for c in cfg["classes"]]
-    vplates = eval_plates(rows["val"], t.get("val_plates", 600), t["seed"])
-    thr = best_threshold(plates_probs(net, rows["val"], vplates, root, size, tile, dev, t["workers"]), vplates, rows["val"])
-    tplates = eval_plates(rows["test"], t.get("test_plates", 1000), t["seed"] + 1)
-    ps = predict(net, EvalSet(rows["test"], root, size), size, tile, dev, t["workers"])
-    pp = plates_probs(net, rows["test"], tplates, root, size, tile, dev, t["workers"])
-    return {"threshold": thr, "test_singles": singles_metrics(ps, rows["test"], keys),
-            "test_plates": plate_metrics(pp, tplates, rows["test"], thr)}
+    web = {s: [r for r in rows[s] if r.get("source") != "home"] for s in ("val", "test")}
+    home = {s: [r for r in rows[s] if r.get("source") == "home"] for s in ("val", "test")}
+    vplates = eval_plates(web["val"], t.get("val_plates", 600), t["seed"])
+    thr = best_threshold(plates_probs(net, web["val"], vplates, root, size, tile, dev, t["workers"]), vplates, web["val"])
+    if len(home["val"]) >= t.get("home_min_val", 20):
+        # Enough real plates: tune the threshold on them instead of made-up plates.
+        hp = predict(net, EvalSet(home["val"], root, size), size, tile, dev, t["workers"])
+        thr = max((home_metrics(hp, home["val"], x / 100)["f1"], x / 100) for x in range(15, 90, 2))[1]
+    tplates = eval_plates(web["test"], t.get("test_plates", 1000), t["seed"] + 1)
+    ps = predict(net, EvalSet(web["test"], root, size), size, tile, dev, t["workers"])
+    pp = plates_probs(net, web["test"], tplates, root, size, tile, dev, t["workers"])
+    out = {"threshold": thr, "test_singles": singles_metrics(ps, web["test"], keys),
+           "test_plates": plate_metrics(pp, tplates, web["test"], thr)}
+    if home["test"]:
+        out["test_home"] = home_metrics(predict(net, EvalSet(home["test"], root, size), size, tile, dev, t["workers"]), home["test"], thr)
+    return out
+
+
+def home_metrics(p: torch.Tensor, rows: list[dict], t: float) -> dict:
+    """Real home plates against their labels (logged, else Gemini): micro precision / recall / F1, exact plates."""
+    tp = fp = fn = exact = 0
+    for probs, r in zip(p, rows):
+        truth, pred = set(r["classes"]), set(torch.nonzero(probs >= t).flatten().tolist())
+        tp += len(truth & pred); fp += len(pred - truth); fn += len(truth - pred); exact += truth == pred
+    prec, rec = tp / max(tp + fp, 1), tp / max(tp + fn, 1)
+    return {"n": len(rows), "threshold": round(t, 3), "precision": round(prec, 4), "recall": round(rec, 4),
+            "f1": round(2 * prec * rec / max(prec + rec, 1e-9), 4), "exact_plate": round(exact / max(len(rows), 1), 4)}
 
 
 def save(path: Path, net: DishNet, cfg: dict, report: dict):
@@ -377,6 +413,7 @@ def main():
     keys = [c["key"] for c in cfg["classes"]]
     cnt = {s: Counter(r["cls"] for r in v) for s, v in by.items()}
     print("photos:", {s: len(v) for s, v in by.items()}, "by source:", dict(Counter(r["source"] for r in rows)))
+    # Home plates train and test too: hold the test ones out of the web-only metrics below.
     thin = [(keys[i], cnt["train"][i]) for i in range(len(keys)) if cnt["train"][i] < 60]
     print("classes with < 60 training photos:", thin)
     if a.build_only:

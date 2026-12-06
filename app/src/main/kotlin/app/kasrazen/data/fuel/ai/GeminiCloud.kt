@@ -16,7 +16,12 @@ import java.io.File
  * Gemini Flash-Lite as the plate's second reader, with the user's own key ([CloudKey]). Only the photo, shrunk to
  * [EDGE] px, and the prompt are sent. Errors come back as [app.kasrazen.fuel.CloudError] with words for the screen.
  */
-class GeminiCloud(private val keys: CloudKey, private val client: GeminiClient = GeminiClient({ keys.get() })) {
+class GeminiCloud(
+    private val keys: CloudKey,
+    /** Exact foods.db names Gemini may answer with (the recognizer's rows plus common sides). */
+    private val menu: () -> List<String> = { emptyList() },
+    private val client: GeminiClient = GeminiClient({ keys.get() }),
+) {
     val ready: Boolean get() = keys.ready
 
     var lastMs: Long = 0; private set
@@ -25,9 +30,17 @@ class GeminiCloud(private val keys: CloudKey, private val client: GeminiClient =
         withContext(Dispatchers.IO) {
             val t0 = SystemClock.elapsedRealtime()
             val jpeg = shrink(photo)
-            val prompt = Cloud.prompt(guesses, hint, keys.dishware, current, correction)
+            val prompt = Cloud.prompt(guesses, hint, keys.dishware, current, correction, menu())
             try {
                 client.read(jpeg, prompt)
+            } catch (e: app.kasrazen.fuel.CloudError) {
+                Log.w(TAG, "gemini refused: ${e.code} ${e.detail}")
+                // The key's shape only, never its characters: standard Gemini keys are 39 chars starting "AIza".
+                if (app.kasrazen.BuildConfig.DEBUG) keys.get()?.let { k ->
+                    Log.w(TAG, "key shape: length ${k.length}, standard prefix ${k.startsWith("AIza")}, spaces ${k.any { it.isWhitespace() }}, " +
+                        "non-ascii ${k.any { it.code > 126 }}, other chars ${k.filterNot { it.isLetterOrDigit() || it == '-' || it == '_' }.length}")
+                }
+                throw e
             } finally {
                 lastMs = SystemClock.elapsedRealtime() - t0
                 Log.i(TAG, "gemini ${GeminiClient.MODEL}: ${jpeg.size / 1024} KB sent, $lastMs ms")

@@ -102,3 +102,51 @@ def test_every_class_names_a_real_food():
         q = ("select 1 from combo where name=?", f[6:]) if f.startswith("combo:") else ("select 1 from food where name=?", f)
         assert db.execute(q[0], (q[1],)).fetchone(), f"{c['key']}: no foods.db row named {f!r}"
         assert 5 <= c["grams"] <= 800 and any(c.get(s) for s in ("khana", "fpb", "commons")), c["key"]
+
+
+def test_app_export_becomes_multi_label_home_plates(photos, monkeypatch):
+    """The app's "Export for retraining" zip → labels.jsonl → multi-label rows that train and are measured apart."""
+    import json
+    import zipfile
+    from PIL import Image
+    sys.path.insert(0, str(ROOT / "dataset"))
+    import fetch_dish_data as fdd
+    monkeypatch.setattr(fdd, "RAW", photos)
+    cfg = tiny_cfg(photos)
+    cfg["classes"] = [{"key": "c0", "food": "Rajma (kidney bean curry)", "term": "rajma", "grams": 150},
+                      {"key": "c1", "food": "Rice, plain (boiled chawal)", "term": "rice", "grams": 180},
+                      {"key": "c2", "food": "Dahi (curd, whole milk)", "term": "dahi", "grams": 100}]
+    zpath = photos / "kasrazen-fixes-test.zip"
+    reads = []
+    with zipfile.ZipFile(zpath, "w") as z:
+        for i in range(12):
+            name = f"{1000 + i}.jpg"
+            buf = photos / name
+            Image.new("RGB", (96, 96), (120, 40 + i, 40)).save(buf)
+            z.write(buf, f"photos/{name}")
+            logged = "Rajma (kidney bean curry)|150;Rice, plain (boiled chawal)|200" if i % 2 else None
+            reads.append({"at": i, "photo": name, "phone": "Veg pulao|250", "gemini": "Dahi (curd, whole milk)|100;Banana|120",
+                          "logged": logged, "agree": 0.0})
+        z.writestr("readings.json", json.dumps(reads))
+        z.writestr("corrections.json", "[]")
+        z.writestr("../evil.txt", "no")                        # never extracted outside the folder
+    fdd.fixes(cfg, [str(zpath)])
+    out = photos / "fixes" / "kasrazen-fixes-test"
+    assert not (photos / "fixes" / "evil.txt").exists() and not (photos / "evil.txt").exists()
+    labels = [json.loads(l) for l in (out / "labels.jsonl").read_text().splitlines()]
+    assert len(labels) == 12
+    assert labels[1]["classes"] == ["c0", "c1"] and labels[1]["label_from"] == "logged"   # the user's plate wins
+    assert labels[0]["classes"] == ["c2"] and labels[0]["label_from"] == "gemini"        # banana has no class: dropped
+
+    rows = td.build(cfg)
+    home = [r for r in rows if r["source"] == "home"]
+    assert len(home) == 12 and all(r["classes"] for r in home)
+    ds = td.Photos([r for r in home if len(r["classes"]) == 2][:1], photos, 3, 64, composite_p=1.0, smooth=0.0, seed=1)
+    _, y = ds[0]
+    assert y.tolist() == [1.0, 1.0, 0.0]                      # both foods, never pasted into a made-up plate
+    by = {s: [r for r in rows if r["split"] == s] for s in ("train", "val", "test")}
+    net = DishNet("mobilenet_v3_small", 3, pretrained=False, dropout=0.1)
+    td.train(net, by, photos, cfg, torch.device("cpu"))
+    rep = td.evaluate(net, by, photos, cfg, torch.device("cpu"))
+    if any(r["source"] == "home" for r in by["test"]):
+        assert set(rep["test_home"]) >= {"precision", "recall", "f1", "exact_plate"}

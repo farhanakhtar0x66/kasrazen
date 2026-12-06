@@ -3,6 +3,7 @@
     .venv/bin/python -I dataset/fetch_dish_data.py commons          # Commons photos for each class's `commons:` phrases
     .venv/bin/python -I dataset/fetch_dish_data.py khana            # unpack the Khana zip(s) gdown fetched
     .venv/bin/python -I dataset/fetch_dish_data.py fpb              # crop FPB's boxes into per-class photos (keeps grams)
+    .venv/bin/python -I dataset/fetch_dish_data.py fixes kasrazen-fixes-2026-12-07.zip   # the app's "Export for retraining"
 
 Downloads themselves:
 - Khana (non-commercial research use): gdown --folder <Drive folder from khana.omkarprabhu.in> -O data/raw/dish/khana
@@ -123,6 +124,50 @@ def fpb(cfg) -> None:
     print("FPB crops per class:", dict(Counter(r["cls"] for r in rows if r["cls"] in want)))
 
 
+def fixes(cfg, zips: list[str]) -> None:
+    """
+    Real home plates from the app's "Export for retraining" zip: each photo with its best label, what the user logged
+    (else what Gemini said). Food rows are mapped to DishNet classes by their exact foods.db name; foods no class
+    covers are listed (candidates for new classes). Writes data/raw/dish/fixes/<zip>/labels.jsonl.
+    """
+    import json
+    from collections import Counter
+    row_to_key = {c["food"]: c["key"] for c in cfg["classes"] if not c["food"].startswith("combo:")}
+    for zpath in zips:
+        z = Path(zpath)
+        out = RAW / "fixes" / z.stem
+        out.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(z) as f:
+            for n in f.namelist():
+                # Only the two JSON files and photos/<name>.jpg; never a path outside the folder.
+                if n in ("readings.json", "corrections.json") or (n.startswith("photos/") and n.count("/") == 1 and n.endswith(".jpg") and ".." not in n):
+                    f.extract(n, out)
+        reads = json.loads((out / "readings.json").read_text()) if (out / "readings.json").exists() else []
+        missing: Counter = Counter()
+        n = 0
+        with open(out / "labels.jsonl", "w") as w:
+            for r in reads:
+                label, src = (r.get("logged"), "logged") if r.get("logged") else (r.get("gemini"), "gemini")
+                photo = r.get("photo")
+                if not label or not photo or not (out / "photos" / photo).exists():
+                    continue
+                names = [part.rsplit("|", 1)[0].strip() for part in label.split(";") if part.strip()]
+                keys = []
+                for nm in names:
+                    k = row_to_key.get(nm)
+                    if k is None:
+                        missing[nm] += 1
+                    elif k not in keys:
+                        keys.append(k)
+                if keys:
+                    w.write(json.dumps({"image": f"fixes/{z.stem}/photos/{photo}", "classes": keys, "label_from": src,
+                                        "phone": r.get("phone"), "gemini": r.get("gemini")}) + "\n")
+                    n += 1
+        print(f"{z.name}: {n} labelled home plates of {len(reads)} readings → {out / 'labels.jsonl'}")
+        if missing:
+            print("  foods no class covers (consider adding):", missing.most_common(15))
+
+
 def write_sources(source: str, rows: list[dict]) -> None:
     f = RAW / "SOURCES.csv"
     old = []
@@ -139,11 +184,15 @@ def write_sources(source: str, rows: list[dict]) -> None:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["commons", "khana", "fpb"])
+    ap.add_argument("what", choices=["commons", "khana", "fpb", "fixes"])
+    ap.add_argument("zips", nargs="*", help="for `fixes`: the app's export zip(s)")
     ap.add_argument("--config", default=str(ROOT / "configs" / "dish.yaml"))
     a = ap.parse_args()
     cfg = load(a.config)
-    {"commons": commons, "khana": khana, "fpb": fpb}[a.what](cfg)
+    if a.what == "fixes":
+        fixes(cfg, a.zips)
+    else:
+        {"commons": commons, "khana": khana, "fpb": fpb}[a.what](cfg)
 
 
 if __name__ == "__main__":

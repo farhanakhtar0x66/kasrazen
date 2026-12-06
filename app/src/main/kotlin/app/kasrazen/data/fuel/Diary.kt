@@ -88,6 +88,54 @@ class Diary private constructor(private val conn: SQLiteConnection) {
         conn.execSQL("""CREATE TABLE IF NOT EXISTS correction (
             id INTEGER PRIMARY KEY, at INTEGER NOT NULL, photo TEXT, said TEXT, right_food INTEGER, right_name TEXT,
             words TEXT, reader TEXT NOT NULL)""")
+        // Every plate Gemini read: the phone's own guess, Gemini's answer and what the user finally logged (gold).
+        // Teacher labels for retraining the recognizer on real home food, and the phone-vs-Gemini agreement shown in You.
+        conn.execSQL("""CREATE TABLE IF NOT EXISTS reading (
+            id INTEGER PRIMARY KEY, at INTEGER NOT NULL, photo TEXT, phone TEXT NOT NULL, gemini TEXT, logged TEXT, agree REAL)""")
+    }
+
+    /** Records one plate read by both; returns its id (so the logged plate can be added when the user logs it). */
+    suspend fun reading(photo: String?, phone: String, gemini: String?, agree: Double?): Long = withContext(io) {
+        exec("INSERT INTO reading (at, photo, phone, gemini, agree) VALUES (?, ?, ?, ?, ?)") {
+            bindLong(1, System.currentTimeMillis())
+            photo?.let { bindText(2, it) } ?: bindNull(2)
+            bindText(3, phone)
+            gemini?.let { bindText(4, it) } ?: bindNull(4)
+            agree?.let { bindDouble(5, it) } ?: bindNull(5)
+        }
+        lastId()
+    }
+
+    suspend fun logged(readingId: Long, logged: String) = withContext(io) {
+        exec("UPDATE reading SET logged = ? WHERE id = ?") { bindText(1, logged); bindLong(2, readingId) }
+    }
+
+    /** Plates both read, how many they agreed on fully, and the average overlap (0–1). */
+    data class Agreement(val plates: Int, val exact: Int, val overlap: Double)
+
+    suspend fun agreement(): Agreement = withContext(io) {
+        var a = Agreement(0, 0, 0.0)
+        query("SELECT COUNT(*), SUM(CASE WHEN agree >= 0.999 THEN 1 ELSE 0 END), AVG(agree) FROM reading WHERE gemini IS NOT NULL") {
+            a = Agreement(it.getLong(0).toInt(), if (it.isNull(1)) 0 else it.getLong(1).toInt(), if (it.isNull(2)) 0.0 else it.getDouble(2))
+        }
+        a
+    }
+
+    @Serializable
+    data class Read(val at: Long, val photo: String?, val phone: String, val gemini: String?, val logged: String?, val agree: Double?)
+
+    suspend fun readings(): List<Read> = withContext(io) {
+        buildList {
+            query("SELECT at, photo, phone, gemini, logged, agree FROM reading ORDER BY at") {
+                add(Read(it.getLong(0), it.textOrNull(1), it.getText(2), it.textOrNull(3), it.textOrNull(4), if (it.isNull(5)) null else it.getDouble(5)))
+            }
+        }
+    }
+
+    /** Photos kept for retraining: all but the newest [keep] are let go (their rows stay, without the photo). */
+    suspend fun oldPhotos(keep: Int): List<String> = withContext(io) {
+        val all = buildList { query("SELECT photo FROM reading WHERE photo IS NOT NULL ORDER BY at DESC") { add(it.getText(0)) } }
+        all.drop(keep).also { old -> old.forEach { p -> exec("UPDATE reading SET photo = NULL WHERE photo = ?") { bindText(1, p) } } }
     }
 
     /** One fix: the reader [said] a food (null when it missed one), the user made it [rightName] (null when removed). */
@@ -108,13 +156,15 @@ class Diary private constructor(private val conn: SQLiteConnection) {
      * least twice, and in at least two of three fixes of that food. said → the foods (and grams) it became.
      */
     suspend fun learned(): Map<String, List<Pair<String, Double>>> = withContext(io) {
+        // The user's own fixes count 2; Gemini overruling the phone counts 1. Two fixes, or four Gemini plates, or a
+        // mix, and at least two thirds of that food's weight agreeing, make a rule.
         val counts = HashMap<String, HashMap<String, Int>>()
-        query("SELECT said, right_name FROM correction WHERE reader = 'recognizer' AND said IS NOT NULL AND right_name IS NOT NULL") {
-            counts.getOrPut(it.getText(0)) { HashMap() }.merge(it.getText(1), 1, Int::plus)
+        query("SELECT said, right_name, reader FROM correction WHERE reader IN ('recognizer', 'teacher') AND said IS NOT NULL AND right_name IS NOT NULL") {
+            counts.getOrPut(it.getText(0)) { HashMap() }.merge(it.getText(1), if (it.getText(2) == "teacher") 1 else 2, Int::plus)
         }
         counts.mapNotNull { (said, to) ->
             val (best, n) = to.maxBy { it.value }
-            if (n < 2 || n * 3 < to.values.sum() * 2) return@mapNotNull null
+            if (n < 4 || n * 3 < to.values.sum() * 2) return@mapNotNull null
             // "Rajma (kidney bean curry)|150;Rice, plain (boiled chawal)|200" (older rows: a bare name)
             val foods = best.split(';').mapNotNull { part ->
                 val name = part.substringBeforeLast('|', part).trim()

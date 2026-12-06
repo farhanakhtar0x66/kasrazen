@@ -15,7 +15,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Settings for reading plates: the user's own Gemini key (encrypted with an Android Keystore key that never leaves the
- * phone), whether precise reading is on, and the plate/katori/glass sizes.
+ * phone), whether Gemini reading is on, and the plate/katori/glass sizes.
  *
  * Debug builds may also take a key from `local.properties` (GEMINI_API_KEY, git-ignored) for the developer's own
  * testing; release builds never contain one.

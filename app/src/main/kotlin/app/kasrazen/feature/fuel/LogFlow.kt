@@ -254,7 +254,7 @@ private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String
                         val g = fm.askGemini(plate.toList(), correction = text)
                         if (g.items.isNotEmpty()) swap(g.items)
                         fixNote = g.unmatched.takeIf { it.isNotEmpty() }?.let { "Gemini also saw ${it.joinToString()}, which isn't in the food list. Add it with the button below." }
-                    } else fixNote = "Couldn't find ${r.unknown.joinToString()} in the food list. Add it with the button below, or turn on precise reading in You."
+                    } else fixNote = "Couldn't find ${r.unknown.joinToString()} in the food list. Add it with the button below, or turn on Gemini reading in You."
                 }
                 words = ""
                 f?.tick(0.5f)

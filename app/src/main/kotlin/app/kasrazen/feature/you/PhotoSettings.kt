@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /**
- * Photo reading settings: precise reading with the user's own Gemini key, the plate/katori/glass sizes the portions
+ * Photo reading settings: Gemini reading with the user's own Gemini key, the plate/katori/glass sizes the portions
  * use, and the opt-in export of the user's fixes for retraining the recognizer.
  */
 @Composable
@@ -51,8 +51,9 @@ internal fun PhotoSettings(model: AppModel) {
     var katori by remember { mutableStateOf(d.katoriMl.toString()) }
     var glass by remember { mutableStateOf(d.glassMl.toString()) }
     var fixes by remember { mutableIntStateOf(0) }
+    var agree by remember { mutableStateOf<app.kasrazen.data.fuel.Diary.Agreement?>(null) }
     var exportNote by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { fixes = fm.correctionCount() }
+    LaunchedEffect(Unit) { fixes = fm.correctionCount(); agree = fm.agreement() }
 
     fun saveSizes() {
         val p = plate.toIntOrNull() ?: return
@@ -65,17 +66,17 @@ internal fun PhotoSettings(model: AppModel) {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             exportNote = runCatching { ctx.contentResolver.openOutputStream(uri, "wt")!!.use { fm.exportCorrections(it) } }
-                .fold({ n -> "Saved $n fixes with their photos. Send the file only to someone you trust with your food photos." }, { "Couldn't write that file. Try another spot." })
+                .fold({ n -> "Saved $n plates with their photos. Send the file only to someone you trust with your food photos." }, { "Couldn't write that file. Try another spot." })
         }
     }
 
     Label("Photo reading")
     Gap(Kz.s2)
-    Toggle("Precise photo reading", enabled, { enabled = !enabled; keys.enabled = enabled },
-        sub = "Plates the phone isn't sure of go to Gemini")
+    Toggle("Read plates with Gemini", enabled, { enabled = !enabled; keys.enabled = enabled },
+        sub = "More accurate. The phone's own guess learns from it")
     if (enabled) {
         Gap(Kz.s2)
-        Txt("Uses your own Gemini API key. Only the photo is sent. With a free key, Google may use the photos to improve its products; a paid key keeps them out.",
+        Txt("Every plate photo goes to Gemini with your own API key; offline, the phone reads it alone. The phone's guess and Gemini's answer are kept on this phone to teach the phone's model. Only the photo is sent. With a free key, Google may use the photos to improve its products; a paid key keeps them out.",
             Kz.type.body, color = Kz.colors.inkSoft)
         Gap(Kz.s2)
         when {
@@ -95,7 +96,7 @@ internal fun PhotoSettings(model: AppModel) {
             KeyButton(if (testing) "Testing…" else "Test key", {
                 testing = true; keyNote = null
                 scope.launch {
-                    keyNote = try { fm.testCloud(); "Gemini answered. Precise reading is ready." } catch (e: CloudError) { e.message } finally { testing = false }
+                    keyNote = try { fm.testCloud(); "Gemini answered. Gemini reading is ready." } catch (e: CloudError) { e.message } finally { testing = false }
                 }
             }, Modifier.weight(1f), height = 48.dp, enabled = !testing && keys.get() != null)
         }
@@ -116,11 +117,17 @@ internal fun PhotoSettings(model: AppModel) {
     Gap(Kz.s4)
     Label("Teach the recognizer")
     Gap(Kz.s1)
-    Txt(if (fixes == 0) "When you fix a photo's foods, the fix is remembered here, so the same mistake is corrected next time."
-        else "$fixes fixes remembered on this phone. Export them (with their photos) to help retrain the recognizer.", Kz.type.body, color = Kz.colors.inkSoft)
-    if (fixes > 0) {
+    val plates = agree?.plates ?: 0
+    Txt(if (fixes == 0 && plates == 0) "When you fix a photo's foods, or Gemini reads one, it's remembered here, so the phone's model gets the same plate right next time."
+        else "$fixes fixes of yours and $plates plates Gemini read are remembered on this phone. Export them (with their photos) to retrain the phone's model.",
+        Kz.type.body, color = Kz.colors.inkSoft)
+    agree?.takeIf { it.plates > 0 }?.let { a ->
+        Gap(Kz.s1)
+        Txt("Phone vs Gemini: matched exactly on ${a.exact} of ${a.plates} plates, ${(a.overlap * 100).toInt()}% of foods in common on average.", Kz.type.body)
+    }
+    if (fixes > 0 || plates > 0) {
         Gap(Kz.s2)
-        KeyButton("Export my fixes", { zipTo.launch("kasrazen-fixes-${LocalDate.now()}.zip") }, Modifier.fillMaxWidth(), height = 48.dp)
+        KeyButton("Export for retraining", { zipTo.launch("kasrazen-fixes-${LocalDate.now()}.zip") }, Modifier.fillMaxWidth(), height = 48.dp)
     }
     exportNote?.let { Gap(Kz.s1); Txt(it, Kz.type.body) }
 }

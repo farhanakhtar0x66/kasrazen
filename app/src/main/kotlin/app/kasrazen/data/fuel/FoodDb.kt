@@ -67,7 +67,8 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
         val items = mutableListOf<Item>()
         val missed = mutableListOf<String>()
         for (s in seen.items) {
-            // The dish recognizer names rows exactly ("Dal tadka (toor / arhar)", "Rajma chawal"): no search needed.
+            // The recognizer and Gemini (given the menu) name rows exactly ("Dal tadka (toor / arhar)"), in any case
+            // (Vision.clean lowercases): no search needed.
             exact(s)?.let { items += it; continue }
             // "curry", "gravy", "sabzi": the model didn't say which dish, so no row may pretend it did.
             // The model's own per-100 g numbers are unreliable (it once said 350 kcal for a curry), so a typical
@@ -116,10 +117,10 @@ class FoodDb private constructor(private val conn: SQLiteConnection) {
      */
     private fun exact(s: SeenItem): List<Item>? {
         var id: Long? = null
-        query("SELECT id FROM food WHERE name = ? ORDER BY rank DESC LIMIT 1", { bindText(1, s.term) }) { id = it.getLong(0) }
+        query("SELECT id FROM food WHERE name = ? COLLATE NOCASE ORDER BY rank DESC LIMIT 1", { bindText(1, s.term) }) { id = it.getLong(0) }
         id?.let { f -> return food(f)?.let { listOf(Ground.grounded(it, s)) } }
         var cid: Long? = null
-        query("SELECT id FROM combo WHERE name = ? LIMIT 1", { bindText(1, s.term) }) { cid = it.getLong(0) }
+        query("SELECT id FROM combo WHERE name = ? COLLATE NOCASE LIMIT 1", { bindText(1, s.term) }) { cid = it.getLong(0) }
         val c = cid?.let { combo(it) } ?: return null
         return if (s.grams > 0) Ground.splitCombo(c.items, s.grams)
         else c.items.map { it.copy(source = Source.PHOTO, trust = Trust.GROUNDED) }

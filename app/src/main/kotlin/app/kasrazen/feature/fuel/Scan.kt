@@ -205,7 +205,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
         }
         Gap(Kz.s3)
         if (!granted) {
-            Txt("Kasrazen needs the camera for plates, barcodes and labels. Photos stay on your phone unless you turn on precise reading.", Kz.type.body)
+            Txt("Kasrazen needs the camera for plates, barcodes and labels. Photos stay on your phone unless you turn on Gemini reading.", Kz.type.body)
             Gap(Kz.s3)
             KeyButton("Allow camera", { ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth(), accent = Kz.colors.push)
             return@Page
@@ -229,7 +229,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
             Txt("From above, the whole plate in frame. A spoon or your hand in the shot helps judge size.", Kz.type.body, color = Kz.colors.inkSoft)
             if (!fm.keys.enabled) {
                 Gap(Kz.s3)
-                Txt("Read on this phone in under a second. For plates it isn't sure of, turn on precise reading (Gemini, your own key) in You.",
+                Txt("Read on this phone in under a second. For better accuracy, turn on Gemini (your own key) in You; the phone learns from it.",
                     Kz.type.body, color = Kz.colors.inkSoft)
             }
         }

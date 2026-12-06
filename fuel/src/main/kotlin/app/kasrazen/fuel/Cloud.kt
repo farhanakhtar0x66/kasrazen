@@ -25,7 +25,8 @@ import java.util.Base64
 data class Dishware(val plateCm: Int = 26, val katoriMl: Int = 150, val glassMl: Int = 250)
 
 /** Why a cloud read didn't happen, in words for the screen. The phone's own reading is kept. */
-class CloudError(message: String, val code: Int = 0) : Exception(message)
+/** [detail]: the API's own error text (never the key), for the log. */
+class CloudError(message: String, val code: Int = 0, val detail: String = "") : Exception(message)
 
 /**
  * Gemini as the second reader of a plate photo, with the user's own API key. Plain JSON over HTTPS (no SDK), so it
@@ -42,8 +43,12 @@ class GeminiClient(
     /** Blocking; call it off the main thread. Throws [CloudError] with a message fit for the user. */
     fun read(jpeg: ByteArray, prompt: String): Seen {
         val k = key()?.trim().orEmpty()
-        if (k.isEmpty()) throw CloudError("No Gemini key yet. Add yours in You → Precise photo reading.")
+        if (k.isEmpty()) throw CloudError("No Gemini key yet. Add yours in You → Photo reading.")
         val body = Cloud.request(Base64.getEncoder().encodeToString(jpeg), prompt).toString().toByteArray()
+        return post(body, k)
+    }
+
+    private fun post(body: ByteArray, k: String): Seen {
         val c = (URL("$base/v1beta/models/$model:generateContent").openConnection() as HttpURLConnection)
         try {
             c.requestMethod = "POST"
@@ -54,7 +59,7 @@ class GeminiClient(
             c.outputStream.use { it.write(body) }
             val code = c.responseCode
             val text = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (code !in 200..299) throw CloudError(Cloud.explain(code, text), code)
+            if (code !in 200..299) throw CloudError(Cloud.explain(code, text), code, text.replace(k, "<key>").take(600))
             return Cloud.parse(text) ?: throw CloudError("Gemini's answer couldn't be read. The phone's reading is kept.")
         } catch (e: SocketTimeoutException) {
             throw CloudError("Gemini took too long. The phone's reading is kept.")
@@ -80,12 +85,15 @@ object Cloud {
      * comes back spelled the way the database grounds it. [current] and [correction] are set when the user says what's
      * wrong with the plate on screen.
      */
-    fun prompt(guesses: List<String>, hint: String?, dishware: Dishware, current: List<String> = emptyList(), correction: String? = null): String = buildString {
+    fun prompt(guesses: List<String>, hint: String?, dishware: Dishware, current: List<String> = emptyList(), correction: String? = null,
+               menu: List<String> = emptyList()): String = buildString {
         appendLine("List every food and drink in this photo for a nutrition log. Name each food separately (dal and rice are two foods) and estimate its cooked weight in grams.")
         appendLine("Use the common Indian name for Indian dishes. Plates, bowls, katoris and spoons are not food. Do not calculate calories.")
         appendLine("For countable foods (roti, idli, puri, egg, samosa) give the count too. oil is how oily or ghee-rich it looks: l, m or h.")
         appendLine("Sizes: plate ${dishware.plateCm} cm across, katori ${dishware.katoriMl} ml, glass ${dishware.glassMl} ml.")
         if (guesses.isNotEmpty()) appendLine("A quick on-phone guess, which may be wrong: ${guesses.joinToString("; ")}. Where one of these is right, use that exact name.")
+        // The app's database names: an answer spelled like one of these is looked up exactly, never mis-matched.
+        if (menu.isNotEmpty()) appendLine("Name each food with one of these exact database names when one fits; otherwise a plain common name: ${menu.joinToString("; ")}.")
         hint?.takeIf { it.isNotBlank() }?.let { appendLine("The person says: \"${it.trim().take(200)}\". Trust this.") }
         if (current.isNotEmpty()) appendLine("Currently logged: ${current.joinToString("; ")}.")
         correction?.takeIf { it.isNotBlank() }?.let { appendLine("The person says this is wrong: \"${it.trim().take(300)}\". Fix the list to match what they say and what you see.") }
@@ -161,9 +169,11 @@ object Cloud {
 
     /** API errors in plain words; the API's own message goes to the log, not the screen. */
     fun explain(code: Int, body: String): String = when (code) {
-        400 -> if ("API_KEY" in body || "API key" in body) "Gemini didn't accept the key. Check it in You → Precise photo reading."
+        400 -> if ("API_KEY" in body || "API key" in body) "Gemini didn't accept the key. Check it in You → Photo reading."
                else "Gemini couldn't read this photo. The phone's reading is kept."
-        401, 403 -> "Gemini didn't accept the key. Check it in You → Precise photo reading."
+        401 -> if ("ACCESS_TOKEN_TYPE_UNSUPPORTED" in body) "Google refuses this kind of key (it starts with \"AQ.\") for apps. Create a key that starts with \"AIza\" in Google Cloud → Credentials, and paste that."
+               else "Gemini didn't accept the key. Check it in You → Photo reading."
+        403 -> "Gemini didn't accept the key. Check it in You → Photo reading."
         404 -> "This Gemini model isn't available to your key."
         429 -> "Gemini's free limit is used up for now. Try again in a minute."
         in 500..599 -> "Gemini is having trouble. The phone's reading is kept."

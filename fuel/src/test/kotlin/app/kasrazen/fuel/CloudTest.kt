@@ -62,7 +62,7 @@ class CloudTest {
 
     @Test fun `no key means a clear message and no request`() {
         val e = assertFailsWith<CloudError> { GeminiClient({ "  " }, base = "http://127.0.0.1:9").read(byteArrayOf(1), "p") }
-        assertContains(e.message!!, "Precise photo reading")
+        assertContains(e.message!!, "Photo reading")
     }
 
     @Test fun `api errors become plain words`() {
@@ -97,5 +97,6 @@ class CloudTest {
         assertContains(p, "\"2 roti\""); assertContains(p, "28 cm"); assertContains(p, "katori 180 ml")
         assertContains(p, "Veg pulao 250 g"); assertContains(p, "\"it's rajma not pulao\"")
         assertContains(p, "Do not calculate calories")
+        assertContains(Cloud.prompt(emptyList(), null, Dishware(), menu = listOf("Ghee", "Dahi (curd, whole milk)")), "exact database names when one fits; otherwise a plain common name: Ghee; Dahi (curd, whole milk).")
     }
 }

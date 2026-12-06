@@ -95,7 +95,15 @@ class AppContainer(context: Context) {
 
     // Photo reading lives as long as the process, not a screen.
     val cloudKey by lazy { CloudKey(app) }
-    val gemini by lazy { GeminiCloud(cloudKey) }
+    val gemini by lazy {
+        GeminiCloud(cloudKey, menu = {
+            // Every dish the recognizer knows (its exact row), plus sides people add that aren't dishes of their own.
+            (dishes?.meta?.classes.orEmpty().filterNot { it.isCombo }.map { it.row } + SIDES).distinct()
+        })
+    }
+    private val SIDES = listOf("Ghee", "Butter", "Green chutney", "Onions, raw", "Mango pickle (Aam ka achaar)",
+        "Dahi (curd, whole milk)", "Green salad (kachumber)", "Papad", "Raita (cucumber)", "Roti with ghee", "Lemon rice")
+
     /** The fast dish recognizer shipped in assets/dish/ (null if this build has none): the first reader of every plate photo. */
     val dishes: DishNet? by lazy { DishNet.open(app) }
     /** The trained classifier when the app ships one (assets/router/), else the ML Kit heuristics. */

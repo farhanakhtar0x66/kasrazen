@@ -75,38 +75,66 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
     /** The recognizer's best rows for the last photo: passed to Gemini as hints. */
     private var lastGuesses: List<String> = emptyList()
 
+    /** The plate record (phone guess vs Gemini) for the last photo, so its logged plate can be added at log time. */
+    private var lastReading: Long? = null
+
     /**
-     * Photo → foods → database rows × grams. The recognizer reads first (about 0.1 s), with this phone's learned
-     * corrections applied. When it isn't sure and precise reading is on, Gemini reads the photo instead; if Gemini
-     * can't (offline, no key, limit), the recognizer's best guess stays and [readNote] says why.
+     * Photo → foods → database rows × grams.
+     *
+     * With Gemini on (the user's key) and online, Gemini reads every plate; the recognizer's own guess shows at once
+     * while Gemini answers, and both are recorded ([recordReading]) as a training label for the recognizer. Offline,
+     * without a key, or if Gemini fails, the recognizer reads (about 0.1 s), with this phone's learned fixes applied.
      */
     suspend fun readPlate(photo: java.io.File, bitmap: Bitmap, hint: String? = null, onItems: (List<SeenItem>) -> Unit = {}): FoodDb.Grounded {
         val t0 = SystemClock.elapsedRealtime()
-        lastPhoto = photo; readNote = null
+        lastPhoto = photo; readNote = null; lastReading = null
         val r = dishes?.let { d -> runCatching { d.read(bitmap, keys.dishware) }.onFailure { android.util.Log.w("FuelModel", "recognizer failed", it) }.getOrNull() }
         val learned = diary().learned()
-        // A food this phone's user has fixed the same way twice becomes what they fixed it to (rice and all).
+        // A food this phone's user (or Gemini, repeatedly) fixed the same way becomes what it was fixed to (rice and all).
         val mine = r?.items.orEmpty().flatMap { s ->
             learned[s.term]?.map { (name, g) -> s.copy(term = name, displayName = Plate.display(name), grams = g, confidence = 0.9) } ?: listOf(s)
         }.distinctBy { it.term }
         lastGuesses = (mine.map { it.term } + r?.scores.orEmpty().mapNotNull { (key, _) -> dishes?.meta?.classes?.firstOrNull { it.key == key }?.row }).distinct().take(5)
+        val phone = Seen(mine.joinToString(" + ") { it.displayName }, mine)
         val sure = r?.sure == true || (mine != r?.items && mine.isNotEmpty())
-        val seen = when {
-            sure -> { readBy = Reader.RECOGNIZER; onItems(mine); Seen(mine.joinToString(" + ") { it.displayName }, mine) }
-            gemini.ready -> try {
-                gemini.read(photo, lastGuesses, hint).also { readBy = Reader.GEMINI }
+
+        if (gemini.ready) {
+            if (mine.isNotEmpty()) onItems(mine)   // the phone's guess, on screen while Gemini answers
+            try {
+                val g = db().ground(gemini.read(photo, lastGuesses, hint))
+                readBy = Reader.GEMINI
+                lastReadMs = SystemClock.elapsedRealtime() - t0
+                recordReading(photo, db().ground(phone), g)
+                return g
             } catch (e: CloudError) {
-                readBy = Reader.RECOGNIZER; readNote = e.message
-                Seen(mine.joinToString(" + ") { it.displayName }, mine)
-            }
-            else -> {
-                readBy = Reader.RECOGNIZER
-                if (mine.isNotEmpty()) readNote = "Not sure about this one. If it's wrong, say what it is below."
-                Seen(mine.joinToString(" + ") { it.displayName }, mine)
+                readNote = e.message   // falls through to the phone's reading
             }
         }
+        readBy = Reader.RECOGNIZER
+        if (sure) onItems(mine)
+        else if (mine.isNotEmpty() && readNote == null) readNote = "Not sure about this one. If it's wrong, say what it is below."
         lastReadMs = SystemClock.elapsedRealtime() - t0
-        return db().ground(seen)
+        return db().ground(phone)
+    }
+
+    private fun fix(items: List<Item>) = items.joinToString(";") { "${it.food.name}|${it.grams.toInt()}" }
+
+    /**
+     * Keeps one plate both readers saw: the phone's guess, Gemini's answer, a copy of the photo (newest [KEEP_PHOTOS]
+     * only) and how much they agreed (shared foods ÷ all foods named). When the phone named one food and Gemini didn't
+     * see it, that disagreement also counts toward a learned fix ([Diary.learned]), weighted below the user's own.
+     */
+    private suspend fun recordReading(photo: java.io.File, phone: FoodDb.Grounded, g: FoodDb.Grounded) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val d = diary()
+        val dir = java.io.File(ctx.filesDir, "fuel/readings").apply { mkdirs() }
+        val kept = photo.takeIf { it.exists() }?.let { src -> dir.resolve("${System.currentTimeMillis()}.jpg").also { src.copyTo(it, overwrite = true) }.name }
+        val a = phone.items.map { it.food.name }.toSet()
+        val b = g.items.map { it.food.name }.toSet()
+        val agree = if (a.isEmpty() && b.isEmpty()) 1.0 else (a intersect b).size.toDouble() / (a union b).size
+        lastReading = d.reading(kept, fix(phone.items), fix(g.items), agree)
+        if (a.size == 1 && b.isNotEmpty() && a.first() !in b) d.correct(kept, a.first(), g.items[0].food.id, fix(g.items), null, "teacher")
+        d.oldPhotos(KEEP_PHOTOS).forEach { dir.resolve(it).delete() }
+        android.util.Log.i("FuelModel", "phone ${a} vs gemini ${b}: agree %.2f".format(agree))
     }
 
     /**
@@ -115,7 +143,7 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
      */
     suspend fun askGemini(current: List<Item>, correction: String? = null): FoodDb.Grounded {
         val photo = lastPhoto ?: throw CloudError("The photo isn't here any more. Take it again.")
-        if (!keys.enabled) throw CloudError("Turn on precise photo reading in You to ask Gemini.")
+        if (!keys.enabled) throw CloudError("Turn on Gemini reading in You to ask Gemini.")
         val t0 = SystemClock.elapsedRealtime()
         val seen = gemini.read(photo, lastGuesses, current = current.map { "${it.food.name} ${it.grams.toInt()} g" }, correction = correction)
         readBy = Reader.GEMINI; readNote = null
@@ -184,6 +212,7 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
      * for another, removed or added. The photo is kept with the fixes (private storage) for an opt-in export.
      */
     fun learn(read: List<Item>, logged: List<Item>, words: String?) = scope.launch(Dispatchers.IO) {
+        lastReading?.let { diary().logged(it, fix(logged)) }   // what the user actually ate: the best label of all
         val before = read.map { it.food.name }
         val after = logged.map { it.food.name }
         val removed = before.filter { it !in after }
@@ -194,7 +223,6 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
         }
         val reader = if (readBy == Reader.GEMINI) "gemini" else "recognizer"
         val d = diary()
-        fun fix(items: List<Item>) = items.joinToString(";") { "${it.food.name}|${it.grams.toInt()}" }
         if (removed.size == 1 && added.isNotEmpty()) {
             // "rajma chawal, not pulao": one food became a plate's worth (rajma + rice), remembered together.
             d.correct(kept, removed[0], added[0].food.id, fix(added), words, reader)
@@ -207,20 +235,29 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
     /** Every fix and its photo, zipped, for the user to send for retraining (they choose where it goes). */
     suspend fun exportCorrections(out: java.io.OutputStream): Int = kotlinx.coroutines.withContext(Dispatchers.IO) {
         val fixes = diary().corrections()
+        val reads = diary().readings()
+        val json = kotlinx.serialization.json.Json
         java.util.zip.ZipOutputStream(out).use { z ->
             z.putNextEntry(java.util.zip.ZipEntry("corrections.json"))
-            z.write(kotlinx.serialization.json.Json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Diary.Fix.serializer()), fixes).toByteArray())
+            z.write(json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Diary.Fix.serializer()), fixes).toByteArray())
             z.closeEntry()
-            val dir = java.io.File(ctx.filesDir, "fuel/corrections")
-            fixes.mapNotNull { it.photo }.distinct().forEach { name ->
-                val f = dir.resolve(name)
-                if (f.exists()) { z.putNextEntry(java.util.zip.ZipEntry("photos/$name")); f.inputStream().use { it.copyTo(z) }; z.closeEntry() }
+            z.putNextEntry(java.util.zip.ZipEntry("readings.json"))
+            z.write(json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Diary.Read.serializer()), reads).toByteArray())
+            z.closeEntry()
+            val dirs = listOf("fuel/corrections", "fuel/readings").map { java.io.File(ctx.filesDir, it) }
+            (fixes.mapNotNull { it.photo } + reads.mapNotNull { it.photo }).distinct().forEach { name ->
+                val f = dirs.map { it.resolve(name) }.firstOrNull { it.exists() } ?: return@forEach
+                z.putNextEntry(java.util.zip.ZipEntry("photos/$name")); f.inputStream().use { it.copyTo(z) }; z.closeEntry()
             }
         }
-        fixes.size
+        fixes.count { it.reader != "teacher" } + reads.size
     }
 
-    suspend fun correctionCount(): Int = diary().corrections().size
+    /** The user's own fixes (not Gemini's). */
+    suspend fun correctionCount(): Int = diary().corrections().count { it.reader != "teacher" }
+
+    /** How often the phone's own guess matched Gemini, for You → Photo reading. */
+    suspend fun agreement(): Diary.Agreement = diary().agreement()
 
     /** Sends one small blank photo to Gemini to check the key works. Throws [CloudError] with words for the screen. */
     suspend fun testCloud() {
@@ -306,6 +343,9 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
         body()?.let { Targets.day(it, aim(), host.saved.profile?.daysPerWeek ?: 3, training) }
 
     companion object {
+        /** Plate photos kept for retraining (~80 KB each): the newest 400, about 30 MB. */
+        const val KEEP_PHOTOS = 400
+
         /** "Rajma (kidney bean curry)" → "Rajma"; "Rice, plain (boiled chawal)" → "Rice". */
         fun short(name: String) = name.substringBefore(" (").substringBefore(",").trim()
     }
