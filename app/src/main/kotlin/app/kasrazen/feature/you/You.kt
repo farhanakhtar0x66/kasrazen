@@ -101,7 +101,8 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             Gap(Kz.s5)
 
             Label("Reminders")
-            Gap(Kz.s2)
+            Gap(Kz.s1)
+            Rule()
             ReminderPicker(model.saved.reminder) { model.setReminder(it) }
             Gap(Kz.s5)
 
@@ -133,7 +134,7 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
                 Toggle("Extra work for weak spots", p.balanceFocus, { set { copy(balanceFocus = !balanceFocus) } })
                 Toggle("Supersets when short on time", p.supersets, { set { copy(supersets = !supersets) } })
                 Toggle("Rest lock", model.saved.restLock, { model.setRestLock(!model.saved.restLock) },
-                    sub = "${AppModel.RECOVERY_HOURS} h between quests")
+                    sub = "${AppModel.RECOVERY_HOURS} h between sessions")
             }
 
             Gap(Kz.s5)
@@ -171,7 +172,7 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
 
             Gap(Kz.s5)
             Rule()
-            TextAction("Start over", { confirmReset = true }, color = Kz.colors.danger)
+            TextAction("Start over", { confirmReset = true }, Modifier.fillMaxWidth().padding(vertical = Kz.s1), color = Kz.colors.danger)
             Rule()
 
             // Credits and licences live in the GitHub README.

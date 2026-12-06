@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import app.kasrazen.data.Reminder
 import app.kasrazen.data.Reminders
 import app.kasrazen.feel.feel
-import app.kasrazen.ui.kit.Choice
 import app.kasrazen.ui.kit.KeyCap
 import app.kasrazen.ui.kit.Label
 import app.kasrazen.ui.theme.Kz
@@ -43,11 +42,11 @@ fun ReminderPicker(r: Reminder, onChange: (Reminder) -> Unit) {
         onChange(r.copy(on = ok))
     }
     Column(verticalArrangement = Arrangement.spacedBy(Kz.s3)) {
-        Choice("Remind me to train", r.on, {
+        Toggle("Remind me to train", r.on, {
             if (r.on) onChange(r.copy(on = false))
             else if (Build.VERSION.SDK_INT >= 33 && !Reminders.canNotify(ctx)) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
             else onChange(r.copy(on = true))
-        }, sub = if (r.on) "On your days, at ${time(r.minute)}" else "Off", accent = Kz.colors.discipline)
+        }, sub = if (r.on) "Your days, ${time(r.minute)}" else null)
         if (denied) Txt("Notifications are off in phone settings.", Kz.type.label, color = Kz.colors.danger)
         if (r.on) {
             Label("Days")

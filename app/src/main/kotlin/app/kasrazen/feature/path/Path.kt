@@ -23,6 +23,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import app.kasrazen.ui.kit.Bar
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -69,8 +73,18 @@ fun PathPage(model: AppModel, onOpen: (String) -> Unit) {
     val report = remember(program, day) { engine.balance(program, day) }
 
     Page(topInset = false) {
-        Txt("Rank ${status.rank.name}", Kz.type.display)
-        Label("Strength index %.1f".format(status.index), status.title ?: "")
+        var explain by remember { mutableStateOf(false) }
+        Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "What rank means") { explain = true }) {
+            Txt("Rank ${status.rank.name}", Kz.type.display)
+            Gap(Kz.s2)
+            val next = status.rank.next
+            Row {
+                Label(status.title ?: "Level ${status.level}", modifier = Modifier.weight(1f))
+                if (next != null) Label("To rank ${next.name}", "${(status.rankProgress * 100).toInt()}%")
+            }
+            if (next != null) { Gap(Kz.s1); Bar(status.rankProgress, height = 4.dp) }
+        }
+        RankSheet(explain, status) { explain = false }
         Gap(Kz.s4)
         StatHex(status, Modifier.fillMaxWidth().aspectRatio(1.15f))
         if (report.focus.isNotEmpty()) {
@@ -160,8 +174,8 @@ fun StatHex(s: Status, modifier: Modifier = Modifier) {
             val on = st in s.stats
             val v = s.stats[st]
             val p = at(i, 1f)
-            val name = measurer.measure(st.label.uppercase(), style.copy(color = if (on) soft else faint))
-            val num = measurer.measure(v?.toString() ?: "—", style.copy(color = if (on) ink else faint, fontSize = style.fontSize * 1.25f))
+            val name = measurer.measure(st.label.uppercase(), style.copy(color = soft))
+            val num = measurer.measure(v?.toString() ?: "OFF", style.copy(color = if (on) ink else soft, fontSize = style.fontSize * (if (on) 1.25f else 1f)))
             val dx = p.x - c.x
             val ax = when { dx > 4 -> 0f; dx < -4 -> 1f; else -> 0.5f }
             val gap = 10.dp.toPx()
@@ -171,7 +185,6 @@ fun StatHex(s: Status, modifier: Modifier = Modifier) {
             drawText(name, topLeft = Offset(ox - name.size.width * ax, oy))
             drawText(num, topLeft = Offset(ox - num.size.width * ax, oy + name.size.height))
         }
-        drawText(measurer.measure("$ring", style.copy(color = soft)), topLeft = Offset(at(0, 1f).x + 6.dp.toPx(), at(0, 1f).y - 2.dp.toPx()))
     }
 }
 

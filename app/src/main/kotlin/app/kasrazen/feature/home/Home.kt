@@ -25,10 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.kasrazen.AppModel
-import app.kasrazen.engine.rpg.Stat
-import app.kasrazen.engine.rpg.Status
 import app.kasrazen.engine.schedule.SessionPlan
 import app.kasrazen.feature.session.targetsText
+import app.kasrazen.feature.path.RankSheet
+import app.kasrazen.feature.path.RankTile
+import androidx.compose.ui.semantics.Role
 import app.kasrazen.ui.Words
 import app.kasrazen.ui.kit.Bar
 import app.kasrazen.ui.kit.Chip
@@ -65,6 +66,7 @@ fun Home(model: AppModel, onOpen: (String) -> Unit = {}, onFuel: () -> Unit = {}
     val doneThisWeek = program.questDays.count { model.epochOf(it) >= monday }
 
     var skipRest by remember { mutableStateOf(false) }
+    var explain by remember { mutableStateOf(false) }
     Box {
     Page(topInset = false, bottom = {
             if (unlockAt != null) {
@@ -73,26 +75,27 @@ fun Home(model: AppModel, onOpen: (String) -> Unit = {}, onFuel: () -> Unit = {}
             }
             else HoldButton("Hold to start", { model.startSession() })
         }) {
-            Txt(profile.name.ifEmpty { "Athlete" }, Kz.type.display, maxLines = 1)
+            // Your name and rank on one line; the next session straight under it. Stats live on Path.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Txt(profile.name.ifEmpty { "Athlete" }, Kz.type.display, Modifier.weight(1f), maxLines = 1)
+                Box(Modifier.clickable(role = Role.Button, onClickLabel = "What rank means") { explain = true }) { RankTile(status, 52.dp) }
+            }
             Gap(Kz.s5)
-            RankCard(status)
-            Gap(Kz.s5)
-            Stats(status)
-            Gap(Kz.s5)
+            Quest(model, plan, recovering, onOpen)
+            Gap(Kz.s6)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Label("This week", "$doneThisWeek of ${profile.daysPerWeek}", modifier = Modifier.weight(1f))
                 WeekDots(profile.daysPerWeek, doneThisWeek)
             }
             Gap(Kz.s4)
             FuelStrip(model, onFuel)
-            Gap(Kz.s5)
-            Quest(model, plan, recovering, onOpen)
     }
     Sheet(skipRest, { skipRest = false }) {
         Txt("Train before you've rested?", Kz.type.headline)
         Gap(Kz.s5)
         HoldButton("Hold to train anyway", { skipRest = false; model.trainAnyway() }, accent = Kz.colors.danger)
     }
+    RankSheet(explain, status) { explain = false }
     }
 }
 
@@ -119,63 +122,7 @@ private fun Recovering(unlockAt: Long, now: Long, since: Long) {
             Label("Rest", time, modifier = Modifier.padding(bottom = 6.dp))
         }
         Gap(Kz.s2)
-        Bar((now - since).toFloat() / (unlockAt - since).coerceAtLeast(1), color = Kz.colors.discipline, height = 4.dp)
-    }
-}
-
-/** Rank letter on a keycap, level and XP beside it. */
-@Composable
-private fun RankCard(s: Status) {
-    val shape = RoundedCornerShape(Kz.radius)
-    Column(
-        Modifier.fillMaxWidth().background(Kz.colors.key, shape)
-            .border(1.dp, Kz.colors.ink.copy(alpha = 0.10f), shape).padding(Kz.s4),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.width(96.dp).aspectRatio(1f).background(Kz.colors.ink, RoundedCornerShape(12.dp)),
-                contentAlignment = Alignment.Center,
-            ) { Txt(s.rank.name, Kz.type.display.copy(fontSize = Kz.type.display.fontSize * 1.3f), color = Kz.colors.paper) }
-            Column(Modifier.padding(start = Kz.s4).weight(1f)) {
-                Label("Rank ${s.rank.name}")
-                Gap(Kz.s1)
-                Txt(s.title ?: "Level ${s.level}", Kz.type.title, maxLines = 1)
-                Gap(Kz.s3)
-                Bar(s.xpInto.toFloat() / s.xpNeed, color = Kz.colors.push)
-                Gap(Kz.s1)
-                Label("${s.xpInto} / ${s.xpNeed} xp")
-            }
-        }
-        Gap(Kz.s4)
-        val next = s.rank.next
-        if (next != null) {
-            Row { Label("To rank ${next.name}", modifier = Modifier.weight(1f)); Label("${(s.rankProgress * 100).toInt()}%") }
-            Gap(Kz.s1)
-            Bar(s.rankProgress, height = 4.dp)
-        } else Label("Top rank")
-    }
-}
-
-@Composable
-private fun Stats(s: Status) {
-    val entries = Stat.entries.filter { it in s.stats }
-    Column(verticalArrangement = Arrangement.spacedBy(Kz.s3)) {
-        entries.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(Kz.s4)) {
-                row.forEach { st ->
-                    val v = s.stats.getValue(st)
-                    Column(Modifier.weight(1f)) {
-                        Row {
-                            Label(Words.stat(st), modifier = Modifier.weight(1f))
-                            Txt("$v", Kz.type.mono)
-                        }
-                        Gap(Kz.s1)
-                        Bar(v / 999f, height = 4.dp)
-                    }
-                }
-                if (row.size == 1) Box(Modifier.weight(1f))
-            }
-        }
+        Bar((now - since).toFloat() / (unlockAt - since).coerceAtLeast(1), height = 4.dp)
     }
 }
 

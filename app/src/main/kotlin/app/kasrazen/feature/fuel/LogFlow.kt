@@ -341,15 +341,17 @@ private fun ItemCard(item: Item, onChange: (Item) -> Unit, onRemove: () -> Unit)
     val main = item.food.mainPortion
     val shape = RoundedCornerShape(Kz.radius)
     val f = feel
+    // The four amount keys cover most plates; exact grams, named portions and extras open from the grams.
+    var more by remember(item.food.id) { mutableStateOf(item.addons.isNotEmpty()) }
     Column(Modifier.fillMaxWidth().border(1.dp, Kz.colors.ink.copy(alpha = 0.12f), shape).background(Kz.colors.key, shape).padding(Kz.s4)) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 // Only the case worth flagging gets a tag: no database match, so the numbers are an estimate.
+                Txt(FuelModel.short(item.food.name), Kz.type.bodyStrong, maxLines = 2)
                 if (item.trust == Trust.GUESS) Row(verticalAlignment = Alignment.CenterVertically) {
                     TrustDot(item.trust)
                     Label("Estimate", modifier = Modifier.padding(start = Kz.s1))
                 }
-                Txt(FuelModel.short(item.food.name), Kz.type.bodyStrong, maxLines = 2)
             }
             IconAction(Ico.CLOSE, "Remove ${item.food.name}", onRemove)
         }
@@ -357,7 +359,14 @@ private fun ItemCard(item: Item, onChange: (Item) -> Unit, onRemove: () -> Unit)
             Txt("${n.kcal.roundToInt()}", Kz.type.headline)
             Txt(" kcal", Kz.type.label, Modifier.padding(bottom = 6.dp), color = Kz.colors.inkSoft)
             Box(Modifier.weight(1f))
-            Txt("${item.grams.roundToInt()} g", Kz.type.title)
+            Row(
+                Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = if (more) "Fewer options" else "Exact amount and extras") { f?.tick(0.3f); more = !more }
+                    .padding(start = Kz.s3, top = Kz.s1, bottom = Kz.s1),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Txt("${item.grams.roundToInt()} g", Kz.type.title)
+                app.kasrazen.ui.kit.Icon(Ico.PEN, Modifier.padding(start = Kz.s2), tint = if (more) Kz.colors.ink else Kz.colors.inkSoft, size = 18.dp)
+            }
         }
         Txt(macroLine(n), Kz.type.label, color = Kz.colors.inkSoft, maxLines = 1)
         Gap(Kz.s3)
@@ -372,6 +381,7 @@ private fun ItemCard(item: Item, onChange: (Item) -> Unit, onRemove: () -> Unit)
         }
         Gap(Kz.s1)
         Label("1× = ${main.label}")
+        if (!more) return@Column
         Gap(Kz.s3)
         GramSlider(item.grams, max = maxOf(main.grams * 3, 300.0)) { g -> onChange(item.copy(grams = g)) }
         if (item.food.portions.size > 1) {

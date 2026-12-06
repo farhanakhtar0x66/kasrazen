@@ -341,7 +341,7 @@ private fun TestStep(t: Tests, model: AppModel, onDone: () -> Unit) {
     var showVideo by remember(ex.id) { mutableStateOf(false) }
     val hold = ex.metric == Metric.HOLD || ex.metric == Metric.HOLD_PER_SIDE
     Page(bottom = {
-        KeyButton("That's my max", { t.record(value) }, Modifier.fillMaxWidth(), accent = Kz.colors.accent(ex.family), icon = Ico.CHECK)
+        KeyButton("That's my max", { t.record(value) }, Modifier.fillMaxWidth(), accent = Kz.colors.push, icon = Ico.CHECK)
         TextAction(if (hold) "Can't hold it at all" else "Can't do one", { t.record(0) }, Modifier.align(Alignment.CenterHorizontally))
     }) {
         Label("Test ${t.i + 1}/${t.slots.size}", Words.slot(s.slot))
@@ -380,7 +380,7 @@ private fun DisciplineStep(engine: Kasrazen, slots: List<Slot>, picks: MutableMa
     val options = remember(ladder) { (0..4).map { (it * ladder.lastIndex) / 4 }.distinct() }
     val chosen = picks[slot] ?: 0
     Page(bottom = {
-        KeyButton("Next", { if (i + 1 >= slots.size) onDone() else i++ }, Modifier.fillMaxWidth(), accent = Kz.colors.discipline, icon = Ico.NEXT)
+        KeyButton("Next", { if (i + 1 >= slots.size) onDone() else i++ }, Modifier.fillMaxWidth(), accent = Kz.colors.push, icon = Ico.NEXT)
     }) {
         Label("Path ${i + 1}/${slots.size}", Words.slot(slot))
         Gap(Kz.s6)

@@ -43,6 +43,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.clickable
+import app.kasrazen.ui.kit.Chip
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -187,10 +192,15 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
         if (photoReady && photo == null) KeyButton("Snap the plate", ::snap, Modifier.fillMaxWidth(), accent = Kz.colors.push, height = 64.dp, enabled = stage == null)
         if (notFood && photo != null) KeyButton("It's food", { notFood = false; note = null; stage = "Reading your plate"; scope.launch { readPlate(photo!!) } },
             Modifier.fillMaxWidth(), accent = Kz.colors.push)
-        Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
-            KeyButton("Photo", { mode = Mode.PHOTO; note = null; photo = null; notFood = false }, Modifier.weight(1f), accent = if (mode == Mode.PHOTO) Kz.colors.push else null)
-            KeyButton("Barcode", { mode = Mode.BARCODE; note = null; photo = null; notFood = false }, Modifier.weight(1f), accent = if (mode == Mode.BARCODE) Kz.colors.push else null)
-            KeyButton("Label", { mode = Mode.LABEL; photo = null; notFood = false }, Modifier.weight(1f), accent = if (mode == Mode.LABEL) Kz.colors.push else null)
+        // The mode is a quiet switch, so the yellow key above stays the only thing to press.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            listOf(Mode.PHOTO to "Photo", Mode.BARCODE to "Barcode", Mode.LABEL to "Label").forEach { (m, name) ->
+                Box(
+                    Modifier.clickable(role = Role.Tab, onClickLabel = name) { mode = m; photo = null; notFood = false; if (m != Mode.LABEL) note = null }
+                        .semantics { selected = mode == m }
+                        .padding(horizontal = Kz.s2, vertical = Kz.s2),
+                ) { Chip(name, accent = if (mode == m) Kz.colors.ink.copy(alpha = 0.85f) else null) }
+            }
         }
     }) {
         // The Photo / Barcode / Label keys below already say which mode this is: no title to read.

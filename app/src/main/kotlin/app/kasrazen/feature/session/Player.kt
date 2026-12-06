@@ -54,7 +54,6 @@ import app.kasrazen.ui.kit.Label
 import app.kasrazen.ui.kit.Odometer
 import app.kasrazen.ui.kit.Page
 import app.kasrazen.ui.kit.Rule
-import app.kasrazen.ui.kit.SetDots
 import app.kasrazen.ui.kit.Sheet
 import app.kasrazen.ui.kit.Stepper
 import app.kasrazen.ui.kit.TextAction
@@ -125,11 +124,11 @@ private fun Warmup(run: SessionRun, showVideo: Boolean, setShowVideo: (Boolean) 
                 timed && timer.state == SetClock.State.IDLE ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                         KeyButton("Skip", { run.warmNext(done = false) }, Modifier.width(110.dp), height = 64.dp, description = "Skip this one")
-                        KeyButton("Start", { timer.begin() }, Modifier.weight(1f), accent = accent, height = 64.dp, icon = Ico.PLAY)
+                        KeyButton("Start", { timer.begin() }, Modifier.weight(1f), accent = Kz.colors.push, height = 64.dp, icon = Ico.PLAY)
                     }
                 else -> Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                     KeyButton("Skip", { run.warmNext(done = false) }, Modifier.width(110.dp), height = 64.dp, description = "Skip this one")
-                    KeyButton(nextText, { run.warmNext(done = true) }, Modifier.weight(1f), accent = accent, height = 64.dp, icon = Ico.CHECK)
+                    KeyButton(nextText, { run.warmNext(done = true) }, Modifier.weight(1f), accent = Kz.colors.push, height = 64.dp, icon = Ico.CHECK)
                 }
             }
         }) {
@@ -143,12 +142,12 @@ private fun Warmup(run: SessionRun, showVideo: Boolean, setShowVideo: (Boolean) 
             Gap(Kz.s4)
             Media(ex, showVideo, setShowVideo, "warm$id", listOf("Warm-up. ${ex.name}. ${spoken(ex, target)}.") + Demos.script(ex))
             Gap(Kz.s4)
-            Label("Take it easy", if (SessionRun.perSide(ex)) "each side" else "")
             Txt(ex.name, Kz.type.headline)
+            Label("Easy pace", if (SessionRun.perSide(ex)) "each side" else "")
             Gap(Kz.s3)
             if (timed && timer.state != SetClock.State.IDLE) {
                 val left = (target - timer.elapsed).coerceAtLeast(0)
-                BigClock(left, Kz.type.giant.copy(fontSize = 120.sp, lineHeight = 108.sp), color = if (finished) accent else Kz.colors.ink)
+                BigClock(left, Kz.type.giant.copy(fontSize = 120.sp, lineHeight = 108.sp))
                 if (finished) Label("That's it")
             } else Row(verticalAlignment = Alignment.Bottom) {
                 if (timed) BigClock(target, Kz.type.giant.copy(fontSize = 120.sp, lineHeight = 108.sp))
@@ -201,42 +200,40 @@ private fun Work(run: SessionRun, showVideo: Boolean, setShowVideo: (Boolean) ->
                 timed && timer.state == SetClock.State.IDLE -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                         KeyButton("", { logOpen = true }, Modifier.width(72.dp), height = 64.dp, icon = Ico.PEN, description = "Log it without the timer")
-                        KeyButton("Start", { timer.begin() }, Modifier.weight(1f), accent = accent, height = 64.dp, icon = Ico.PLAY)
+                        KeyButton("Start", { timer.begin() }, Modifier.weight(1f), accent = Kz.colors.push, height = 64.dp, icon = Ico.PLAY)
                     }
                 }
-                running -> KeyButton("Stop", { timer.stop(); logOpen = true }, Modifier.fillMaxWidth(), accent = accent, height = 64.dp, icon = Ico.STOP)
+                running -> KeyButton("Stop", { timer.stop(); logOpen = true }, Modifier.fillMaxWidth(), accent = Kz.colors.push, height = 64.dp, icon = Ico.STOP)
                 stopped -> Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                     KeyButton("", { timer.reset() }, Modifier.width(72.dp), height = 64.dp, icon = Ico.REDO, description = "Redo the timer")
-                    KeyButton("Log ${clock(timer.elapsed)}", { logOpen = true }, Modifier.weight(1f), accent = accent, height = 64.dp, icon = Ico.PEN)
+                    KeyButton("Log ${clock(timer.elapsed)}", { logOpen = true }, Modifier.weight(1f), accent = Kz.colors.push, height = 64.dp, icon = Ico.PEN)
                 }
-                else -> KeyButton("Done", { logOpen = true }, Modifier.fillMaxWidth(), accent = accent, height = 64.dp, icon = Ico.CHECK)
+                else -> KeyButton("Done", { logOpen = true }, Modifier.fillMaxWidth(), accent = Kz.colors.push, height = 64.dp, icon = Ico.CHECK)
             }
         }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Label("Exercise ${run.exerciseNumber}/${run.order.size}", "Set ${run.step.set + 1}/${item.sets}", modifier = Modifier.weight(1f))
+                Label("Exercise ${run.exerciseNumber}/${run.order.size}", modifier = Modifier.weight(1f))
                 TextAction("Skip", { run.skipExercise() })
                 IconAction(Ico.CLOSE, "End the session", onEnd)
             }
             Gap(Kz.s1)
             WorkoutBar(run, accent)
-            Gap(Kz.s3)
-            SetDots(item.sets, run.setsDone(run.step.item))
             Gap(Kz.s4)
             val set = run.step.set
             Media(ex, showVideo, setShowVideo, "work${run.index}",
                 if (set == 0) listOf("${ex.name}. ${item.sets} sets of ${spoken(ex, target)}.") + Demos.script(ex)
                 else listOf("Set ${set + 1} of ${item.sets}. ${spoken(ex, target)}."))
             Gap(Kz.s4)
+            Txt(ex.name, Kz.type.headline)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FamilyMark(ex.family)
-                Label(Words.slot(item.slot), Words.tier(ex.tier), if (item.focus) "focus" else "")
+                Label("Set ${run.step.set + 1} of ${item.sets}", Words.slot(item.slot), if (item.focus) "focus" else "")
             }
-            Txt(ex.name, Kz.type.headline)
             Gap(Kz.s3)
             // The big number: the target, or the running timer.
             Row(verticalAlignment = Alignment.Bottom) {
                 if (timed && (running || stopped)) {
-                    BigClock(timer.elapsed, Kz.type.giant.copy(fontSize = 120.sp, lineHeight = 108.sp), color = if (timer.elapsed >= target) accent else Kz.colors.ink)
+                    BigClock(timer.elapsed, Kz.type.giant.copy(fontSize = 120.sp, lineHeight = 108.sp))
                     Column(Modifier.padding(start = Kz.s3, bottom = Kz.s4)) {
                         Label("aim")
                         Label(clock(target))
@@ -293,8 +290,8 @@ private fun LogSheet(run: SessionRun, ex: Exercise, prefill: Int, open: Boolean,
     val f = feel
     val hold = SessionRun.timed(ex)
     Sheet(open, onClose) {
-        Label("Set ${run.step.set + 1}", "target ${run.target}")
         Txt("How did it go?", Kz.type.headline)
+        Label("Set ${run.step.set + 1}", "target ${run.target}")
         Gap(Kz.s4)
         if (perSide) {
             Label("Left"); Stepper(done, { done = it }, range = 0..600, width = 130.dp, step = if (hold) 5 else 1)
@@ -316,7 +313,7 @@ private fun LogSheet(run: SessionRun, ex: Exercise, prefill: Int, open: Boolean,
             f?.confirm()
             onClose()
             run.log(SetResult(done, effort ?: Effort.SOLID, pain, if (perSide) other else null))
-        }, Modifier.fillMaxWidth(), accent = Kz.colors.accent(ex.family), height = 64.dp, icon = Ico.CHECK)
+        }, Modifier.fillMaxWidth(), accent = Kz.colors.push, height = 64.dp, icon = Ico.CHECK)
     }
 }
 
@@ -349,23 +346,20 @@ private fun Rest(run: SessionRun) {
     Page(bottom = {
         Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
             KeyButton("+15 s", { run.addRest(15) }, Modifier.weight(1f), height = 64.dp, description = "15 more seconds")
-            KeyButton("Skip rest", { run.endRest() }, Modifier.weight(1f), accent = Kz.colors.accent(nextEx.family), height = 64.dp, icon = Ico.SKIP, description = "Skip the rest")
+            KeyButton("Skip rest", { run.endRest() }, Modifier.weight(1f), accent = Kz.colors.push, height = 64.dp, icon = Ico.SKIP, description = "Skip the rest")
         }
     }) {
-        Label("Rest", "breathe")
         Row(verticalAlignment = Alignment.Bottom) {
             BigClock(left, Kz.type.giant)
         }
         Gap(Kz.s3)
         Bar(1f - left / run.restTotal.coerceAtLeast(1).toFloat(), height = 4.dp)
         Gap(Kz.s5)
-        Label(if (next.set == 0) "Up next" else "Same again", "Set ${next.set + 1}/${nextItem.sets}")
+        Txt(nextEx.name, Kz.type.title, maxLines = 2)
         Gap(Kz.s1)
         Row(verticalAlignment = Alignment.CenterVertically) {
             FamilyMark(nextEx.family)
-            Txt(nextEx.name, Kz.type.title, Modifier.weight(1f), maxLines = 1)
-            Txt("$nextTarget", Kz.type.headline)
-            Label(SessionRun.unit(nextEx), modifier = Modifier.padding(start = Kz.s1))
+            Label(if (next.set == 0) "Up next" else "Same again", "Set ${next.set + 1} of ${nextItem.sets}", "$nextTarget ${SessionRun.unit(nextEx)}")
         }
         Gap(Kz.s3)
         // Watch the next move while resting, so you know what's coming before the clock runs out.

@@ -83,7 +83,7 @@ fun FuelPage(model: AppModel, onLog: (LogStart) -> Unit) {
         }) {
             Gap(Kz.s3)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Label("Fuel", if (t?.training == true) "Training day" else "Rest day", modifier = Modifier.weight(1f))
+                Label(if (t?.training == true) "Training day" else "Rest day", modifier = Modifier.weight(1f))
                 TextAction("Targets", { targetsOpen = true })
             }
             if (t == null) {
@@ -127,7 +127,7 @@ fun FuelPage(model: AppModel, onLog: (LogStart) -> Unit) {
             }
             if (fm.ready && fm.today.isEmpty()) {
                 Gap(Kz.s5)
-                Txt("Nothing logged yet.", Kz.type.body, color = Kz.colors.inkSoft)
+                QuickFoods(model) { items -> onLog(LogStart.Plate(items, null)) }
             }
             Gap(Kz.s6)
             Week(fm.week, t, fm.day)
@@ -244,3 +244,35 @@ fun macroLine(n: Nutrients) = "P ${n.protein.f1()}  ·  C ${n.carbs.f1()}  ·  F
 private fun Double.f1() = if (this >= 10) roundToInt().toString() else "%.1f".format(this)
 
 private fun amountOf(e: Entry): String = "${e.grams.roundToInt()} g"
+
+/** Staples for a first log: what Indian home plates are made of. Your own usual foods replace them once you have some. */
+private val STAPLES = listOf("Roti / chapati", "Dal", "Rice, cooked", "Dahi")
+
+/**
+ * The empty day's shortcut: four foods, one tap each, straight to the plate. Your most-logged foods
+ * when there are any; otherwise roti, dal, rice and dahi.
+ */
+@Composable
+private fun QuickFoods(model: AppModel, onPick: (List<app.kasrazen.fuel.Item>) -> Unit) {
+    val fm = model.fuel
+    val scope = rememberCoroutineScope()
+    val mine = fm.frequent.take(4)
+    val names = if (mine.size >= 2) mine.map { it.second } else STAPLES
+    fun item(f: app.kasrazen.fuel.Food) = app.kasrazen.fuel.Item(f, f.mainPortion.grams, source = app.kasrazen.fuel.Source.SEARCH,
+        trust = Trust.EXACT, portionLabel = f.mainPortion.label)
+    fun pick(i: Int) = scope.launch {
+        val food = if (mine.size >= 2) fm.food(mine[i].first)
+        else fm.search(STAPLES[i]).results.filterIsInstance<app.kasrazen.data.fuel.FoodDb.Result.One>().firstOrNull()?.food
+        food?.let { onPick(listOf(item(it))) }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(Kz.s3)) {
+        names.chunked(2).forEachIndexed { r, row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
+                row.forEachIndexed { c, n ->
+                    KeyButton(FuelModel.short(n), { pick(r * 2 + c) }, Modifier.weight(1f), height = 52.dp, icon = Ico.PLUS, description = "Add ${FuelModel.short(n)}")
+                }
+                if (row.size == 1) Box(Modifier.weight(1f))
+            }
+        }
+    }
+}

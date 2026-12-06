@@ -116,12 +116,13 @@ internal fun PhotoSettings(model: AppModel) {
     if (fixes > 0 || plates > 0) {
         Gap(Kz.s4)
         Label("Learning", "$fixes fixes", "$plates plates")
-        agree?.takeIf { it.plates > 0 }?.let { a ->
+        // How often the phone matched Gemini: a developer check, kept out of the public app.
+        if (app.kasrazen.BuildConfig.DEBUG) agree?.takeIf { it.plates > 0 }?.let { a ->
             Gap(Kz.s1)
             Label("Matches Gemini", "${a.exact}/${a.plates}", "${(a.overlap * 100).toInt()}% overlap")
         }
         Gap(Kz.s2)
-        KeyButton("Export", { zipTo.launch("kasrazen-fixes-${LocalDate.now()}.zip") }, Modifier.fillMaxWidth(), height = 48.dp)
+        KeyButton("Export fixes", { zipTo.launch("kasrazen-fixes-${LocalDate.now()}.zip") }, Modifier.fillMaxWidth(), height = 48.dp)
     }
     exportNote?.let { Gap(Kz.s1); Txt(it, Kz.type.body) }
 }

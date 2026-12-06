@@ -68,8 +68,8 @@ object Reminders {
         val (title, text) = if (unlock != null) {
             val t = java.time.Instant.ofEpochMilli(unlock).atZone(ZoneId.systemDefault())
             val day = if (t.toLocalDate() == LocalDate.now()) "" else "tomorrow "
-            "Still resting" to "Your next quest opens ${day}at ${t.format(DateTimeFormatter.ofPattern("h:mm a"))}."
-        } else (if (name.isNotEmpty()) "Training day, $name" else "Training day") to "Your next quest is ready. Hold to start."
+            "Still resting" to "Your next session opens ${day}at ${t.format(DateTimeFormatter.ofPattern("h:mm a"))}."
+        } else (if (name.isNotEmpty()) "Training day, $name" else "Training day") to "Your next session is ready. Hold to start."
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = android.app.Notification.Builder(ctx, CHANNEL)

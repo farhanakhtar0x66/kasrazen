@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.kasrazen.feel.feel
@@ -57,14 +58,22 @@ fun Page(
     // Edge to edge, the keyboard doesn't resize the window: imePadding shrinks the page above it, so a focused field
     // (the "What's wrong?" box) scrolls into view and its button stays tappable.
     Column(Modifier.fillMaxSize().imePadding()) {
-        Column(
-            Modifier.weight(1f).fillMaxWidth()
-                .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                .then(if (topInset) Modifier.statusBarsPadding() else Modifier)
-                .padding(horizontal = Kz.s5)
-                .padding(top = Kz.s4, bottom = Kz.s5),
-            content = content,
-        )
+        val state = rememberScrollState()
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            Column(
+                Modifier.fillMaxSize()
+                    .then(if (scroll) Modifier.verticalScroll(state) else Modifier)
+                    .then(if (topInset) Modifier.statusBarsPadding() else Modifier)
+                    .padding(horizontal = Kz.s5)
+                    .padding(top = Kz.s4, bottom = Kz.s5),
+                content = content,
+            )
+            // When more sits below, the last line fades into the paper instead of being cut by the bottom keys.
+            if (scroll && state.canScrollForward) Box(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(32.dp)
+                    .background(Brush.verticalGradient(listOf(Kz.colors.paper.copy(alpha = 0f), Kz.colors.paper))),
+            )
+        }
         // While typing, the keyboard leaves little room: on pages that ask, the bottom bar steps aside for the field.
         if (bottom != null && !(hideBottomWhileTyping && WindowInsets.isImeVisible)) {
             Column(

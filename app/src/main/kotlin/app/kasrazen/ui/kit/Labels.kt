@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import app.kasrazen.engine.model.Family
 import app.kasrazen.ui.theme.Kz
@@ -50,7 +51,9 @@ fun Chip(text: String, modifier: Modifier = Modifier, accent: Color? = null) {
             .then(if (accent != null) Modifier.background(accent, shape) else Modifier.border(1.dp, Kz.colors.ink.copy(alpha = 0.35f), shape))
             .padding(horizontal = 10.dp, vertical = 5.dp),
     ) {
-        Txt(text.uppercase(), Kz.type.label, color = if (accent != null) Kz.colors.onAccent else Kz.colors.ink)
+        // Dark fills (the ink "selected" chip) take paper text; light accents take ink.
+        val on = when { accent == null -> Kz.colors.ink; accent.luminance() < 0.35f -> Kz.colors.paper; else -> Kz.colors.onAccent }
+        Txt(text.uppercase(), Kz.type.label, color = on)
     }
 }
 
@@ -75,6 +78,8 @@ fun SectionHead(codeText: String, title: String, modifier: Modifier = Modifier) 
 /** Bottom sheet: scrim + paper panel that slides up. Tap the scrim to dismiss. */
 @Composable
 fun Sheet(visible: Boolean, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    // Back closes the sheet, not the screen under it.
+    androidx.activity.compose.BackHandler(enabled = visible, onBack = onDismiss)
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss))
     }

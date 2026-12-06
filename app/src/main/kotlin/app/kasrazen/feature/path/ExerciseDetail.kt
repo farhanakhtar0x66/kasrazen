@@ -56,14 +56,13 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
     val alternatives = remember(id, engine) { engine.alternativesFor(id) }
     val canDo = remember(id, engine) { engine.canDo(ex) }
     var video by remember(id) { mutableStateOf(false) }
-    val accent = Kz.colors.accent(ex.family)
 
     val hasAction = slot != null && state != null && (state.exerciseId == id || (canDo && node != null))
     val actions: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = actions@{
         if (slot == null || state == null) return@actions
         when {
             state.exerciseId == id && state.advanceReady ->
-                KeyButton("Move up", { model.changeProgram { k, p -> k.confirmAdvance(p, slot) } }, Modifier.fillMaxWidth(), accent = accent, icon = Ico.NEXT)
+                KeyButton("Move up", { model.changeProgram { k, p -> k.confirmAdvance(p, slot) } }, Modifier.fillMaxWidth(), accent = Kz.colors.push, icon = Ico.NEXT)
             state.exerciseId == id -> Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                 val first = path.firstOrNull()?.first?.id == id
                 val last = path.lastOrNull()?.first?.id == id
@@ -72,24 +71,22 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
                     model.changeProgram(f)
                     model.program.slots[slot]?.exerciseId?.let { onBack(); onOpen(it) }
                 }
-                KeyButton("Easier", { move { k, p -> k.stepDown(p, slot) } }, Modifier.weight(1f), enabled = !first)
-                KeyButton("Harder", { move { k, p -> k.stepUp(p, slot) } }, Modifier.weight(1f), enabled = !last)
+                KeyButton("Use easier", { move { k, p -> k.stepDown(p, slot) } }, Modifier.weight(1f), enabled = !first)
+                KeyButton("Use harder", { move { k, p -> k.stepUp(p, slot) } }, Modifier.weight(1f), enabled = !last)
             }
             canDo && node != null -> KeyButton("Train this instead", { model.changeProgram { k, p -> k.setExercise(p, slot, id) } }, Modifier.fillMaxWidth(), icon = Ico.CHECK)
         }
     }
     Page(bottom = if (hasAction) actions else null) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconAction(Ico.CLOSE, "Close", onClose, Modifier.padding(end = Kz.s1))
-            Label(ex.family.name, Words.tier(ex.tier), "lv %.1f".format(ex.level), modifier = Modifier.weight(1f))
-        }
+        IconAction(Ico.CLOSE, "Close", onClose)
         Gap(Kz.s3)
+        Txt(ex.name, Kz.type.display)
+        Gap(Kz.s2)
         Row(verticalAlignment = Alignment.CenterVertically) {
             FamilyMark(ex.family)
-            if (ex.milestone) Chip("Milestone")
+            Label(ex.family.name, Words.tier(ex.tier))
+            if (ex.milestone) Chip("Milestone", Modifier.padding(start = Kz.s2))
         }
-        Gap(Kz.s2)
-        Txt(ex.name, Kz.type.display)
         if (ex.aliases.isNotEmpty()) Label("Also called ${ex.aliases.joinToString()}")
 
         if (state != null && node != null) {
@@ -145,7 +142,7 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
             Label("Same level, different setup")
             Gap(Kz.s1)
             Rule()
-            alternatives.forEach { a -> Step(a, null, onOpen) }
+            alternatives.forEach { a -> Step(a, null, onOpen, tier = a.tier) }
         }
 
         if (path.size > 1) {
@@ -153,7 +150,7 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
             Label("The ladder", "${path.count { it.second == Node.DONE }} of ${path.size} done")
             Gap(Kz.s1)
             Rule()
-            path.forEach { (e, n) -> Step(e, n, onOpen, here = e.id == id) }
+            path.forEachIndexed { i, (e, n) -> Step(e, n, onOpen, here = e.id == id, tier = e.tier.takeIf { i == 0 || path[i - 1].first.tier != it }) }
         }
     }
 }
@@ -177,14 +174,14 @@ private fun Plan(model: AppModel, ex: Exercise, node: Node, targets: List<Int>?,
 
 /** A row for one exercise in a list: its mark, name and tier. [here] is the page you're on. */
 @Composable
-private fun Step(e: Exercise, n: Node?, onOpen: (String) -> Unit, here: Boolean = false) {
+private fun Step(e: Exercise, n: Node?, onOpen: (String) -> Unit, here: Boolean = false, tier: app.kasrazen.engine.model.Tier? = e.tier) {
     Row(
         Modifier.fillMaxWidth().clickable(enabled = !here, onClickLabel = "About ${e.name}") { onOpen(e.id) }.padding(vertical = Kz.s3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (n != null) Ladder(listOf(n), Kz.colors.accent(e.family), Modifier.width(26.dp)) else FamilyMark(e.family)
         Txt(e.name, if (here) Kz.type.bodyStrong else Kz.type.body, Modifier.weight(1f), color = if (n == Node.LOCKED) Kz.colors.inkSoft else Kz.colors.ink, maxLines = 1)
-        Label(Words.tier(e.tier))
+        if (tier != null) Label(Words.tier(tier))
     }
     Rule()
 }

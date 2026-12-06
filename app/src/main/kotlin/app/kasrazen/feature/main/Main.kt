@@ -75,7 +75,7 @@ fun Main(model: AppModel, dark: Boolean, onToggleDark: () -> Unit) {
 
     Box(Modifier.fillMaxSize().background(Kz.colors.paper)) {
         Column(Modifier.fillMaxSize()) {
-            Tabs(pager, model.today() + 1) { scope.launch { pager.animateScrollToPage(it) } }
+            Tabs(pager) { scope.launch { pager.animateScrollToPage(it) } }
             HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1) { page ->
                 when (page) {
                     0 -> Home(model, open, onFuel = { scope.launch { pager.animateScrollToPage(1) } })
@@ -107,7 +107,7 @@ fun Main(model: AppModel, dark: Boolean, onToggleDark: () -> Unit) {
 
 /** Mono tab labels with a bar under the current one that follows your finger. */
 @Composable
-private fun Tabs(pager: PagerState, day: Int, onTab: (Int) -> Unit) {
+private fun Tabs(pager: PagerState, onTab: (Int) -> Unit) {
     val f = feel
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Kz.s5).padding(top = Kz.s3),
@@ -119,9 +119,9 @@ private fun Tabs(pager: PagerState, day: Int, onTab: (Int) -> Unit) {
                 Modifier
                     .clickable(remember { MutableInteractionSource() }, null, role = Role.Tab) { f?.tick(0.3f); onTab(i) }
                     .semantics { selected = pager.currentPage == i }
-                    .padding(end = Kz.s5, top = Kz.s2, bottom = Kz.s2),
+                    .padding(end = Kz.s5, top = Kz.s3, bottom = Kz.s3),
             ) {
-                Txt(name.uppercase(), Kz.type.label.copy(fontSize = Kz.type.label.fontSize * 1.15f), color = Kz.colors.ink.copy(alpha = 0.4f + 0.6f * near))
+                Txt(name.uppercase(), Kz.type.label.copy(fontSize = Kz.type.label.fontSize * 1.15f), color = Kz.colors.ink.copy(alpha = 0.62f + 0.38f * near))
                 Box(
                     Modifier.padding(top = 5.dp).width(18.dp).height(2.dp)
                         .graphicsLayer { scaleX = near; alpha = near; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f) }
@@ -129,7 +129,5 @@ private fun Tabs(pager: PagerState, day: Int, onTab: (Int) -> Unit) {
                 )
             }
         }
-        Box(Modifier.weight(1f))
-        Txt("DAY $day", Kz.type.label, color = Kz.colors.inkSoft)
     }
 }
