@@ -149,7 +149,7 @@ class Kasrazen(val catalog: Catalog, val profile: Profile) {
                 // The stand-in (variation/regression) may have become impossible; drop it if so.
                 val standIn = old.standInId?.let { catalog.exercises[it] }
                 val kept = if (standIn != null && !elig.canDo(standIn)) old.copy(standInId = null, standInTargets = emptyList(), standInSessionsLeft = 0) else old
-                slots[slot] = refit(kept, home!!, changes)
+                slots[slot] = refit(kept, home, changes)
                 continue
             }
             // Same step via an alternative first (keeps the slot's numbers meaningful), then the nearest step on the best ladder.

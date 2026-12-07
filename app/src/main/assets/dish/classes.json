@@ -24,6 +24,7 @@
   "resize": "stretch, bilinear"
  },
  "threshold": 0.83,
+ "also": 0.5,
  "classes": [
   {
    "key": "rajma_chawal",
@@ -211,7 +212,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "dal_makhani",
@@ -219,7 +220,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "rajma",
@@ -227,7 +228,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "chole",
@@ -235,7 +236,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "kadhi",
@@ -243,7 +244,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "sambar",
@@ -251,7 +252,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "rasam",
@@ -259,7 +260,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "solkadhi",
@@ -267,7 +268,7 @@
    "grams": 200,
    "count": false,
    "parts": [],
-   "type": "glass"
+   "type": null
   },
   {
    "key": "aloo_gobi",
@@ -275,7 +276,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "aloo_methi",
@@ -283,7 +284,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "aloo_matar",
@@ -291,7 +292,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "bhindi",
@@ -299,7 +300,7 @@
    "grams": 120,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "mixed_veg",
@@ -307,7 +308,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "palak_paneer",
@@ -315,7 +316,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "paneer_masala",
@@ -323,7 +324,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "paneer_tikka",
@@ -339,7 +340,7 @@
    "grams": 200,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "egg",
@@ -363,7 +364,7 @@
    "grams": 200,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "butter_chicken",
@@ -371,7 +372,7 @@
    "grams": 200,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "tandoori",
@@ -411,7 +412,7 @@
    "grams": 200,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "idli",
@@ -667,7 +668,7 @@
    "grams": 100,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "raita",
@@ -675,7 +676,7 @@
    "grams": 100,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "salad",
@@ -723,7 +724,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "phirni",
@@ -731,7 +732,7 @@
    "grams": 120,
    "count": false,
    "parts": [],
-   "type": "katori"
+   "type": null
   },
   {
    "key": "gajar_halwa",
@@ -819,7 +820,7 @@
    "grams": 250,
    "count": false,
    "parts": [],
-   "type": "glass"
+   "type": null
   },
   {
    "key": "chai",
@@ -827,7 +828,7 @@
    "grams": 150,
    "count": false,
    "parts": [],
-   "type": "glass"
+   "type": null
   },
   {
    "key": "chaas",
@@ -835,7 +836,7 @@
    "grams": 200,
    "count": false,
    "parts": [],
-   "type": "glass"
+   "type": null
   },
   {
    "key": "lassi",
@@ -843,7 +844,7 @@
    "grams": 250,
    "count": false,
    "parts": [],
-   "type": "glass"
+   "type": null
   },
   {
    "key": "banana",
@@ -929,6 +930,5 @@
    "f1": 0.7522,
    "exact_plate": 0.288
   }
- },
- "also": 0.5
+ }
 }

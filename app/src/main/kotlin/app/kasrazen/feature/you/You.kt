@@ -171,6 +171,9 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             PhotoSettings(model)
 
             Gap(Kz.s5)
+            ShareSettings(model.share)
+
+            Gap(Kz.s5)
             Rule()
             TextAction("Start over", { confirmReset = true }, Modifier.fillMaxWidth().padding(vertical = Kz.s1), color = Kz.colors.danger)
             Rule()

@@ -14,8 +14,8 @@ android {
         applicationId = "app.kasrazen"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.3.6"
+        versionCode = 12
+        versionName = "0.4.0"
         // Test APKs: 64-bit ARM only (every phone from the last ~8 years, and Apple-silicon emulators).
         // ML Kit's OCR and barcode libraries are ~16 MB per ABI; a Play bundle splits per device anyway.
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -24,8 +24,30 @@ android {
 
     // The developer's own Gemini key for debug builds only, from local.properties (git-ignored): GEMINI_API_KEY=...
     // Release builds always get an empty key; users paste their own in You → Precise photo reading.
-    val devKey = rootProject.file("local.properties").takeIf { it.exists() }
-        ?.let { f -> Properties().apply { f.inputStream().use { load(it) } }.getProperty("GEMINI_API_KEY") }.orEmpty()
+    val local = rootProject.file("local.properties").takeIf { it.exists() }
+        ?.let { f -> Properties().apply { f.inputStream().use { load(it) } } } ?: Properties()
+    val devKey = local.getProperty("GEMINI_API_KEY").orEmpty()
+    // Opt-in beta sharing goes to the developer's Supabase project. The publishable (anon) key is public by design:
+    // the database only lets it add rows and photos, never read them (see supabase/schema.sql). Empty = sharing off.
+    defaultConfig {
+        // From local.properties, or -PsupabaseUrl=… -PsupabaseKey=… on the command line (CI, screen tests).
+        val shareUrl = local.getProperty("SUPABASE_URL") ?: (project.findProperty("supabaseUrl") as String?).orEmpty()
+        val shareKey = local.getProperty("SUPABASE_KEY") ?: (project.findProperty("supabaseKey") as String?).orEmpty()
+        buildConfigField("String", "SHARE_URL", "\"${shareUrl.trimEnd('/')}\"")
+        buildConfigField("String", "SHARE_KEY", "\"$shareKey\"")
+    }
+
+    // Release signing from keystore.properties (git-ignored) when it exists; test builds fall back to the debug key.
+    val release = rootProject.file("keystore.properties").takeIf { it.exists() }
+        ?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
+    signingConfigs {
+        if (release != null) create("release") {
+            storeFile = rootProject.file(release.getProperty("storeFile"))
+            storePassword = release.getProperty("storePassword")
+            keyAlias = release.getProperty("keyAlias")
+            keyPassword = release.getProperty("keyPassword")
+        }
+    }
 
     buildTypes {
         debug {
@@ -36,8 +58,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Local builds only; a real release key comes in phase 8.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {

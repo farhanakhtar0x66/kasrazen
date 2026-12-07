@@ -81,7 +81,6 @@ internal fun PhotoSettings(model: AppModel) {
         when {
             hasOwn -> Label("Key saved")
             keys.hasBuildKey -> Label("Developer key")
-            else -> null
         }
         if (!hasOwn || keyNote?.let { it != "Saved. Working." && it != "Working." && it != "Removed." } == true) {
             TextAction("Get a free key", {

@@ -33,10 +33,7 @@ import app.kasrazen.engine.model.Family
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
 
-/** Catalog code like EXR×042, built from a family and an index. */
-fun code(prefix: String, n: Int) = "$prefix×${n.toString().padStart(3, '0')}"
-
-/** Mono caps label row: EXR×042 · PULL · LV 7.3 */
+/** Mono caps label row: PUSH · BEGINNER */
 @Composable
 fun Label(vararg parts: String, modifier: Modifier = Modifier, color: Color = Kz.colors.inkSoft) {
     Txt(parts.filter { it.isNotBlank() }.joinToString("  ·  ") { it.uppercase() }, Kz.type.label, modifier, color = color, maxLines = 1)
@@ -61,18 +58,6 @@ fun Chip(text: String, modifier: Modifier = Modifier, accent: Color? = null) {
 @Composable
 fun FamilyMark(family: Family, modifier: Modifier = Modifier) {
     Box(modifier.padding(end = 6.dp).background(Kz.colors.accent(family), RoundedCornerShape(2.dp)).padding(5.dp))
-}
-
-/** Section heading in the spec-sheet style: code + name, with a rule. */
-@Composable
-fun SectionHead(codeText: String, title: String, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Txt(codeText, Kz.type.label, color = Kz.colors.inkSoft)
-        }
-        Txt(title, Kz.type.headline, Modifier.padding(top = 2.dp, bottom = Kz.s3))
-        Rule()
-    }
 }
 
 /** Bottom sheet: scrim + paper panel that slides up. Tap the scrim to dismiss. */

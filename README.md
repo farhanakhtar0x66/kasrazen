@@ -1,11 +1,19 @@
 # Kasrazen
 
-Kasrazen (Kasrat + kaizen, "continuous improvement") is an Android app for bodyweight training and Indian-first food logging.
+Kasrazen (Kasrat + kaizen, "continuous improvement") is a free Android app for bodyweight training and Indian-first food logging. It's in beta.
 
-- **Train:** a short placement test, then a plan where every exercise progresses on its own, so one lagging muscle never holds the rest back. A guided set-by-set player, a rest timer, and a skill-tree path.
-- **Fuel:** log food by photo, barcode, nutrition label or search. Calories always come from the food database. Photos are read on the phone in about a second; with your own Gemini key, Gemini reads them and the phone's model learns from it. If a plate is wrong, type what's wrong ("it's rajma not dal, 2 roti").
+- **Train:** a short placement test, then a plan where every exercise progresses on its own, so one lagging muscle never holds the rest back. A guided set-by-set player with a 3D demo, a rest timer, and a skill-tree path with a rank that only goes up.
+- **Fuel:** log food by photo, barcode, nutrition label, search, or one tap (roti, dal, rice, dahi, egg, paneer, soya chunks). Calories always come from the food database. The phone reads a plate in about a second; with your own free Gemini key, Gemini reads it and the phone's model learns from it. If a plate is wrong, type what's wrong ("it's rajma not dal, 2 roti").
 
 Test builds are published as [releases](https://github.com/farhanakhtar0x66/kasrazen/releases).
+
+## First run
+
+Onboarding asks your name, goal, experience, gear, schedule and reminders, then:
+
+1. **Gemini key (optional).** "Get a free key" opens AI Studio; paste the key and Save tests it with Google. Skip, and the phone's own recognizer reads plates. The key can be added later in You → Photo reading.
+2. **Help improve Kasrazen (opt-in).** "Don't share" is picked until you pick otherwise. See [Privacy](PRIVACY.md).
+3. A placement test for each exercise ladder, then your plan.
 
 ## Build
 
@@ -13,7 +21,46 @@ Test builds are published as [releases](https://github.com/farhanakhtar0x66/kasr
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :app:assembleRelease
 ```
 
-Debug builds can read a Gemini key from `local.properties` (`GEMINI_API_KEY=…`, git-ignored). Release builds never contain one. The ML pipeline (food database, dish recognizer, photo router) lives in [`ml-pipeline/`](ml-pipeline/README.md).
+The APK is about 22 MB, 64-bit ARM only. Barcode and label reading come from Google Play services and download on first use.
+
+`local.properties` (git-ignored) can hold:
+
+| key | for |
+|---|---|
+| `GEMINI_API_KEY` | debug builds only: the developer's own Gemini key. Release builds never contain one. |
+| `SUPABASE_URL`, `SUPABASE_KEY` | opt-in beta sharing: the project URL and its **publishable** key. Leave them out and sharing is hidden. |
+
+Release signing reads `keystore.properties` (git-ignored) when it exists, else the debug key:
+
+```properties
+storeFile=kasrazen-release.jks
+storePassword=…
+keyAlias=kasrazen
+keyPassword=…
+```
+
+Make the keystore once with `keytool -genkeypair -v -keystore kasrazen-release.jks -alias kasrazen -keyalg RSA -keysize 4096 -validity 10000`, and keep it and its passwords somewhere safe: Play needs the same key for every update.
+
+## Beta sharing (Supabase)
+
+1. Create a Supabase project (free tier is enough).
+2. SQL Editor → paste [`supabase/schema.sql`](supabase/schema.sql) → Run. It makes the `plates` and `events` tables and a private `plates` photo bucket, and lets the app's key **add** rows and photos only: it can't read, change or delete anything.
+3. Project Settings → API keys: put the project URL and the publishable key in `local.properties` as `SUPABASE_URL` and `SUPABASE_KEY`, and build.
+
+The secret key is only for retraining and stays in your shell (see [`ml-pipeline/README.md`](ml-pipeline/README.md#retraining-from-shared-plates)).
+
+## Repository
+
+| path | what |
+|---|---|
+| `app/` | the Android app (Kotlin, Jetpack Compose) |
+| `engine/` | the training engine: placement, progression, balancing, rank and XP (pure Kotlin, JVM tests) |
+| `fuel/` | food maths, plate reading contract, Gemini client, the "what's wrong" parser (pure Kotlin, JVM tests) |
+| `figure/` | the 3D exercise figure |
+| `ml-pipeline/` | food database, dish recognizer and photo router: data, training, export ([README](ml-pipeline/README.md)) |
+| `supabase/` | the beta-sharing schema |
+
+Tests: `./gradlew :engine:test :fuel:test` and, in `ml-pipeline/`, `.venv/bin/python -I -m pytest -q tests`.
 
 ## Credits
 

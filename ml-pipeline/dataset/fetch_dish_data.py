@@ -4,6 +4,7 @@
     .venv/bin/python -I dataset/fetch_dish_data.py khana            # unpack the Khana zip(s) gdown fetched
     .venv/bin/python -I dataset/fetch_dish_data.py fpb              # crop FPB's boxes into per-class photos (keeps grams)
     .venv/bin/python -I dataset/fetch_dish_data.py fixes kasrazen-fixes-2026-12-07.zip   # the app's "Export for retraining"
+    SUPABASE_URL=… SUPABASE_SERVICE_KEY=… .venv/bin/python -I dataset/fetch_dish_data.py shared   # opted-in beta plates
 
 Downloads themselves:
 - Khana (non-commercial research use): gdown --folder <Drive folder from khana.omkarprabhu.in> -O data/raw/dish/khana
@@ -168,6 +169,74 @@ def fixes(cfg, zips: list[str]) -> None:
             print("  foods no class covers (consider adding):", missing.most_common(15))
 
 
+def shared(cfg) -> None:
+    """
+    Plates that opted-in beta users shared (the app's "Share anonymously"), from the Supabase project: new rows since
+    the last run, each photo downloaded, labelled like `fixes` (what was logged, else Gemini's reading). Appends to
+    data/raw/dish/fixes/shared/labels.jsonl, so training picks them up with the other home plates.
+
+    Needs SUPABASE_URL and SUPABASE_SERVICE_KEY in the environment: the service (secret) key reads the data and must
+    never go into the app, a file in this repo, or a commit.
+    """
+    import json, os, urllib.parse, urllib.request
+    from collections import Counter
+    url, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY", "")
+    if not url or not key:
+        sys.exit("set SUPABASE_URL and SUPABASE_SERVICE_KEY (Supabase → Project Settings → API keys)")
+    head = {"apikey": key, **({"Authorization": f"Bearer {key}"} if key.startswith("eyJ") else {})}
+
+    def get(path: str) -> bytes:
+        with urllib.request.urlopen(urllib.request.Request(f"{url}/{path}", headers=head), timeout=60) as r:
+            return r.read()
+
+    out = RAW / "fixes" / "shared"
+    (out / "photos").mkdir(parents=True, exist_ok=True)
+    state = out / "state.json"
+    since = json.loads(state.read_text())["since"] if state.exists() else "1970-01-01T00:00:00Z"
+    row_to_key = {c["food"]: c["key"] for c in cfg["classes"] if not c["food"].startswith("combo:")}
+    missing: Counter = Counter()
+    n = seen = 0
+    with open(out / "labels.jsonl", "a") as w:
+        while True:
+            q = urllib.parse.urlencode({"select": "*", "order": "created_at.asc", "created_at": f"gt.{since}", "limit": "500"})
+            rows = json.loads(get(f"rest/v1/plates?{q}"))
+            if not rows:
+                break
+            for r in rows:
+                seen += 1
+                since = r["created_at"]
+                label, src = (r.get("logged"), "logged") if r.get("logged") else (r.get("gemini"), "gemini")
+                path = r.get("photo")
+                if not label or not path or ".." in path:
+                    continue
+                keys = []
+                for part in label:
+                    nm = part.rsplit("|", 1)[0].strip()
+                    k = row_to_key.get(nm)
+                    if k is None:
+                        missing[nm] += 1
+                    elif k not in keys:
+                        keys.append(k)
+                if not keys:
+                    continue
+                name = path.replace("/", "_")
+                dst = out / "photos" / name
+                if not dst.exists():
+                    try:
+                        dst.write_bytes(get(f"storage/v1/object/plates/{urllib.parse.quote(path)}"))
+                    except Exception as e:  # a photo the server lost: skip the plate
+                        print("  photo missing:", path, e)
+                        continue
+                w.write(json.dumps({"image": f"fixes/shared/photos/{name}", "classes": keys, "label_from": src,
+                                    "phone": ";".join(r.get("phone") or []), "gemini": ";".join(r.get("gemini") or []),
+                                    "words": r.get("words"), "install": r.get("install"), "app": r.get("app")}) + "\n")
+                n += 1
+            state.write_text(json.dumps({"since": since}))
+    print(f"shared: {n} labelled plates of {seen} new rows → {out / 'labels.jsonl'}")
+    if missing:
+        print("  foods no class covers (consider adding):", missing.most_common(15))
+
+
 def write_sources(source: str, rows: list[dict]) -> None:
     f = RAW / "SOURCES.csv"
     old = []
@@ -184,13 +253,15 @@ def write_sources(source: str, rows: list[dict]) -> None:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["commons", "khana", "fpb", "fixes"])
+    ap.add_argument("what", choices=["commons", "khana", "fpb", "fixes", "shared"])
     ap.add_argument("zips", nargs="*", help="for `fixes`: the app's export zip(s)")
     ap.add_argument("--config", default=str(ROOT / "configs" / "dish.yaml"))
     a = ap.parse_args()
     cfg = load(a.config)
     if a.what == "fixes":
         fixes(cfg, a.zips)
+    elif a.what == "shared":
+        shared(cfg)
     else:
         {"commons": commons, "khana": khana, "fpb": fpb}[a.what](cfg)
 

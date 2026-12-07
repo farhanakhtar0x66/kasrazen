@@ -18,13 +18,13 @@ Per-exercise progressive overload with lagging-muscle balancing, built from the 
 ## Operating Context
 - Used mid-workout, on the floor or at a bar: the phone is at arm's length, hands are sweaty, attention is on the movement. The guided player, the rest timer and set logging happen here.
 - Food is logged at the plate, often a home thali with several dishes, sometimes before eating and sometimes after.
-- Photo reading: the on-phone recognizer guesses instantly; with the user's own Gemini key, Gemini reads the plate and the phone's model learns from it. A typed "What's wrong?" fixes the plate.
+- Photo reading: the on-phone recognizer guesses instantly; with the user's own Gemini key, Gemini reads the plate and the phone's model learns from it. A typed "What's wrong?" fixes the plate. An empty day offers one-tap staples (roti, dal, rice, dahi, egg, paneer, soya chunks).
 
 ## Capabilities and Constraints
-- Native Android (Kotlin, Jetpack Compose), single activity; test devices start at 4 GB RAM (Android 16 emulator) and include a mid-range realme P3 Ultra.
+- Native Android (Kotlin, Jetpack Compose), single activity, about 22 MB; test devices start at 4 GB RAM (Android 16 emulator) and include a mid-range realme P3 Ultra. Beta (v0.4).
 - Training: onboarding, placement tests, an adaptive engine, a guided set-by-set player, a path/skill tree, an RPG-style rank from strength and XP from sessions (no penalties).
 - FUEL: offline foods.db (USDA + Indian Nutrient Databank + a curated Indian core), barcode and nutrition-label reading, a dish recognizer (about 110 classes), optional Gemini reading with the user's own key, corrections that teach the recognizer, a cooking-oil adjustment, and plate/katori/glass sizes.
-- Offline with no account is how it works today, but it is not a binding commitment: Gemini reading sends plate photos to Google when the user turns it on.
+- No accounts. Two things can leave the phone, both the user's choice: plate photos to Google when they add their own Gemini key (offered, skippable, in onboarding), and opt-in anonymous beta sharing (photos, readings, fixes, crashes, usage counts) to the developer's Supabase project for retraining. See PRIVACY.md.
 - Undecided: release channel details, monetisation (constrained to free, see Brand Commitments).
 
 ## Brand Commitments

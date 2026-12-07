@@ -36,6 +36,15 @@ def quantize(src: Path, dst: Path) -> Path:
     return dst
 
 
+def weight_only(src: Path, dst: Path) -> Path:
+    """INT8 weights stored, expanded to float when the model loads: a quarter of the size, float maths and speed."""
+    from ai_edge_quantizer import quantizer, recipe
+    qt = quantizer.Quantizer(str(src))
+    qt.load_quantization_recipe(recipe.weight_only_wi8_afp32())
+    qt.quantize().export_model(str(dst), overwrite=True)
+    return dst
+
+
 def to_tflite(baked: Baked, size: int, dst: Path) -> Path:
     import litert_torch
     litert_torch.convert(baked.eval(), (torch.rand(5, size, size, 3),)).export(str(dst))
@@ -77,9 +86,10 @@ def main():
 
     fp32 = to_tflite(baked, size, out / "dishnet_fp32.tflite")
     int8 = quantize(fp32, out / "dishnet_dynamic_int8.tflite")
+    wo8 = weight_only(fp32, out / "dishnet_weight_int8.tflite")
     lines = ["| file | MB | ms, 4 thr | ms, 1 thr | top-1 agrees w/ torch | max prob drift | test top-1 |", "|---|---|---|---|---|---|---|"]
     res = {}
-    for path in (fp32, int8):
+    for path in (fp32, int8, wo8):
         f4, f1 = run(path, 4), run(path, 1)
         ms = {}
         for t, f in ((4, f4), (1, f1)):
@@ -113,7 +123,8 @@ def main():
         dst = config.path(cfg["export"]["install"]); dst.mkdir(parents=True, exist_ok=True)
         # fp32 by default: dynamic INT8 disagreed with PyTorch on ~5 % of test photos (score drift up to 0.69 against a
         # 0.83 threshold) and ran slower on CPU (79 vs 34 ms, 4 threads). It's 16.6 MB instead of 4.5 MB.
-        pick = int8 if cfg["export"].get("install_format") == "int8" else fp32
+        # Weight-only INT8 when it matches fp32 on the test photos: a quarter of the size at float speed.
+        pick = {"int8": int8, "weight_int8": wo8}.get(cfg["export"].get("install_format"), fp32)
         shutil.copy(pick, dst / "dishnet.tflite")
         shutil.copy(out / "classes.json", dst / "classes.json")
         print("installed →", dst)

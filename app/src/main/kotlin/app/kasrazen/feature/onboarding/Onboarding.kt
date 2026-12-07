@@ -74,6 +74,16 @@ import app.kasrazen.video.ExerciseVideo
 import app.kasrazen.feature.figure.FigureDemo
 import app.kasrazen.ui.kit.IconAction
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
+import app.kasrazen.feature.fuel.Field
+import app.kasrazen.feature.you.SHARE_FACTS
+import app.kasrazen.fuel.Cloud
+import app.kasrazen.fuel.CloudError
+import kotlinx.coroutines.launch
 
 /** Everything the questions collect, before it becomes a [Profile]. */
 private class Draft {
@@ -137,7 +147,7 @@ private class Tests(val engine: Kasrazen) {
     var bump by mutableIntStateOf(0)
 }
 
-private enum class Q { INTRO, NAME, GOAL, EXPERIENCE, EQUIPMENT, BODY, LIMITS, TRACKS, SCHEDULE, REMINDERS, TESTS, DISCIPLINES, PATH }
+private enum class Q { INTRO, NAME, GOAL, EXPERIENCE, EQUIPMENT, BODY, LIMITS, TRACKS, SCHEDULE, REMINDERS, PHOTOS, SHARE, TESTS, DISCIPLINES, PATH }
 
 @Composable
 fun Onboarding(model: AppModel) {
@@ -148,17 +158,23 @@ fun Onboarding(model: AppModel) {
     var program by remember { mutableStateOf<ProgramState?>(null) }
     var reminder by remember { mutableStateOf(Reminder()) }
     var reminderTouched by remember { mutableStateOf(false) }
+    var shareOn by rememberSaveable { mutableStateOf(false) }
     val f = feel
 
     fun go(to: Q) { f?.tick(0.5f); q = to }
     fun back() {
         val prev = Q.entries.getOrNull(q.ordinal - 1) ?: return
         // Tests and paths are re-run from the start rather than half-undone.
-        q = if (prev == Q.TESTS || prev == Q.DISCIPLINES) Q.SCHEDULE else prev
+        q = when {
+            prev == Q.TESTS || prev == Q.DISCIPLINES -> Q.SCHEDULE
+            prev == Q.SHARE && !model.share.configured -> Q.PHOTOS
+            else -> prev
+        }
         if (q <= Q.TESTS) { program = null }
         if (q < Q.TESTS) tests = null
     }
     BackHandler(enabled = q != Q.INTRO) { back() }
+    fun startTests() { tests = Tests(model.engineFor(draft.profile())); go(Q.TESTS) }
 
     AnimatedContent(
         targetState = q,
@@ -221,11 +237,16 @@ fun Onboarding(model: AppModel) {
                 Label("Most exercises per session")
                 Stepper(draft.maxExercises, { draft.maxExercises = it }, range = 3..10)
             }
-            Q.REMINDERS -> Ask(step, "Want a nudge?", next = {
-                tests = Tests(model.engineFor(draft.profile()))
-                go(Q.TESTS)
-            }, nextText = if (reminder.on) "Next" else "Skip") {
+            Q.REMINDERS -> Ask(step, "Want a nudge?", next = { go(Q.PHOTOS) }, nextText = if (reminder.on) "Next" else "Skip") {
                 ReminderPicker(reminder) { reminder = it; reminderTouched = true }
+            }
+            Q.PHOTOS -> KeyStep(model) { if (model.share.configured) go(Q.SHARE) else startTests() }
+            // Opt-in: "Don't share" is picked until the user picks otherwise.
+            Q.SHARE -> Ask(step, "Help improve Kasrazen?", sub = "Kasrazen is in beta. Change this any time in You.",
+                next = { model.share.on = shareOn; startTests() }) {
+                Choice("Share anonymously", shareOn, { shareOn = true })
+                Choice("Don't share", !shareOn, { shareOn = false })
+                Txt(SHARE_FACTS, Kz.type.body, color = Kz.colors.inkSoft)
             }
             Q.TESTS -> tests?.let { t ->
                 TestStep(t, model) {
@@ -430,5 +451,46 @@ private fun PathStep(model: AppModel, engine: Kasrazen, program: ProgramState, n
             Gap(Kz.s2)
             notes.forEach { Txt("— $it", Kz.type.body, color = Kz.colors.inkSoft); Gap(Kz.s1) }
         }
+    }
+}
+
+/**
+ * The user's own Gemini key, right at the start: get one (AI Studio opens), paste it, and Save tests it with Google
+ * before moving on. Skip keeps the phone's own recognizer; the key can be added later in You.
+ */
+@Composable
+private fun KeyStep(model: AppModel, onDone: () -> Unit) {
+    val keys = model.fuel.keys
+    val ctx = LocalContext.current
+    val clip = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    var text by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf<String?>(null) }
+    var testing by remember { mutableStateOf(false) }
+    fun save() {
+        Cloud.keyProblem(text)?.let { note = it; return }
+        keys.set(text); keys.enabled = true; testing = true; note = null
+        scope.launch {
+            try { model.fuel.testCloud(); onDone() }
+            catch (e: CloudError) {
+                // A key that doesn't work isn't kept: the user fixes it here or skips.
+                note = "${e.message} Pasted key: ${Cloud.cleanKey(text).length} characters."
+                keys.clear(); keys.enabled = false
+            } finally { testing = false }
+        }
+    }
+    Ask(Q.PHOTOS, "Read plates with Gemini?", sub = "Optional. Without a key, the phone reads plates itself.",
+        next = { if (text.isBlank()) onDone() else save() }, nextEnabled = !testing,
+        nextText = when { testing -> "Testing…"; text.isBlank() -> "Skip"; else -> "Save key" }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
+            KeyButton("Get a free key", {
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }, Modifier.weight(1f), height = 48.dp)
+            KeyButton("Paste", { scope.launch { clip.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()?.let { text = it; note = null } } }, Modifier.weight(1f), height = 48.dp)
+        }
+        Field("API key", text, { text = it; note = null }, number = false, max = 300)
+        note?.let { Txt(it, Kz.type.body, color = Kz.colors.danger) }
+        Txt("Photos go to Google. Free keys let Google use them.", Kz.type.body, color = Kz.colors.inkSoft)
+        if (text.isNotBlank() && !testing) TextAction("Skip for now", onDone)
     }
 }

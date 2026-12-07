@@ -79,6 +79,7 @@ import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.common.MlKitException
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -218,7 +219,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
             // the food model needed, and its buffers memory.
             if (photo == null) Camera(mode, capture, onBarcode = ::onBarcode, onText = { t ->
                 if (read == null) Label.parse(t)?.takeIf { it.found >= 4 }?.let { read = it; f?.tick(0.8f) }
-            })
+            }, onNotReady = { note = "Getting the reader ready. Keep the camera open a moment." })
             val shot = photo
             if (shot != null) Image(shot.asImageBitmap(), "Your photo", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             if (mode != Mode.PHOTO) Box(Modifier.align(Alignment.Center).fillMaxWidth(if (mode == Mode.BARCODE) 0.75f else 0.88f).aspectRatio(if (mode == Mode.BARCODE) 2.2f else 0.8f)
@@ -276,12 +277,15 @@ private fun fmt(x: Double) = if (x == x.roundToInt().toDouble()) x.roundToInt().
 /** CameraX preview, still capture for plates, and an analyzer that runs the barcode or text model on the latest frame only. */
 @OptIn(ExperimentalGetImage::class)
 @Composable
-private fun Camera(mode: Mode, capture: ImageCapture, onBarcode: (String) -> Unit, onText: (String) -> Unit) {
+private fun Camera(mode: Mode, capture: ImageCapture, onBarcode: (String) -> Unit, onText: (String) -> Unit, onNotReady: () -> Unit = {}) {
     val ctx = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val currentMode by rememberUpdatedState(mode)
     val barcodeCb by rememberUpdatedState(onBarcode)
     val textCb by rememberUpdatedState(onText)
+    val notReadyCb by rememberUpdatedState(onNotReady)
+    // Barcode and text reading come from Google Play services: the first time, their models download in the background.
+    val failed: (Exception) -> Unit = { e -> if (e is MlKitException && e.errorCode == MlKitException.UNAVAILABLE) notReadyCb() }
     val exec = remember { Executors.newSingleThreadExecutor() }
     val barcodes = remember {
         BarcodeScanning.getClient(BarcodeScannerOptions.Builder()
@@ -312,6 +316,7 @@ private fun Camera(mode: Mode, capture: ImageCapture, onBarcode: (String) -> Uni
                             if (c != null && c == lastCode) barcodeCb(c)
                             lastCode = c
                         }
+                        .addOnFailureListener(main, failed)
                         .addOnCompleteListener { proxy.close() }
                 } else {
                     val now = System.currentTimeMillis()
@@ -319,6 +324,7 @@ private fun Camera(mode: Mode, capture: ImageCapture, onBarcode: (String) -> Uni
                     lastText = now
                     text.process(input)
                         .addOnSuccessListener(main) { textCb(it.text) }
+                        .addOnFailureListener(main, failed)
                         .addOnCompleteListener { proxy.close() }
                 }
             }

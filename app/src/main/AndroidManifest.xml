@@ -25,7 +25,7 @@
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <!-- The small food/not-food labeler comes from Google Play services (kept out of the APK, ~14 MB). Fetch it at install. -->
-        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ica" />
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ica,ocr,barcode" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

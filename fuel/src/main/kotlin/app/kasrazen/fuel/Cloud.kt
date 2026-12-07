@@ -18,7 +18,6 @@ import kotlinx.serialization.json.putJsonObject
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
-import java.net.URL
 import java.util.Base64
 
 /** The user's plate and katori, measured once in settings. Defaults are a common steel thali and katori. */
@@ -49,7 +48,7 @@ class GeminiClient(
     }
 
     private fun post(body: ByteArray, k: String): Seen {
-        val c = (URL("$base/v1beta/models/$model:generateContent").openConnection() as HttpURLConnection)
+        val c = (java.net.URI("$base/v1beta/models/$model:generateContent").toURL().openConnection() as HttpURLConnection)
         try {
             c.requestMethod = "POST"
             c.connectTimeout = timeoutMs; c.readTimeout = timeoutMs

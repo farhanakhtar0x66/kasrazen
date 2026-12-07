@@ -1,5 +1,6 @@
 package app.kasrazen.data
 
+import app.kasrazen.data.share.Share
 import android.content.Context
 import android.util.AtomicFile
 import app.kasrazen.data.fuel.ai.CnnRouter
@@ -95,6 +96,8 @@ class AppContainer(context: Context) {
 
     // Photo reading lives as long as the process, not a screen.
     val cloudKey by lazy { CloudKey(app) }
+    /** Opt-in anonymous beta sharing (training plates, crashes, usage counts). */
+    val share by lazy { Share(app) }
     val gemini by lazy {
         GeminiCloud(cloudKey, menu = {
             // Every dish the recognizer knows (its exact row), plus sides people add that aren't dishes of their own.

@@ -53,24 +53,6 @@ fun Odometer(value: Int, style: TextStyle, modifier: Modifier = Modifier, pad: I
     previous = value
 }
 
-/** Sets in this exercise: done (filled), current (ringed), to come (outline). */
-@Composable
-fun SetDots(total: Int, done: Int, modifier: Modifier = Modifier) {
-    val c = Kz.colors
-    Row(modifier.semantics { contentDescription = "Set ${minOf(done + 1, total)} of $total" }, horizontalArrangement = Arrangement.spacedBy(Kz.s2), verticalAlignment = Alignment.CenterVertically) {
-        repeat(total) { i ->
-            Canvas(Modifier.size(14.dp)) {
-                val r = size.minDimension / 2
-                when {
-                    i < done -> drawCircle(c.ink, r)
-                    i == done -> { drawCircle(c.push, r); drawCircle(c.ink, r - 0.75.dp.toPx(), style = Stroke(1.5.dp.toPx())) }
-                    else -> drawCircle(c.faint, r - 0.75.dp.toPx(), style = Stroke(1.5.dp.toPx()))
-                }
-            }
-        }
-    }
-}
-
 /** Week progress: sessions done of the weekly target. No streaks, no guilt. */
 @Composable
 fun WeekDots(target: Int, done: Int, modifier: Modifier = Modifier) {

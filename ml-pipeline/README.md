@@ -8,7 +8,8 @@ This folder builds the offline food database the app ships with, and trains the 
   - Each class names its foods.db row exactly, with a typical serving, so calories come straight from the database.
   - Mixed plates are its weak spot.
 - **Gemini 3.5 Flash-Lite**, if the user turns on precise reading with their own API key. It reads the plates the recognizer isn't sure of, and the plates the user asks it to.
-- **Corrections.** When the user writes what's wrong ("it's rajma not dal, 2 rotis"), the plate is fixed from the database, and the fix is remembered. The same mistake is corrected next time on that phone, and the fixes can be exported (opt-in) to retrain DishNet.
+- **Corrections.** When the user writes what's wrong ("it's rajma not dal, 2 rotis"), the plate is fixed from the database, and the fix is remembered. The same mistake is corrected next time on that phone.
+- **Shared plates (opt-in beta).** Users who turn on "Share anonymously" send each logged photo plate (shrunk, EXIF stripped) with both readings, what they logged and what they typed, to the developer's Supabase project. `dataset/fetch_dish_data.py shared` pulls them in as labelled home plates for the next training run (see [Retraining from shared plates](#retraining-from-shared-plates)).
 
 Calories always come from the database (database row × grams), never from a model.
 
@@ -22,7 +23,7 @@ The benchmark is a plate of **rajma + rice + dahi**. It should come back as thre
  db/build_db.py ─► out/core.db   (the app's food database: USDA + INDB + the curated Indian core in db/indian_core.yaml)
 
  configs/dish.yaml ─► dataset/fetch_dish_data.py ─► dish/train_dish.py ─► dish/export_dish.py ─► app assets/dish/
-                      (Khana, FPB crops, Commons)   (MobileNetV3, made-up plates)  (LiteRT fp32 + classes.json)
+                      (Khana, FPB crops, Commons)   (MobileNetV3, made-up plates)  (LiteRT, INT8 weights + classes.json)
 
  route photos ─► classifier/train_router.py ─► classifier/export_router.py ─► app assets/router/
 
@@ -73,7 +74,15 @@ dish/export_dish.py --install ─► app/src/main/assets/dish/{dishnet.tflite, c
 - **Test results:**
   - Single photos: top-1 0.884, top-3 0.962 (rajma chawal 0.94, chole bhature 0.97, palak paneer 0.96).
   - Made-up plates at threshold 0.83: precision 0.85, recall 0.68.
-- **Shipped as fp32** (16.6 MB, 34 ms on the Mac). Dynamic INT8 disagreed with PyTorch on about 5% of photos and was slower.
+- **Shipped as weight-only INT8 since v0.4.0** (4.6 MB). Weights are stored in 8 bits and expanded to float when the model loads, so the maths is float:
+
+  | format | MB | ms, 4 threads (Mac) | test top-1 | top-1 agrees with PyTorch |
+  |---|---|---|---|---|
+  | fp32 (shipped until v0.3.6) | 16.7 | 7.5 | 0.877 | 1.000 |
+  | dynamic INT8 (rejected) | 4.5 | 21.6 | 0.873 | 0.947 |
+  | **weight-only INT8** | 4.6 | 7.1 | 0.877 | 0.983 |
+
+  `configs/dish.yaml` → `export.install_format: weight_int8` picks it; `fp32` goes back.
 - **Emulator speed:** about 70–110 ms a photo.
 - **Unseen real web plates:**
   - single dishes were right (aloo paratha, masala dosa, chole bhature);
@@ -84,6 +93,20 @@ dish/export_dish.py --install ─► app/src/main/assets/dish/{dishnet.tflite, c
 **Licences and portions:**
 - Khana (research and education only) and FPB (CC BY-NC 4.0) are non-commercial. The owner chose to use them (2026-12-06), so the app must stay free while this model ships. Retrain on Commons and other open sets alone before any paid release.
 - Portions are typical servings, not measured. IIIT Hyderabad's weighed Indian thali set is what's needed to learn and measure them: WED, 1,394 photos with grams per item, at `cvit.iiit.ac.in/images/datasets/food_nutrition/WED.tar.gz`. Its host was down when this was built.
+
+## Retraining from shared plates
+
+The app's opt-in sharing writes to a Supabase project the developer owns (tables `plates` and `events`, private bucket `plates`; schema in [`../supabase/schema.sql`](../supabase/schema.sql)). The app's key can only add rows; reading needs the project's **secret (service) key**, which lives only in your shell, never in a file here.
+
+```bash
+export SUPABASE_URL=https://<project>.supabase.co
+export SUPABASE_SERVICE_KEY=<Project Settings → API keys → secret key>
+.venv/bin/python -I dataset/fetch_dish_data.py shared      # new plates since the last run → data/raw/dish/fixes/shared/
+.venv/bin/python -I dish/train_dish.py                      # picks up fixes/*/labels.jsonl with the other home plates
+.venv-litert/bin/python -I dish/export_dish.py --install    # measured against PyTorch, then copied into the app
+```
+
+Each shared plate is labelled by what the user logged (else Gemini's reading), mapped to DishNet classes by exact foods.db row. Foods no class covers are printed: those are the candidates for new classes. `fixes/shared/state.json` remembers how far the last run got.
 
 ## Hardware split
 

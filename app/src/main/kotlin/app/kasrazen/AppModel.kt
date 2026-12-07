@@ -38,6 +38,8 @@ sealed interface Ui {
 
 /** One model for the app: loads, holds and saves the user's state, and moves between screens. */
 class AppModel(private val c: AppContainer) : ViewModel() {
+    /** Opt-in anonymous beta sharing. */
+    val share get() = c.share
     var ui by mutableStateOf<Ui>(Ui.Loading)
         private set
     var saved by mutableStateOf(Saved())
@@ -102,6 +104,8 @@ class AppModel(private val c: AppContainer) : ViewModel() {
         val after = engine.status(outcome.state, day)
         val s = saved
         viewModelScope.launch { saveLock.withLock { c.store.save(s); c.store.appendSession(log) } }
+        c.share.event("session", mapOf("exercises" to results.size, "sets" to results.sumOf { it.sets.size }, "minutes" to run.minutes(),
+            "rank_up" to (after.rank != before.rank)))
         ui = Ui.Summary(outcome, before, after, run.plan, run.minutes())
     }
 

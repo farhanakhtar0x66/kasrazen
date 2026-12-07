@@ -50,6 +50,8 @@ infer:
 export:
   out: work/dish/export
   install: ../app/src/main/assets/dish
+  # weight-only INT8: same test top-1 as fp32 (0.877), same speed, 98 % top-1 agreement, 4.6 MB instead of 16.7 MB
+  install_format: weight_int8
 
 classes:
   # ── whole plates (ground to combo rows) ──

@@ -77,6 +77,10 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
 
     /** The plate record (phone guess vs Gemini) for the last photo, so its logged plate can be added at log time. */
     private var lastReading: Long? = null
+    /** The last photo's two readings ("name|grams"), kept for an opted-in user's shared training plate. */
+    private var lastPhone: List<String> = emptyList()
+    private var lastGemini: List<String>? = null
+    private val share get() = shared.share
 
     /**
      * Photo → foods → database rows × grams.
@@ -87,7 +91,7 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
      */
     suspend fun readPlate(photo: java.io.File, bitmap: Bitmap, hint: String? = null, onItems: (List<SeenItem>) -> Unit = {}): FoodDb.Grounded {
         val t0 = SystemClock.elapsedRealtime()
-        lastPhoto = photo; readNote = null; lastReading = null
+        lastPhoto = photo; readNote = null; lastReading = null; lastGemini = null
         val r = dishes?.let { d -> runCatching { d.read(bitmap, keys.dishware) }.onFailure { android.util.Log.w("FuelModel", "recognizer failed", it) }.getOrNull() }
         val learned = diary().learned()
         // A food this phone's user (or Gemini, repeatedly) fixed the same way becomes what it was fixed to (rice and all).
@@ -104,7 +108,9 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
                 val g = db().ground(gemini.read(photo, lastGuesses, hint))
                 readBy = Reader.GEMINI
                 lastReadMs = SystemClock.elapsedRealtime() - t0
-                recordReading(photo, db().ground(phone), g)
+                val p = db().ground(phone)
+                lastPhone = rows(p.items); lastGemini = rows(g.items)
+                recordReading(photo, p, g)
                 return g
             } catch (e: CloudError) {
                 readNote = e.message   // falls through to the phone's reading
@@ -114,10 +120,15 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
         if (sure) onItems(mine)
         else if (mine.isNotEmpty() && readNote == null) readNote = "Not sure. Fix it below if wrong."
         lastReadMs = SystemClock.elapsedRealtime() - t0
-        return db().ground(phone)
+        val p = db().ground(phone)
+        lastPhone = rows(p.items)
+        share.event("plate_read", mapOf("reader" to "phone", "ms" to lastReadMs, "items" to p.items.size, "sure" to sure,
+            "gemini_failed" to (gemini.ready && readNote != null)))
+        return p
     }
 
     private fun fix(items: List<Item>) = items.joinToString(";") { "${it.food.name}|${it.grams.toInt()}" }
+    private fun rows(items: List<Item>) = items.map { "${it.food.name}|${it.grams.toInt()}" }
 
     /**
      * Keeps one plate both readers saw: the phone's guess, Gemini's answer, a copy of the photo (newest [KEEP_PHOTOS]
@@ -132,6 +143,8 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
         val b = g.items.map { it.food.name }.toSet()
         val agree = if (a.isEmpty() && b.isEmpty()) 1.0 else (a intersect b).size.toDouble() / (a union b).size
         lastReading = d.reading(kept, fix(phone.items), fix(g.items), agree)
+        share.event("plate_read", mapOf("reader" to "gemini", "ms" to lastReadMs, "items" to g.items.size, "phone_items" to phone.items.size,
+            "agree" to Math.round(agree * 100) / 100.0))
         if (a.size == 1 && b.isNotEmpty() && a.first() !in b) d.correct(kept, a.first(), g.items[0].food.id, fix(g.items), null, "teacher")
         d.oldPhotos(KEEP_PHOTOS).forEach { dir.resolve(it).delete() }
         android.util.Log.i("FuelModel", "phone ${a} vs gemini ${b}: agree %.2f".format(agree))
@@ -213,6 +226,8 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
      */
     fun learn(read: List<Item>, logged: List<Item>, words: String?) = scope.launch(Dispatchers.IO) {
         lastReading?.let { diary().logged(it, fix(logged)) }   // what the user actually ate: the best label of all
+        // Opted-in users share the plate too: photo, both readings, what they logged and what they said.
+        share.plate(lastPhoto, lastPhone, lastGemini, rows(logged), words, if (readBy == Reader.GEMINI) "gemini" else "phone")
         val before = read.map { it.food.name }
         val after = logged.map { it.food.name }
         val removed = before.filter { it !in after }
