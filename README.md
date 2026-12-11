@@ -95,6 +95,6 @@ The source code is [MIT](LICENSE). The data and models it ships with keep their 
 - The dish recognizer (`app/src/main/assets/dish/`) is trained on Khana and the Food Portion Benchmark, which allow **non-commercial use only**. That's why Kasrazen is free, and anyone building on it must keep that model non-commercial or retrain it on open data.
 - The food database includes Open Food Facts (ODbL: credit it and share changes to the database alike).
 
-See [LICENSE](LICENSE) for the full list, and [PRIVACY.md](PRIVACY.md) for what the app sends and when.
+See [NOTICE.md](NOTICE.md) for the full list, and [PRIVACY.md](PRIVACY.md) for what the app sends and when.
 
 Kasrazen is not medical advice.
