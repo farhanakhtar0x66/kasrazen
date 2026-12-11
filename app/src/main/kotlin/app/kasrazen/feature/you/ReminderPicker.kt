@@ -69,7 +69,7 @@ private fun Days(days: Set<Int>, onChange: (Set<Int>) -> Unit) {
         (1..7).forEach { d ->
             val on = d in days
             KeyCap({ f?.tick(0.4f); onChange(if (on) days - d else days + d) }, Modifier.weight(1f), height = 44.dp,
-                face = if (on) Kz.colors.discipline else Kz.colors.key, label = dayFull[d - 1] + if (on) ", on" else ", off") {
+                face = if (on) Kz.colors.band else Kz.colors.key, label = dayFull[d - 1] + if (on) ", on" else ", off") {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Txt(dayNames[d - 1], Kz.type.bodyStrong, color = if (on) Kz.colors.onAccent else Kz.colors.inkSoft)
                 }

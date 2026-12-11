@@ -73,7 +73,7 @@ fun TargetsSheet(model: AppModel, visible: Boolean, onClose: () -> Unit) {
             KeyButton("Save targets", {
                 model.setFuel(FuelSettings(aim, w.toFloat(), h.toFloat(), age, male))
                 onClose()
-            }, Modifier.fillMaxWidth(), accent = Kz.colors.push, icon = Ico.CHECK)
+            }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, icon = Ico.CHECK)
         }
     }
 }

@@ -62,7 +62,7 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
         if (slot == null || state == null) return@actions
         when {
             state.exerciseId == id && state.advanceReady ->
-                KeyButton("Move up", { model.changeProgram { k, p -> k.confirmAdvance(p, slot) } }, Modifier.fillMaxWidth(), accent = Kz.colors.push, icon = Ico.NEXT)
+                KeyButton("Move up", { model.changeProgram { k, p -> k.confirmAdvance(p, slot) } }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, icon = Ico.NEXT)
             state.exerciseId == id -> Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                 val first = path.firstOrNull()?.first?.id == id
                 val last = path.lastOrNull()?.first?.id == id
@@ -120,7 +120,10 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
         Gap(Kz.s5)
         Label("Needs")
         Gap(Kz.s2)
-        val gear = ex.equipment - Equip.ALWAYS
+        // "Fixed or park bar" already says it's a bar; "Gymnastic rings" already says rings.
+        val gear = (ex.equipment - Equip.ALWAYS).filterNot {
+            (it == Equip.PULLUP_BAR && Equip.FIXED_BAR in ex.equipment) || (it == Equip.RINGS_STRAPS && Equip.GYM_RINGS in ex.equipment)
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Kz.s2), verticalArrangement = Arrangement.spacedBy(Kz.s2)) {
             if (gear.isEmpty()) Chip("Just you")
             gear.forEach { Chip(Words.equip(it), accent = if (model.engine.profile.has(it)) null else Kz.colors.danger.copy(alpha = 0.85f)) }

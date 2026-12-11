@@ -57,14 +57,13 @@ fun EffortFaces(selected: Effort?, onSelect: (Effort) -> Unit, modifier: Modifie
                 onClick = { onSelect(e) },
                 modifier = Modifier.weight(1f).semantics { this.selected = on },
                 height = 96.dp,
-                face = if (on) Kz.colors.push else Kz.colors.key,
-                edge = if (on) darken(Kz.colors.push) else Kz.colors.keyEdge,
+                face = if (on) Kz.colors.band else Kz.colors.key,
                 label = name,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Face(e, Modifier.size(40.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }, if (on) Kz.colors.onAccent else Kz.colors.ink, live = on)
                     Spacer(Modifier.height(Kz.s2))
-                    Txt(name.uppercase(), Kz.type.label, color = if (on) Kz.colors.onAccent else Kz.colors.ink)
+                    Txt(name, Kz.type.bodyStrong, color = if (on) Kz.colors.onBand else Kz.colors.ink)
                 }
             }
         }

@@ -105,7 +105,7 @@ object Rpg {
             setXp += r.sets.count { it.done > 0 } * setXp(lv)
         }
         if (setXp > 0) parts += XpPart("Sets", setXp)
-        if (session.results.any { r -> r.sets.any { it.done > 0 } }) parts += XpPart("Quest clear", QUEST_CLEAR)
+        if (session.results.any { r -> r.sets.any { it.done > 0 } }) parts += XpPart("Session done", QUEST_CLEAR)
         val advances = changes.count { it.kind == ChangeKind.ADVANCE }
         if (advances > 0) parts += XpPart("Step up ×$advances", advances * ADVANCE)
         val newMilestones = (after.achieved - before.achieved).count { catalog.exercises[it]?.milestone == true }

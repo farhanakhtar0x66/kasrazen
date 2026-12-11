@@ -35,3 +35,7 @@ __pycache__/
 .pytest_cache/
 .mcp.json
 .claude/settings.local.json
+.impeccable/reference/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/critique/

@@ -28,7 +28,10 @@ class SessionRun(val plan: SessionPlan, private val catalog: Catalog, val profil
 
     enum class Phase { WARMUP, WORK, REST, DONE }
 
-    val items: List<Planned> = plan.items
+    /** The session's exercises; "Can't do it here" swaps one in place ([swap]). */
+    val items: MutableList<Planned> = androidx.compose.runtime.mutableStateListOf<Planned>().apply { addAll(plan.items) }
+    /** Item index → the exercise it replaced, so the session can show "Swapped" instead of hiding the change. */
+    val swapped = androidx.compose.runtime.mutableStateMapOf<Int, String>()
     val steps: List<Step> = buildSteps(items)
 
     var phase by mutableStateOf(if (plan.warmup.isNotEmpty() && profile.warmup) Phase.WARMUP else Phase.WORK)
@@ -88,6 +91,14 @@ class SessionRun(val plan: SessionPlan, private val catalog: Catalog, val profil
     fun endRest() { phase = Phase.WORK }
 
     /** Skip the rest of the current exercise (all its remaining sets). */
+    /** Replaces the exercise on screen with [exerciseId] for the rest of this session, keeping sets already logged. */
+    fun swap(exerciseId: String, targets: List<Int>) {
+        val i = step.item
+        val old = items[i]
+        if (i !in swapped) swapped[i] = old.exerciseId
+        items[i] = old.copy(exerciseId = exerciseId, metric = catalog.ex(exerciseId).metric, targets = targets.ifEmpty { old.targets }, easierId = null)
+    }
+
     fun skipExercise() {
         skipped += step.item
         phase = if (moveOn()) Phase.WORK else Phase.DONE

@@ -173,7 +173,7 @@ private fun SearchStep(model: AppModel, onPlate: Int, onBack: () -> Unit, onScan
         if (f.plate.size >= 2) {
             Gap(Kz.s3)
             val items = f.plate.map { one(it) }
-            KeyCap({ onAdd(items, null) }, Modifier.fillMaxWidth(), height = 76.dp, face = Kz.colors.push, label = "Use this plate") {
+            KeyCap({ onAdd(items, null) }, Modifier.fillMaxWidth(), height = 76.dp, face = Kz.colors.band, label = "Use this plate") {
                 Row(Modifier.fillMaxWidth().padding(horizontal = Kz.s4), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Label("Plate", "${Nutrients.sum(items.map { it.nutrients }).kcal.roundToInt()} kcal", color = Kz.colors.onAccent)
@@ -208,7 +208,7 @@ private fun ResultRow(title: String, sub: String?, tag: String?, modifier: Modif
                 Txt(title, Kz.type.bodyStrong, maxLines = 2)
                 if (sub != null) Label(sub)
             }
-            if (plate) Chip("Plate", accent = Kz.colors.push) else if (tag != null) Txt(tag.uppercase(), Kz.type.label, color = Kz.colors.inkSoft)
+            if (plate) Chip("Plate", accent = Kz.colors.band) else if (tag != null) Txt(tag, Kz.type.label, color = Kz.colors.inkSoft)
         }
         Rule()
     }
@@ -282,13 +282,13 @@ private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String
             Txt(" kcal", Kz.type.label, Modifier.padding(bottom = 6.dp), color = Kz.colors.inkSoft)
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
-            Meal.entries.forEach { m -> Box(Modifier.clickable { f?.tick(0.3f); meal = m }) { Chip(m.title, accent = if (m == meal) Kz.colors.ink.copy(alpha = 0.85f) else null) } }
+            Meal.entries.forEach { m -> Box(Modifier.clickable { f?.tick(0.3f); meal = m }) { Chip(m.title, accent = if (m == meal) Kz.colors.band else null) } }
         }
         KeyButton("Log ${total.kcal.roundToInt()} kcal", {
             if (fromPhoto) fm.learn(read, plate.toList(), said)
             fm.log(withOil, meal, title); f?.restDone(); onClose()
         }, Modifier.fillMaxWidth(),
-            accent = Kz.colors.push, height = 64.dp, icon = Ico.CHECK, enabled = plate.isNotEmpty())
+            accent = Kz.colors.primary, height = 64.dp, icon = Ico.CHECK, enabled = plate.isNotEmpty())
     }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconAction(Ico.CLOSE, "Discard this plate", onClose)
@@ -316,7 +316,7 @@ private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String
             Label("Cooking oil")
             Gap(Kz.s2)
             Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
-                OilLevel.entries.forEach { lv -> Box(Modifier.clickable { f?.tick(0.3f); oil = lv }) { Chip(lv.label, accent = if (lv == oil) Kz.colors.push else null) } }
+                OilLevel.entries.forEach { lv -> Box(Modifier.clickable { f?.tick(0.3f); oil = lv }) { Chip(lv.label, accent = if (lv == oil) Kz.colors.band else null) } }
             }
         }
         if (fromPhoto) {
@@ -353,7 +353,7 @@ private fun ItemCard(item: Item, onChange: (Item) -> Unit, onRemove: () -> Unit)
                     Label("Estimate", modifier = Modifier.padding(start = Kz.s1))
                 }
             }
-            IconAction(Ico.CLOSE, "Remove ${item.food.name}", onRemove)
+            IconAction(Ico.DELETE, "Remove ${item.food.name}", onRemove, tint = Kz.colors.inkSoft)
         }
         Row(verticalAlignment = Alignment.Bottom) {
             Txt("${n.kcal.roundToInt()}", Kz.type.headline)
@@ -374,8 +374,8 @@ private fun ItemCard(item: Item, onChange: (Item) -> Unit, onRemove: () -> Unit)
             listOf(0.5, 1.0, 1.5, 2.0).forEach { k ->
                 val on = kotlin.math.abs(item.grams - main.grams * k) < 0.5
                 KeyCap({ f?.tick(0.4f); onChange(item.scaled(k).copy(portionLabel = main.label)) }, Modifier.weight(1f), height = 44.dp,
-                    face = if (on) Kz.colors.ink else Kz.colors.paper, label = "${k}× ${main.label}") {
-                    Txt(if (k == 1.0) "1×" else "${k}×".replace(".0", ""), Kz.type.label, color = if (on) Kz.colors.paper else Kz.colors.ink)
+                    face = if (on) Kz.colors.band else Kz.colors.paper, label = "${k}× ${main.label}") {
+                    Txt(if (k == 1.0) "1×" else "${k}×".replace(".0", ""), Kz.type.bodyStrong, color = if (on) Kz.colors.onBand else Kz.colors.ink)
                 }
             }
         }
@@ -389,7 +389,7 @@ private fun ItemCard(item: Item, onChange: (Item) -> Unit, onRemove: () -> Unit)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
                 item.food.portions.forEach { p ->
                     Box(Modifier.clickable { f?.tick(0.3f); onChange(item.copy(grams = p.grams, portionLabel = p.label)) }) {
-                        Chip("${p.label} · ${p.grams.roundToInt()} g", accent = if (kotlin.math.abs(item.grams - p.grams) < 0.5) Kz.colors.ink.copy(alpha = 0.85f) else null)
+                        Chip("${p.label} · ${p.grams.roundToInt()} g", accent = if (kotlin.math.abs(item.grams - p.grams) < 0.5) Kz.colors.band else null)
                     }
                 }
             }
@@ -474,7 +474,7 @@ private fun QuickAdd(model: AppModel, visible: Boolean, onDismiss: () -> Unit, o
                 val food = model.fuel.makeFood(name.ifBlank { "Quick add" }, Nutrients(energy, pd, cd, fd), 100.0, null)
                 onDone(Item(food, 100.0, source = Source.QUICK, trust = Trust.EXACT, portionLabel = "1 serving"))
             }
-        }, Modifier.fillMaxWidth(), accent = Kz.colors.push, enabled = energy > 0)
+        }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, enabled = energy > 0)
     }
 }
 

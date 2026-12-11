@@ -20,6 +20,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import app.kasrazen.ui.kit.TopBand
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -75,17 +78,16 @@ fun FuelPage(model: AppModel, onLog: (LogStart) -> Unit) {
     var picked by remember { mutableStateOf<Entry?>(null) }
 
     Box {
-        Page(topInset = false, bottom = {
-            Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
-                KeyButton("Scan", { onLog(LogStart.Scan) }, Modifier.weight(1f), height = 64.dp, description = "Photograph a plate, or scan a barcode or nutrition label")
-                KeyButton("Log food", { onLog(LogStart.Search) }, Modifier.weight(2f), accent = Kz.colors.push, height = 64.dp, icon = Ico.PLUS)
-            }
-        }) {
-            Gap(Kz.s3)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Label(if (t?.training == true) "Training day" else "Rest day", modifier = Modifier.weight(1f))
+        Page(topInset = false, band = {
+            TopBand("Fuel", below = if (t == null) "No targets yet" else if (t.training) "Training day" else "Rest day") {
                 TextAction("Targets", { targetsOpen = true })
             }
+        }, bottom = {
+            Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
+                KeyButton("Scan", { onLog(LogStart.Scan) }, Modifier.weight(1f), height = 64.dp, description = "Photograph a plate, or scan a barcode or nutrition label")
+                KeyButton("Log food", { onLog(LogStart.Search) }, Modifier.weight(2f), accent = Kz.colors.primary, height = 64.dp, icon = Ico.PLUS)
+            }
+        }) {
             if (t == null) {
                 Gap(Kz.s3)
                 KeyButton("Set targets", { targetsOpen = true }, Modifier.fillMaxWidth())
@@ -110,19 +112,24 @@ fun FuelPage(model: AppModel, onLog: (LogStart) -> Unit) {
                 val rows = fm.today.filter { it.meal == meal }
                 if (rows.isEmpty()) return@forEach
                 Gap(Kz.s5)
-                Label(meal.title, "${rows.sumOf { it.n.kcal }.roundToInt()} kcal")
-                Gap(Kz.s1)
-                Rule()
-                rows.forEach { e ->
-                    Row(Modifier.fillMaxWidth().clickable { picked = e }.padding(vertical = Kz.s3), verticalAlignment = Alignment.CenterVertically) {
-                        TrustDot(e.trust)
-                        Column(Modifier.weight(1f).padding(start = Kz.s2)) {
-                            Txt(e.name, Kz.type.bodyStrong, maxLines = 1)
-                            Label(amountOf(e), e.addons.joinToString(" ") { it.label })
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Txt(meal.title, Kz.type.title, Modifier.weight(1f))
+                    Txt("${rows.sumOf { it.n.kcal }.roundToInt()} kcal", Kz.type.mono, color = Kz.colors.inkSoft)
+                }
+                Gap(Kz.s2)
+                val shape = androidx.compose.foundation.shape.RoundedCornerShape(Kz.radius)
+                Column(Modifier.fillMaxWidth().clip(shape).background(Kz.colors.key)) {
+                    rows.forEachIndexed { i, e ->
+                        if (i > 0) Box(Modifier.fillMaxWidth().padding(start = Kz.s4).height(1.dp).background(Kz.colors.line))
+                        Row(Modifier.fillMaxWidth().clickable { picked = e }.padding(horizontal = Kz.s4, vertical = Kz.s3), verticalAlignment = Alignment.CenterVertically) {
+                            TrustDot(e.trust)
+                            Column(Modifier.weight(1f).padding(start = Kz.s2)) {
+                                Txt(e.name, Kz.type.bodyStrong, maxLines = 1)
+                                Label(amountOf(e), e.addons.joinToString(" ") { it.label })
+                            }
+                            Txt("${e.n.kcal.roundToInt()}", Kz.type.mono)
                         }
-                        Txt("${e.n.kcal.roundToInt()}", Kz.type.mono)
                     }
-                    Rule()
                 }
             }
             if (fm.ready && fm.today.isEmpty()) {
@@ -150,41 +157,50 @@ fun FuelPage(model: AppModel, onLog: (LogStart) -> Unit) {
 @Composable
 private fun Dashboard(eaten: Nutrients, t: DayTargets, trainingBonus: Int?) {
     val left = t.kcal - eaten.kcal.roundToInt()
-    Gap(Kz.s2)
-    Row(verticalAlignment = Alignment.Bottom) {
-        Odometer(kotlin.math.abs(left), Kz.type.display.copy(fontSize = Kz.type.display.fontSize * 1.5f))
-        Column(Modifier.padding(start = Kz.s2, bottom = Kz.s2)) {
-            Label(if (left >= 0) "kcal left" else "kcal over", color = if (left >= 0) Kz.colors.inkSoft else Kz.colors.danger)
+    val c = Kz.colors
+    // One sign for the day: what's left, at gate scale, with the four macros under it.
+    Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(Kz.radius)).background(c.key).padding(Kz.s4)) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Odometer(kotlin.math.abs(left), Kz.type.display.copy(fontSize = Kz.type.display.fontSize * 1.4f), color = c.ink)
+            Txt(if (left >= 0) "kcal left today" else "kcal over today", Kz.type.title, Modifier.padding(start = Kz.s2, bottom = Kz.s1), color = if (left >= 0) c.inkSoft else c.danger)
+        }
+        Gap(Kz.s2)
+        DarkBar(eaten.kcal.toFloat() / t.kcal, if (left >= 0) c.band else c.danger)
+        if (trainingBonus != null && trainingBonus > 0) {
+            Gap(Kz.s2)
+            Txt("+$trainingBonus kcal on training days", Kz.type.label, color = c.inkSoft)
+        }
+        Gap(Kz.s4)
+        Row(horizontalArrangement = Arrangement.spacedBy(Kz.s4)) {
+            Macro("Protein", eaten.protein, t.protein, MacroColors.protein, Modifier.weight(1f))
+            Macro("Carbs", eaten.carbs, t.carbs, MacroColors.carbs, Modifier.weight(1f))
+        }
+        Gap(Kz.s3)
+        Row(horizontalArrangement = Arrangement.spacedBy(Kz.s4)) {
+            Macro("Fat", eaten.fat, t.fat, MacroColors.fat, Modifier.weight(1f))
+            Macro("Fiber", eaten.fiber, t.fiber, MacroColors.fiber, Modifier.weight(1f))
         }
     }
-    Gap(Kz.s2)
-    Bar(eaten.kcal.toFloat() / t.kcal, height = 8.dp, color = if (left >= 0) Kz.colors.ink else Kz.colors.danger)
-    if (trainingBonus != null && trainingBonus > 0) {
-        Gap(Kz.s2)
-        Label("+$trainingBonus kcal on training days")
-    }
-    Gap(Kz.s4)
-    Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
-        Macro("Protein", eaten.protein, t.protein, MacroColors.protein, Modifier.weight(1f))
-        Macro("Carbs", eaten.carbs, t.carbs, MacroColors.carbs, Modifier.weight(1f))
-    }
-    Gap(Kz.s3)
-    Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
-        Macro("Fat", eaten.fat, t.fat, MacroColors.fat, Modifier.weight(1f))
-        Macro("Fiber", eaten.fiber, t.fiber, MacroColors.fiber, Modifier.weight(1f))
+}
+
+@Composable
+private fun DarkBar(progress: Float, color: Color) {
+    Box(Modifier.fillMaxWidth().height(8.dp).background(Kz.colors.line, androidx.compose.foundation.shape.RoundedCornerShape(50))) {
+        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(8.dp).background(color, androidx.compose.foundation.shape.RoundedCornerShape(50)))
     }
 }
 
 @Composable
 private fun Macro(name: String, got: Double, aim: Int, color: Color, modifier: Modifier) {
+    val c = Kz.colors
     Column(modifier) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Label(name, modifier = Modifier.weight(1f))
-            Txt("${got.roundToInt()}", Kz.type.title)
-            Txt(" / $aim g", Kz.type.label, Modifier.padding(bottom = 3.dp), color = Kz.colors.inkSoft)
+            Txt(name, Kz.type.label, Modifier.weight(1f), color = c.inkSoft)
+            Txt("${got.roundToInt()}", Kz.type.mono, color = c.ink)
+            Txt(" / $aim g", Kz.type.label, color = c.inkSoft)
         }
         Gap(Kz.s1)
-        Bar(got.toFloat() / aim.coerceAtLeast(1), color = color)
+        DarkBar(got.toFloat() / aim.coerceAtLeast(1), color)
     }
 }
 
@@ -202,7 +218,7 @@ private fun Week(week: Map<Long, Nutrients>, t: DayTargets?, today: Long) {
     if (week.isEmpty()) return
     val ink = Kz.colors.ink
     val soft = Kz.colors.inkSoft
-    val accent = Kz.colors.push
+    val accent = Kz.colors.primary
     Label("This week", "kcal")
     Gap(Kz.s2)
     val max = maxOf(week.values.maxOf { it.kcal }, (t?.kcal ?: 0).toDouble() * 1.15, 500.0)

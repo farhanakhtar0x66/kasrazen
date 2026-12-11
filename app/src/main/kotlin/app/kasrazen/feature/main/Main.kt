@@ -53,17 +53,27 @@ import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.animation.core.tween
+import app.kasrazen.ui.kit.Ico
+import app.kasrazen.ui.kit.Icon
 
-private val tabs = listOf("Today", "Fuel", "Path", "You")
+private val tabs = listOf("Today" to Ico.TODAY, "Fuel" to Ico.FUEL, "Path" to Ico.PATH, "You" to Ico.YOU)
 
 /**
- * The app between sessions: four pages you swipe between, and an exercise page that opens over
- * them. Back closes the exercise page, then returns to Today.
+ * The app between sessions: four destinations on a Material navigation bar (sign black, the current one on a yellow
+ * pill), and an exercise page that opens over them. Back closes the exercise page, then returns to Today.
  */
 @Composable
 fun Main(model: AppModel, dark: Boolean, onToggleDark: () -> Unit) {
-    val pager = rememberPagerState { tabs.size }
-    val scope = rememberCoroutineScope()
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     // Exercise pages opened on top of each other (an alternative from a detail, and so on).
     val stack = remember { mutableStateListOf<String>() }
     val open: (String) -> Unit = { stack += it }
@@ -71,19 +81,23 @@ fun Main(model: AppModel, dark: Boolean, onToggleDark: () -> Unit) {
     var logging by remember { mutableStateOf<LogStart?>(null) }
 
     BackHandler(stack.isNotEmpty()) { stack.removeAt(stack.lastIndex) }
-    BackHandler(stack.isEmpty() && pager.currentPage != 0) { scope.launch { pager.animateScrollToPage(0) } }
+    BackHandler(stack.isEmpty() && tab != 0) { tab = 0 }
 
     Box(Modifier.fillMaxSize().background(Kz.colors.paper)) {
         Column(Modifier.fillMaxSize()) {
-            Tabs(pager) { scope.launch { pager.animateScrollToPage(it) } }
-            HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1) { page ->
-                when (page) {
-                    0 -> Home(model, open, onFuel = { scope.launch { pager.animateScrollToPage(1) } })
-                    1 -> FuelPage(model) { logging = it }
-                    2 -> PathPage(model, open)
-                    else -> YouPage(model, dark, onToggleDark) { setup = true }
+            // The bar below owns the navigation-bar inset, so pages pad for the status bar only.
+            Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(WindowInsets.navigationBars)) {
+                // Material fade-through between destinations.
+                AnimatedContent(tab, transitionSpec = { fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(90)) }, label = "tab") { page ->
+                    when (page) {
+                        0 -> Home(model, open, onFuel = { tab = 1 })
+                        1 -> FuelPage(model) { logging = it }
+                        2 -> PathPage(model, open)
+                        else -> YouPage(model, dark, onToggleDark) { setup = true }
+                    }
                 }
             }
+            NavBar(tab) { tab = it }
         }
         AnimatedContent(
             stack.lastOrNull(),
@@ -105,29 +119,20 @@ fun Main(model: AppModel, dark: Boolean, onToggleDark: () -> Unit) {
     }
 }
 
-/** Mono tab labels with a bar under the current one that follows your finger. */
+/** Material navigation bar in sign black; the current destination sits on a sign-yellow pill. */
 @Composable
-private fun Tabs(pager: PagerState, onTab: (Int) -> Unit) {
+private fun NavBar(current: Int, onTab: (Int) -> Unit) {
+    val c = Kz.colors
     val f = feel
-    Row(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Kz.s5).padding(top = Kz.s3),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        tabs.forEachIndexed { i, name ->
-            val near = 1f - abs(pager.currentPage + pager.currentPageOffsetFraction - i).coerceIn(0f, 1f)
-            Column(
-                Modifier
-                    .clickable(remember { MutableInteractionSource() }, null, role = Role.Tab) { f?.tick(0.3f); onTab(i) }
-                    .semantics { selected = pager.currentPage == i }
-                    .padding(end = Kz.s5, top = Kz.s3, bottom = Kz.s3),
-            ) {
-                Txt(name.uppercase(), Kz.type.label.copy(fontSize = Kz.type.label.fontSize * 1.15f), color = Kz.colors.ink.copy(alpha = 0.62f + 0.38f * near))
-                Box(
-                    Modifier.padding(top = 5.dp).width(18.dp).height(2.dp)
-                        .graphicsLayer { scaleX = near; alpha = near; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f) }
-                        .background(Kz.colors.ink, RoundedCornerShape(50)),
-                )
-            }
+    NavigationBar(containerColor = c.key, contentColor = c.ink, tonalElevation = 0.dp) {
+        tabs.forEachIndexed { i, (name, icon) ->
+            NavigationBarItem(
+                selected = current == i,
+                onClick = { if (current != i) f?.tick(0.3f); onTab(i) },
+                icon = { Icon(icon, tint = if (current == i) c.onBand else c.inkSoft) },
+                label = { Txt(name, Kz.type.label, color = if (current == i) c.ink else c.inkSoft) },
+                colors = NavigationBarItemDefaults.colors(indicatorColor = c.band),
+            )
         }
     }
 }

@@ -21,6 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -47,9 +50,9 @@ fun HoldButton(
     onComplete: () -> Unit,
     modifier: Modifier = Modifier,
     hint: String = "Hold",
-    accent: Color = Kz.colors.push,
+    accent: Color = Kz.colors.primary,
     holdMillis: Int = 900,
-    height: Dp = 72.dp,
+    height: Dp = 64.dp,
 ) {
     val progress = remember { Animatable(0f) }
     val burst = remember { Animatable(0f) }
@@ -58,7 +61,11 @@ fun HoldButton(
     val f = feel
     val reduce = Kz.reduceMotion
     val colors = Kz.colors
-    val shape = RoundedCornerShape(Kz.radius)
+    val shape = RoundedCornerShape(50)
+    // The pill is the accent; holding sweeps sign yellow (or white over yellow) across it, the label inverting under the sweep.
+    val sweep = if (accent == colors.band) colors.sign else colors.band
+    val labelOn = when (accent) { colors.primary -> colors.onPrimary; colors.band -> colors.onBand; colors.danger -> if (colors.isDark) colors.onAccent else Color.White; else -> colors.onAccent }
+    val labelSwept = if (sweep == colors.band) colors.onBand else colors.onSign
 
     fun complete() {
         f?.confirm()
@@ -73,7 +80,7 @@ fun HoldButton(
 
     Box(
         modifier
-            .height(height + Kz.keyDepth)
+            .height(height)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 onClick(label = text) { complete(); true }
@@ -108,24 +115,19 @@ fun HoldButton(
                 })
             },
     ) {
-        // edge
-        Box(Modifier.fillMaxWidth().height(height).offset(y = Kz.keyDepth).clip(shape).background(darken(accent)))
-        // face
-        Box(
-            Modifier.fillMaxWidth().height(height)
-                .graphicsLayer {
-                    translationY = press.value * (Kz.keyDepth.toPx() - 1.dp.toPx())
-                    val s = 1f - 0.015f * press.value
-                    scaleX = s; scaleY = s
-                }
+        BoxWithConstraints(
+            Modifier.fillMaxSize()
+                .graphicsLayer { val k = 1f - 0.02f * press.value; scaleX = k; scaleY = k }
                 .clip(shape)
-                .background(colors.key)
-                .border(1.dp, colors.ink.copy(alpha = 0.12f), shape),
+                .background(accent),
         ) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(progress.value).background(accent))
-            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
-                if (hint.isNotBlank() && !text.startsWith("Hold", ignoreCase = true)) Txt(hint.uppercase(), Kz.type.label, color = colors.ink.copy(alpha = 0.55f))
-                Txt(text, Kz.type.title, color = colors.ink)
+            val w = maxWidth
+            @Composable fun Label(color: Color) = Box(Modifier.requiredWidth(w).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                Txt(text, Kz.type.title, color = color, maxLines = 1)
+            }
+            Label(labelOn)
+            Box(Modifier.fillMaxHeight().fillMaxWidth(progress.value).clipToBounds().background(sweep), contentAlignment = Alignment.CenterStart) {
+                Label(labelSwept)
             }
         }
         // burst ring

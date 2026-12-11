@@ -32,6 +32,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.selection.toggleable
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,6 +55,7 @@ import app.kasrazen.ui.kit.Ico
 import app.kasrazen.ui.kit.IconAction
 import app.kasrazen.ui.kit.KeyButton
 import app.kasrazen.ui.kit.Label
+import app.kasrazen.ui.kit.SignBand
 import app.kasrazen.ui.kit.Odometer
 import app.kasrazen.ui.kit.Page
 import app.kasrazen.ui.kit.Rule
@@ -70,6 +75,8 @@ import kotlinx.coroutines.delay
 fun Player(model: AppModel, run: SessionRun) {
     var confirmEnd by remember { mutableStateOf(false) }
     var showVideo by rememberSaveable { mutableStateOf(false) }
+    val snack = remember { androidx.compose.material3.SnackbarHostState() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     BackHandler { confirmEnd = true }
 
     if (run.phase == SessionRun.Phase.DONE) {
@@ -85,11 +92,15 @@ fun Player(model: AppModel, run: SessionRun) {
         ) { (phase, _) ->
             when (phase) {
                 SessionRun.Phase.WARMUP -> Warmup(run, showVideo, { showVideo = it }) { confirmEnd = true }
-                SessionRun.Phase.WORK -> Work(run, showVideo, { showVideo = it }) { confirmEnd = true }
+                SessionRun.Phase.WORK -> Work(run, showVideo, { showVideo = it }, onCantDo = {
+                    val to = model.cantDoHere(run)
+                    scope.launch { snack.showSnackbar(if (to != null) "Swapped to $to. Left out from now on." else "Nothing else fits this slot. Skip it for now.") }
+                }) { confirmEnd = true }
                 SessionRun.Phase.REST -> Rest(run)
                 SessionRun.Phase.DONE -> Unit
             }
         }
+        androidx.compose.material3.SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(bottom = 104.dp))
         Sheet(confirmEnd, { confirmEnd = false }) {
             Txt("Stop here?", Kz.type.headline)
             Gap(Kz.s5)
@@ -124,43 +135,38 @@ private fun Warmup(run: SessionRun, showVideo: Boolean, setShowVideo: (Boolean) 
                 timed && timer.state == SetClock.State.IDLE ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                         KeyButton("Skip", { run.warmNext(done = false) }, Modifier.width(110.dp), height = 64.dp, description = "Skip this one")
-                        KeyButton("Start", { timer.begin() }, Modifier.weight(1f), accent = Kz.colors.push, height = 64.dp, icon = Ico.PLAY)
+                        KeyButton("Start", { timer.begin() }, Modifier.weight(1f), accent = Kz.colors.primary, height = 64.dp, icon = Ico.PLAY)
                     }
                 else -> Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                     KeyButton("Skip", { run.warmNext(done = false) }, Modifier.width(110.dp), height = 64.dp, description = "Skip this one")
-                    KeyButton(nextText, { run.warmNext(done = true) }, Modifier.weight(1f), accent = Kz.colors.push, height = 64.dp, icon = Ico.CHECK)
+                    KeyButton(nextText, { run.warmNext(done = true) }, Modifier.weight(1f), accent = Kz.colors.primary, height = 64.dp, icon = Ico.CHECK)
                 }
             }
         }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Label("Warm-up", "${run.warmIndex + 1}/${run.warmup.size}", modifier = Modifier.weight(1f))
-                TextAction("Skip warm-up", { run.warmupDone() })
-                IconAction(Ico.CLOSE, "End the session", onEnd)
+            Header("Warm-up ${run.warmIndex + 1} of ${run.warmup.size}", "Skip warm-up", { run.warmupDone() }, onEnd)
+            Segments(run.warmup.size, run.warmIndex, Kz.colors.band)
+            Gap(Kz.s4)
+            GateBand {
+                val c = Kz.colors
+                Txt(ex.name, Kz.type.headline, color = c.onBand)
+                Label("Easy pace", if (SessionRun.perSide(ex)) "each side" else "", color = c.onBand.copy(alpha = 0.75f))
+                Gap(Kz.s2)
+                if (timed && timer.state != SetClock.State.IDLE) {
+                    val left = (target - timer.elapsed).coerceAtLeast(0)
+                    BigClock(left, Kz.type.giant, color = c.onBand)
+                    if (finished) Label("That's it", color = c.onBand)
+                } else Row(verticalAlignment = Alignment.Bottom) {
+                    if (timed) BigClock(target, Kz.type.giant, color = c.onBand)
+                    else {
+                        Odometer(target, Kz.type.giant, color = c.onBand)
+                        Label(SessionRun.unit(ex), modifier = Modifier.padding(start = Kz.s3, bottom = Kz.s4), color = c.onBand.copy(alpha = 0.75f))
+                    }
+                }
             }
-            Gap(Kz.s1)
-            Segments(run.warmup.size, run.warmIndex, accent)
             Gap(Kz.s4)
             Media(ex, showVideo, setShowVideo, "warm$id", listOf("Warm-up. ${ex.name}. ${spoken(ex, target)}.") + Demos.script(ex))
             Gap(Kz.s4)
-            Txt(ex.name, Kz.type.headline)
-            Label("Easy pace", if (SessionRun.perSide(ex)) "each side" else "")
-            Gap(Kz.s3)
-            if (timed && timer.state != SetClock.State.IDLE) {
-                val left = (target - timer.elapsed).coerceAtLeast(0)
-                BigClock(left, Kz.type.giant.copy(fontSize = 120.sp, lineHeight = 108.sp))
-                if (finished) Label("That's it")
-            } else Row(verticalAlignment = Alignment.Bottom) {
-                if (timed) BigClock(target, Kz.type.giant.copy(fontSize = 120.sp, lineHeight = 108.sp))
-                else {
-                    Odometer(target, Kz.type.giant.copy(fontSize = 120.sp, lineHeight = 108.sp))
-                    Label(SessionRun.unit(ex), modifier = Modifier.padding(start = Kz.s3, bottom = Kz.s4))
-                }
-            }
-            Gap(Kz.s3)
-            Rule()
-            Gap(Kz.s3)
-            ex.cues.forEach { Txt("— $it", Kz.type.body); Gap(Kz.s1) }
-            ex.safety?.let { Gap(Kz.s2); Txt(it, Kz.type.body, color = Kz.colors.danger) }
+            Cues(ex)
         }
         if (timer.state == SetClock.State.READY) GetReady(timer, ex)
     }
@@ -179,7 +185,7 @@ private fun Segments(total: Int, current: Int, accent: androidx.compose.ui.graph
 }
 
 @Composable
-private fun Work(run: SessionRun, showVideo: Boolean, setShowVideo: (Boolean) -> Unit, onEnd: () -> Unit) {
+private fun Work(run: SessionRun, showVideo: Boolean, setShowVideo: (Boolean) -> Unit, onCantDo: () -> Unit, onEnd: () -> Unit) {
     val ex = run.exercise
     val item = run.item
     val target = run.target
@@ -200,65 +206,54 @@ private fun Work(run: SessionRun, showVideo: Boolean, setShowVideo: (Boolean) ->
                 timed && timer.state == SetClock.State.IDLE -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                         KeyButton("", { logOpen = true }, Modifier.width(72.dp), height = 64.dp, icon = Ico.PEN, description = "Log it without the timer")
-                        KeyButton("Start", { timer.begin() }, Modifier.weight(1f), accent = Kz.colors.push, height = 64.dp, icon = Ico.PLAY)
+                        KeyButton("Start", { timer.begin() }, Modifier.weight(1f), accent = Kz.colors.primary, height = 64.dp, icon = Ico.PLAY)
                     }
                 }
-                running -> KeyButton("Stop", { timer.stop(); logOpen = true }, Modifier.fillMaxWidth(), accent = Kz.colors.push, height = 64.dp, icon = Ico.STOP)
+                running -> KeyButton("Stop", { timer.stop(); logOpen = true }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 64.dp, icon = Ico.STOP)
                 stopped -> Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                     KeyButton("", { timer.reset() }, Modifier.width(72.dp), height = 64.dp, icon = Ico.REDO, description = "Redo the timer")
-                    KeyButton("Log ${clock(timer.elapsed)}", { logOpen = true }, Modifier.weight(1f), accent = Kz.colors.push, height = 64.dp, icon = Ico.PEN)
+                    KeyButton("Log ${clock(timer.elapsed)}", { logOpen = true }, Modifier.weight(1f), accent = Kz.colors.primary, height = 64.dp, icon = Ico.PEN)
                 }
-                else -> KeyButton("Done", { logOpen = true }, Modifier.fillMaxWidth(), accent = Kz.colors.push, height = 64.dp, icon = Ico.CHECK)
+                else -> KeyButton("Done", { logOpen = true }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 64.dp, icon = Ico.CHECK)
             }
         }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Label("Exercise ${run.exerciseNumber}/${run.order.size}", modifier = Modifier.weight(1f))
-                TextAction("Skip", { run.skipExercise() })
-                IconAction(Ico.CLOSE, "End the session", onEnd)
-            }
-            Gap(Kz.s1)
-            WorkoutBar(run, accent)
+            Header("Exercise ${run.exerciseNumber} of ${run.order.size}", "Skip", { run.skipExercise() }, onEnd)
+            WorkoutBar(run, Kz.colors.band)
             Gap(Kz.s4)
             val set = run.step.set
+            // The gate sign: the move and its number, readable from the floor.
+            GateBand {
+                val c = Kz.colors
+                Txt(ex.name, Kz.type.headline, color = c.onBand, maxLines = 2)
+                Gap(Kz.s2)
+                Row(verticalAlignment = Alignment.Bottom) {
+                    if (timed && (running || stopped)) {
+                        BigClock(timer.elapsed, Kz.type.giant, color = c.onBand)
+                        Column(Modifier.padding(start = Kz.s3, bottom = Kz.s4)) {
+                            Label("Aim", clock(target), color = c.onBand.copy(alpha = 0.75f))
+                        }
+                    } else if (timed) BigClock(target, Kz.type.giant, color = c.onBand)
+                    else {
+                        Odometer(target, Kz.type.giant, color = c.onBand)
+                        Label(SessionRun.unit(ex), modifier = Modifier.padding(start = Kz.s3, bottom = Kz.s5), color = c.onBand.copy(alpha = 0.75f))
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FamilyMark(ex.family)
+                    Label("Set ${set + 1} of ${item.sets}", Words.slot(item.slot), if (item.focus) "focus" else "", color = c.onBand.copy(alpha = 0.8f))
+                }
+                run.easier?.let { Txt("Then finish with ${it.name}", Kz.type.bodyStrong, color = c.onBand) }
+                if (run.step.partner) run.next?.let { n -> Label("Then straight into", run.exerciseOf(n).name, color = c.onBand.copy(alpha = 0.8f)) }
+            }
+            Gap(Kz.s4)
             Media(ex, showVideo, setShowVideo, "work${run.index}",
                 if (set == 0) listOf("${ex.name}. ${item.sets} sets of ${spoken(ex, target)}.") + Demos.script(ex)
                 else listOf("Set ${set + 1} of ${item.sets}. ${spoken(ex, target)}."))
             Gap(Kz.s4)
-            Txt(ex.name, Kz.type.headline)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                FamilyMark(ex.family)
-                Label("Set ${run.step.set + 1} of ${item.sets}", Words.slot(item.slot), if (item.focus) "focus" else "")
-            }
-            Gap(Kz.s3)
-            // The big number: the target, or the running timer.
-            Row(verticalAlignment = Alignment.Bottom) {
-                if (timed && (running || stopped)) {
-                    BigClock(timer.elapsed, Kz.type.giant.copy(fontSize = 120.sp, lineHeight = 108.sp))
-                    Column(Modifier.padding(start = Kz.s3, bottom = Kz.s4)) {
-                        Label("aim")
-                        Label(clock(target))
-                    }
-                } else {
-                    if (timed) BigClock(target, Kz.type.giant.copy(fontSize = 120.sp, lineHeight = 108.sp))
-                    else {
-                        Odometer(target, Kz.type.giant)
-                        Label(SessionRun.unit(ex), modifier = Modifier.padding(start = Kz.s3, bottom = Kz.s5))
-                    }
-                }
-            }
-            run.easier?.let {
-                Txt("Then finish with ${it.name}", Kz.type.bodyStrong)
-                Gap(Kz.s2)
-            }
-            if (run.step.partner) run.next?.let { n ->
-                Label("Then straight into", run.exerciseOf(n).name)
-                Gap(Kz.s2)
-            }
+            Cues(ex)
             Gap(Kz.s2)
-            Rule()
-            Gap(Kz.s3)
-            ex.cues.forEach { Txt("— $it", Kz.type.body); Gap(Kz.s1) }
-            ex.safety?.let { Gap(Kz.s2); Txt(it, Kz.type.body, color = Kz.colors.danger) }
+            // Their setup can't take this move (a doorway bar, a low ceiling): swap it and leave it out from now on.
+            TextAction("Can't do it here", onCantDo, color = Kz.colors.inkSoft)
         }
         LogSheet(run, ex, if (stopped && timer.elapsed > 0) timer.elapsed else target, logOpen, { logOpen = false })
         if (timer.state == SetClock.State.READY) GetReady(timer, ex)
@@ -307,13 +302,25 @@ private fun LogSheet(run: SessionRun, ex: Exercise, prefill: Int, open: Boolean,
         Gap(Kz.s2)
         EffortFaces(effort, { effort = it })
         Gap(Kz.s3)
-        Choice("Something hurt", pain, { pain = !pain }, sub = "pain, not just effort", accent = Kz.colors.danger)
+        // An on/off, so a Material checkbox: the whole row toggles.
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Kz.radius)).background(if (pain) Kz.colors.danger.copy(alpha = 0.12f) else Kz.colors.key)
+                .toggleable(pain, role = androidx.compose.ui.semantics.Role.Checkbox) { pain = !pain }.padding(horizontal = Kz.s4, vertical = Kz.s3),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Txt("Something hurt", Kz.type.bodyStrong)
+                Txt("Pain, not just effort", Kz.type.label, color = Kz.colors.inkSoft)
+            }
+            androidx.compose.material3.Checkbox(checked = pain, onCheckedChange = null,
+                colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = Kz.colors.danger, uncheckedColor = Kz.colors.inkSoft))
+        }
         Gap(Kz.s4)
         KeyButton("Save", {
             f?.confirm()
             onClose()
             run.log(SetResult(done, effort ?: Effort.SOLID, pain, if (perSide) other else null))
-        }, Modifier.fillMaxWidth(), accent = Kz.colors.push, height = 64.dp, icon = Ico.CHECK)
+        }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 64.dp, icon = Ico.CHECK)
     }
 }
 
@@ -346,26 +353,31 @@ private fun Rest(run: SessionRun) {
     Page(bottom = {
         Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
             KeyButton("+15 s", { run.addRest(15) }, Modifier.weight(1f), height = 64.dp, description = "15 more seconds")
-            KeyButton("Skip rest", { run.endRest() }, Modifier.weight(1f), accent = Kz.colors.push, height = 64.dp, icon = Ico.SKIP, description = "Skip the rest")
+            KeyButton("Skip rest", { run.endRest() }, Modifier.weight(1f), accent = Kz.colors.primary, height = 64.dp, icon = Ico.SKIP, description = "Skip the rest")
         }
     }) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            BigClock(left, Kz.type.giant)
+        val c = Kz.colors
+        GateBand {
+            BigClock(left, Kz.type.giant, color = c.onBand)
+            Gap(Kz.s3)
+            Box(Modifier.fillMaxWidth().height(8.dp).background(c.onBand.copy(alpha = 0.18f), RoundedCornerShape(50))) {
+                Box(Modifier.fillMaxWidth((1f - left / run.restTotal.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)).height(8.dp).background(c.onBand, RoundedCornerShape(50)))
+            }
         }
-        Gap(Kz.s3)
-        Bar(1f - left / run.restTotal.coerceAtLeast(1).toFloat(), height = 4.dp)
-        Gap(Kz.s5)
-        Txt(nextEx.name, Kz.type.title, maxLines = 2)
-        Gap(Kz.s1)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            FamilyMark(nextEx.family)
-            Label(if (next.set == 0) "Up next" else "Same again", "Set ${next.set + 1} of ${nextItem.sets}", "$nextTarget ${SessionRun.unit(nextEx)}")
-        }
+        Gap(Kz.s4)
+        SignBand(
+            kicker = if (next.set == 0) "Up next · set 1 of ${nextItem.sets}" else "Same again · set ${next.set + 1} of ${nextItem.sets}",
+            title = nextEx.name,
+            number = "$nextTarget",
+            unit = SessionRun.unit(nextEx),
+            sign = { app.kasrazen.feature.figure.FigureStill(nextEx, Modifier.size(56.dp)) },
+            quiet = true,
+        )
         Gap(Kz.s3)
         // Watch the next move while resting, so you know what's coming before the clock runs out.
         FigureDemo(nextEx)
         Gap(Kz.s3)
-        nextEx.cues.take(2).forEach { Txt("— $it", Kz.type.body, color = Kz.colors.inkSoft); Gap(Kz.s1) }
+        nextEx.cues.take(2).forEach { Txt(it, Kz.type.body, color = Kz.colors.inkSoft); Gap(Kz.s1) }
     }
 }
 
@@ -395,4 +407,35 @@ private fun spoken(e: Exercise, n: Int): String {
         e.metric == app.kasrazen.engine.model.Metric.DISTANCE_TIME -> "$n metres"
         else -> "$n reps$side"
     }
+}
+
+/** The player's top line: where you are, one way to skip, and the exit. */
+@Composable
+private fun Header(title: String, skip: String, onSkip: () -> Unit, onEnd: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconAction(Ico.CLOSE, "End the session", onEnd)
+        Txt(title, Kz.type.bodyStrong, Modifier.weight(1f).padding(start = Kz.s1), maxLines = 1)
+        TextAction(skip, onSkip)
+    }
+    Gap(Kz.s2)
+}
+
+/** The sign-yellow band that carries the move and its number. */
+@Composable
+private fun GateBand(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Kz.radius)).background(Kz.colors.band).padding(Kz.s4), content = content)
+}
+
+/** Form cues as a short numbered list. */
+@Composable
+private fun Cues(ex: Exercise) {
+    ex.cues.forEachIndexed { i, cue ->
+        Row(Modifier.padding(vertical = Kz.s1)) {
+            Box(Modifier.size(24.dp).background(Kz.colors.sign, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                Txt("${i + 1}", Kz.type.label, color = Kz.colors.onSign)
+            }
+            Txt(cue, Kz.type.body, Modifier.padding(start = Kz.s3).weight(1f))
+        }
+    }
+    ex.safety?.let { Gap(Kz.s2); Txt(it, Kz.type.body, color = Kz.colors.danger) }
 }

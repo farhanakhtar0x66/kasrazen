@@ -79,7 +79,7 @@ class AppModel(private val c: AppContainer) : ViewModel() {
     fun engineFor(p: Profile) = Kasrazen(catalog, p)
 
     fun finishOnboarding(profile: Profile, program: ProgramState, reminder: Reminder = saved.reminder) {
-        saved = saved.copy(profile = profile, program = program, onboarded = true, startEpochDay = LocalDate.now().toEpochDay(), reminder = reminder)
+        saved = saved.copy(profile = profile, program = program, onboarded = true, startEpochDay = LocalDate.now().toEpochDay(), reminder = reminder, gearTypes = 1)
         persist()
         Reminders.schedule(c.app, saved)
         ui = Ui.Home
@@ -131,6 +131,24 @@ class AppModel(private val c: AppContainer) : ViewModel() {
         saved = saved.copy(profile = p, program = next)
         persist()
         return changes
+    }
+
+    /**
+     * "Can't do it here": the exercise on screen doesn't fit this user's setup (a doorway bar, low ceiling). It's left
+     * out of the plan from now on, the plan refits that slot to the nearest doable step, and the session swaps to it.
+     * Returns the new exercise's name, or null when nothing else fits (the user can still skip).
+     */
+    fun cantDoHere(run: SessionRun): String? {
+        val ex = run.exercise
+        val slot = run.item.slot
+        val p = engine.profile.copy(excluded = engine.profile.excluded + ex.id)
+        val k = Kasrazen(catalog, p)
+        val to = k.swapFor(ex.id) ?: return null
+        val next = k.setExercise(program, slot, to.id)
+        saved = saved.copy(profile = p, program = next)
+        persist()
+        run.swap(to.id, next.slots[slot]?.targets.orEmpty())
+        return to.name
     }
 
     fun setVoiceCoach(on: Boolean) {
@@ -186,6 +204,13 @@ class AppModel(private val c: AppContainer) : ViewModel() {
             ui = Ui.Home
         }
         return ok
+    }
+
+    /** Theme: null follows the phone, true is dark, false is light. */
+    fun setTheme(value: Boolean?) {
+        dark = value
+        saved = saved.copy(dark = value)
+        persist()
     }
 
     fun toggleDark(system: Boolean) {

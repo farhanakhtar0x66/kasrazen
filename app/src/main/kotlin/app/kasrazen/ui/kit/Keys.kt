@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -36,8 +38,8 @@ import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
 
 /**
- * A physical keycap: a face sitting on a darker edge. Pressing pushes the face down onto the
- * edge with a click and a haptic tick. [face] overrides the keycap color (accents).
+ * A tappable surface: a white card-like button, or a filled one when [face] is a fill colour. Pressing shrinks it a
+ * touch with a haptic tick. [edge] draws its outline (the old keycap edge); fills drop the outline.
  */
 @Composable
 fun KeyCap(
@@ -48,6 +50,7 @@ fun KeyCap(
     edge: Color = Kz.colors.keyEdge,
     enabled: Boolean = true,
     label: String? = null,
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(Kz.radius),
     content: @Composable BoxScope.() -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
@@ -56,31 +59,28 @@ fun KeyCap(
     LaunchedEffect(source) {
         source.interactions.collect { if (it is PressInteraction.Press && enabled) f?.press() }
     }
-    val depth = Kz.keyDepth
-    val sink by animateDpAsState(if (pressed && enabled) depth - 1.dp else 0.dp, spring(dampingRatio = 0.55f, stiffness = 1400f), label = "sink")
-    val shape = RoundedCornerShape(Kz.radius)
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed && enabled) 0.97f else 1f, spring(dampingRatio = 0.7f, stiffness = 1400f), label = "press")
+    val outlined = face == Kz.colors.key
     Box(
         modifier
-            .height(height + depth)
-            .alpha(if (enabled) 1f else 0.45f)
-            .clickable(source, indication = null, enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick),
-    ) {
-        // edge
-        Box(Modifier.fillMaxWidth().height(height).offset(y = depth).background(edge, shape))
-        // face
-        Box(
-            Modifier.fillMaxWidth().height(height).offset(y = sink)
-                .background(face, shape)
-                .border(1.dp, Kz.colors.ink.copy(alpha = if (Kz.colors.isDark) 0.18f else 0.10f), shape),
-            contentAlignment = Alignment.Center,
-            content = content,
-        )
-    }
+            .height(height)
+            .androidx_scale(scale)
+            .alpha(if (enabled) 1f else 0.4f)
+            .clip(shape)
+            .background(face, shape)
+            .then(if (outlined) Modifier.border(1.dp, edge, shape) else Modifier)
+            .clickable(source, androidx.compose.material3.ripple(), enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+        content = content,
+    )
 }
 
+private fun Modifier.androidx_scale(s: Float) = this.then(Modifier.graphicsLayer { scaleX = s; scaleY = s })
+
 /**
- * A keycap with a word on it, an icon, or both. [accent] fills the face (used for the one primary
- * action). Icon-only keys need [description] for screen readers.
+ * A button: a pill with a word, an icon, or both. [accent] fills it: [KzColors.primary] for the one primary action
+ * (sign black, or sign yellow at night), sign yellow or a danger red where the meaning asks. Plain buttons are white
+ * with an outline. Icon-only buttons need [description] for screen readers.
  */
 @Composable
 fun KeyButton(
@@ -93,13 +93,14 @@ fun KeyButton(
     icon: Ico? = null,
     description: String? = null,
 ) {
-    val ink = if (accent != null) Kz.colors.onAccent else Kz.colors.ink
-    KeyCap(onClick, modifier, height = height, face = accent ?: Kz.colors.key, edge = accent?.let { darken(it) } ?: Kz.colors.keyEdge,
-        enabled = enabled, label = description ?: text) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    val c = Kz.colors
+    val ink = when (accent) { null -> c.ink; c.primary -> c.onPrimary; c.sign -> c.onSign; c.danger -> if (c.isDark) c.onAccent else Color.White; else -> c.onAccent }
+    KeyCap(onClick, modifier, height = height, face = accent ?: c.key, enabled = enabled, label = description ?: text,
+        shape = RoundedCornerShape(50)) {
+        Row(Modifier.padding(horizontal = Kz.s4), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) Icon(icon, tint = ink)
             if (icon != null && text.isNotEmpty()) Spacer(Modifier.width(Kz.s2))
-            if (text.isNotEmpty()) Txt(text.uppercase(), Kz.type.label.copy(fontSize = Kz.type.label.fontSize * 1.15f), color = ink)
+            if (text.isNotEmpty()) Txt(text, Kz.type.button, color = ink, maxLines = 1)
         }
     }
 }
@@ -117,16 +118,16 @@ fun Stepper(
 ) {
     val f = feel
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
-        KeyCap({ if (value > range.first) { onChange((value - step).coerceAtLeast(range.first)); f?.tick(0.4f) } }, Modifier.size(56.dp), enabled = value > range.first, label = "Less") {
+        KeyCap({ if (value > range.first) { onChange((value - step).coerceAtLeast(range.first)); f?.tick(0.4f) } }, Modifier.size(56.dp), enabled = value > range.first, label = "Less", shape = androidx.compose.foundation.shape.CircleShape) {
             Txt("−", Kz.type.headline)
         }
         Box(Modifier.width(width), contentAlignment = Alignment.Center) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Odometer(value, Kz.type.display)
-                if (unit.isNotEmpty()) Txt(unit.uppercase(), Kz.type.label, Modifier.padding(start = Kz.s1, bottom = 6.dp), color = Kz.colors.inkSoft)
+                if (unit.isNotEmpty()) Txt(unit, Kz.type.label, Modifier.padding(start = Kz.s1, bottom = 6.dp), color = Kz.colors.inkSoft)
             }
         }
-        KeyCap({ if (value < range.last) { onChange((value + step).coerceAtMost(range.last)); f?.tick(0.6f) } }, Modifier.size(56.dp), enabled = value < range.last, label = "More") {
+        KeyCap({ if (value < range.last) { onChange((value + step).coerceAtMost(range.last)); f?.tick(0.6f) } }, Modifier.size(56.dp), enabled = value < range.last, label = "More", shape = androidx.compose.foundation.shape.CircleShape) {
             Txt("+", Kz.type.headline)
         }
     }

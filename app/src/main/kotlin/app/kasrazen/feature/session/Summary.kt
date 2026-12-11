@@ -32,7 +32,7 @@ import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
 import kotlinx.coroutines.delay
 
-/** Quest clear: XP earned, level and rank, what the engine changed, and next time's targets. */
+/** Session done: XP earned, level and rank, what the engine changed, and next time's targets. */
 @Composable
 fun Summary(model: AppModel, s: Ui.Summary) {
     BackHandler { model.home() }
@@ -47,10 +47,10 @@ fun Summary(model: AppModel, s: Ui.Summary) {
     }
     val trained = s.outcome.state.slots.values.filter { st -> s.plan.items.any { it.slot == st.slot } }
 
-    Page(bottom = { KeyButton("Home", { model.home() }, Modifier.fillMaxWidth(), accent = Kz.colors.push, height = 64.dp, icon = Ico.HOME) }) {
-        Label("Done", "${s.minutes} min")
+    Page(bottom = { KeyButton("Home", { model.home() }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 64.dp, icon = Ico.HOME) }) {
         Gap(Kz.s4)
         Txt("+${shown.value.toInt()} xp", Kz.type.display)
+        Label("Done in ${s.minutes} min")
         Gap(Kz.s3)
         gain?.parts?.forEach { p ->
             Row(Modifier.padding(vertical = 2.dp)) {
@@ -59,13 +59,14 @@ fun Summary(model: AppModel, s: Ui.Summary) {
             }
         }
         Gap(Kz.s4)
-        if (gain?.rankUp == true) Banner("Rank up", "Rank ${s.after.rank.name}", "Earned by getting stronger.")
-        if (gain?.levelUp == true) Banner("Level up", "Level ${s.after.level}", "From level ${gain.levelBefore}.")
-        Row { Label("Level ${s.after.level}", modifier = Modifier.weight(1f)); Label("${s.after.xpInto} / ${s.after.xpNeed} xp") }
+        if (gain?.rankUp == true) Banner("Rank ${s.before.rank.name} → ${s.after.rank.name}", "Earned by getting stronger.")
+        if (gain?.levelUp == true) Banner("Level ${gain.levelBefore} → ${s.after.level}", "Level up.")
+        // The banner already says the new level; the bar line only says how far into it.
+        Row { Label(if (gain?.levelUp == true) "Into this level" else "Level ${s.after.level}", modifier = Modifier.weight(1f)); Label("${s.after.xpInto} / ${s.after.xpNeed} xp") }
         Gap(Kz.s1)
-        Bar(s.after.xpInto.toFloat() / s.after.xpNeed, color = Kz.colors.push)
+        Bar(s.after.xpInto.toFloat() / s.after.xpNeed)
         Gap(Kz.s2)
-        Row { Label("Rank ${s.after.rank.name}", modifier = Modifier.weight(1f)); Label("strength ${"%.1f".format(s.after.index)}") }
+        Row { Label("Rank ${s.after.rank.name}", modifier = Modifier.weight(1f)); s.after.rank.next?.let { Label("${(s.after.rankProgress * 100).toInt()}% to ${it.name}") } }
         Gap(Kz.s1)
         Bar(s.after.rankProgress, height = 4.dp)
 
@@ -75,9 +76,10 @@ fun Summary(model: AppModel, s: Ui.Summary) {
             Gap(Kz.s2)
             Rule()
             s.outcome.changes.forEach { c ->
+                // One sentence: the change, with its ladder after it ("… · Pull").
                 Column(Modifier.padding(vertical = Kz.s3)) {
-                    Label(Words.slot(c.slot), c.kind.name.replace('_', ' '))
                     Txt(c.message, Kz.type.body)
+                    Label(Words.slot(c.slot))
                 }
                 Rule()
             }
@@ -103,12 +105,11 @@ fun Summary(model: AppModel, s: Ui.Summary) {
 }
 
 @Composable
-private fun Banner(kicker: String, big: String, line: String) {
-    Box(Modifier.fillMaxWidth().background(Kz.colors.ink, RoundedCornerShape(Kz.radius)).padding(Kz.s4)) {
+private fun Banner(big: String, line: String) {
+    Box(Modifier.fillMaxWidth().background(Kz.colors.band, RoundedCornerShape(Kz.radius)).padding(Kz.s4)) {
         Column {
-            Label(kicker, color = Kz.colors.push)
-            Txt(big, Kz.type.headline, color = Kz.colors.paper)
-            Txt(line, Kz.type.body, color = Kz.colors.paper.copy(alpha = 0.7f))
+            Txt(big, Kz.type.headline, color = Kz.colors.onBand)
+            Txt(line, Kz.type.body, color = Kz.colors.onBand.copy(alpha = 0.75f))
         }
     }
     Gap(Kz.s4)

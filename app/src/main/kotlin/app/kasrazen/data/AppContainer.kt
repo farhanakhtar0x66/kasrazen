@@ -11,6 +11,7 @@ import app.kasrazen.data.fuel.ai.GeminiCloud
 import app.kasrazen.data.fuel.ai.KitRouter
 import app.kasrazen.data.fuel.ai.RouterEngine
 import app.kasrazen.engine.model.Catalog
+import app.kasrazen.engine.model.Equip
 import app.kasrazen.engine.model.ProgramState
 import app.kasrazen.engine.model.Profile
 import app.kasrazen.engine.model.SessionLog
@@ -49,6 +50,11 @@ data class Saved(
     val reminder: Reminder = Reminder(),
     /** Fuel (nutrition) targets: body numbers for the energy maths and what the user is eating for. */
     val fuel: FuelSettings = FuelSettings(),
+    /**
+     * 1 once the profile's gear has types (doorway or fixed bar, straps or gymnastic rings, v0.5). Profiles from
+     * before had only "pull-up bar" and "rings or straps", which meant the full kind; [Store.load] upgrades them once.
+     */
+    val gearTypes: Int = 0,
 )
 
 /** Unset fields fall back to the workout profile's body details. */
@@ -122,7 +128,17 @@ class AppContainer(context: Context) {
 class Store(private val dir: File) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; coerceInputValues = true }
 
-    suspend fun load(): Saved = read("state.json", Saved.serializer()) ?: Saved()
+    suspend fun load(): Saved = (read("state.json", Saved.serializer()) ?: Saved()).let(::withGearTypes)
+
+    /** An older profile's bar and rings keep meaning what they did: a fixed bar and gymnastic rings. */
+    private fun withGearTypes(s: Saved): Saved {
+        if (s.gearTypes >= 1) return s
+        val p = s.profile ?: return s.copy(gearTypes = 1)
+        val gear = p.equipment.toMutableSet()
+        if (Equip.PULLUP_BAR in gear) gear += Equip.FIXED_BAR
+        if (Equip.RINGS_STRAPS in gear) gear += Equip.GYM_RINGS
+        return s.copy(profile = p.copy(equipment = gear), gearTypes = 1)
+    }
     suspend fun save(s: Saved) = write("state.json", Saved.serializer(), s)
 
     suspend fun sessions(): List<SessionLog> = read("log.json", ListSerializer(SessionLog.serializer())) ?: emptyList()

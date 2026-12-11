@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
@@ -32,7 +33,7 @@ import app.kasrazen.ui.theme.Txt
 
 /** Rolling digits: each digit slides up when the number grows, down when it shrinks. */
 @Composable
-fun Odometer(value: Int, style: TextStyle, modifier: Modifier = Modifier, pad: Int = 1) {
+fun Odometer(value: Int, style: TextStyle, modifier: Modifier = Modifier, pad: Int = 1, color: androidx.compose.ui.graphics.Color = if (style.color.isSpecified) style.color else Kz.colors.ink) {
     var previous by remember { mutableIntStateOf(value) }
     val up = value >= previous
     val digits = value.toString().padStart(pad, '0')
@@ -47,7 +48,7 @@ fun Odometer(value: Int, style: TextStyle, modifier: Modifier = Modifier, pad: I
                         (slideOutVertically(spring(dampingRatio = 0.7f, stiffness = 500f)) { h -> if (up) -h else h } + fadeOut())
                 },
                 label = "digit$i",
-            ) { d -> Txt(d.toString(), style) }
+            ) { d -> Txt(d.toString(), style, color = color) }
         }
     }
     previous = value

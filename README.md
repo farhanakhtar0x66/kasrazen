@@ -20,12 +20,14 @@ Onboarding asks your name, goal, experience, gear, schedule and reminders, then:
 
 1. **Gemini key (optional).** "Get a free key" opens AI Studio; paste the key and Save tests it with Google. Skip, and the phone's own recognizer reads plates. The key can be added later in You → Photo reading.
 2. **Help improve Kasrazen (opt-in).** "Don't share" is picked until you pick otherwise. See [Privacy](PRIVACY.md).
-3. A placement test for each exercise ladder, then your plan.
+3. Placement: for each movement, tap the hardest of five pictured steps you can do 5 clean reps of. No max tests; the first sessions fine-tune it. Then your plan.
+
+Gear comes in types where it matters: a doorway pull-up bar can't take muscle-ups or levers the way a fixed bar can, and suspension straps can't take ring dips. Moves your setup can't do are swapped for alternatives, and "Can't do it here" in a workout swaps one on the spot.
 
 ## Build
 
 ```bash
-JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :app:assembleRelease
+JAVA_HOME=/path/to/jdk-17-or-newer ./gradlew :app:assembleRelease
 ```
 
 The APK is about 22 MB, 64-bit ARM only. Barcode and label reading come from Google Play services and download on first use.
@@ -86,7 +88,7 @@ Tests: `./gradlew :engine:test :fuel:test` and, in `ml-pipeline/`, `.venv/bin/py
 - [Food Portion Benchmark](https://huggingface.co/datasets/issai/Food_Portion_Benchmark) (ISSAI): CC BY-NC 4.0.
 - Wikimedia Commons photos: CC BY / BY-SA / CC0, with per-photo attribution in `ml-pipeline/data/raw/dish/SOURCES.csv`.
 
-**Fonts:** Archivo and DM Mono (SIL Open Font License).
+**Font:** Geist (SIL Open Font License).
 
 ## Licence
 

@@ -87,7 +87,7 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
     Page(bottom = {
         KeyButton("Save changes", {
             result = model.applySetup(draft(), fresh.keys.associateWith { DisciplineStart(levels[it] ?: 0) })
-        }, Modifier.fillMaxWidth(), accent = Kz.colors.push, enabled = p != start, icon = Ico.CHECK)
+        }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, enabled = p != start, icon = Ico.CHECK)
     }) {
         Row {
             Column(Modifier.weight(1f)) {
@@ -112,7 +112,7 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
         Picks {
             Words.pickableTracks.forEach { t ->
                 val (title, s) = Words.track(t)
-                Choice(title, t in tracks, { tracks.toggle(t) }, sub = s, accent = Kz.colors.discipline)
+                Choice(title, t in tracks, { tracks.toggle(t) }, sub = s)
                 // A new path asks where to start, right under its switch.
                 if (t in tracks) fresh.filterKeys { slotTrack(it) == t }.forEach { (slot, ladder) ->
                     val options = (0..4).map { (it * ladder.lastIndex) / 4 }.distinct()
@@ -120,7 +120,7 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
                         Label(Words.slot(slot), "where are you at?")
                         options.forEachIndexed { n, idx ->
                             Choice(ladder[idx].name, (levels[slot] ?: 0) == idx, { levels[slot] = idx },
-                                sub = if (n == 0) "Start from the beginning" else "Step ${idx + 1} of ${ladder.size}", accent = Kz.colors.discipline)
+                                sub = if (n == 0) "Start from the beginning" else "Step ${idx + 1} of ${ladder.size}")
                         }
                     }
                 }
@@ -128,7 +128,7 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
         }
 
         Section("Gear")
-        Picks { Words.pickableEquipment.forEach { e -> Choice(Words.equip(e), e in gear, { gear.toggle(e) }) } }
+        EquipmentPicks(gear)
 
         Section("Sore spots", "Moves that load these are left out")
         Picks { Limitation.entries.forEach { l -> Choice(Words.limitation(l), l in sore, { sore.toggle(l) }, accent = Kz.colors.danger) } }
@@ -162,7 +162,7 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
 /** After saving: what moved, so nothing changes behind the user's back. */
 @Composable
 private fun Done(changes: List<Change>, onClose: () -> Unit) {
-    Page(bottom = { KeyButton("Done", onClose, Modifier.fillMaxWidth(), accent = Kz.colors.push, icon = Ico.CHECK) }) {
+    Page(bottom = { KeyButton("Done", onClose, Modifier.fillMaxWidth(), accent = Kz.colors.primary, icon = Ico.CHECK) }) {
         Label("Saved")
         Gap(Kz.s2)
         Txt(if (changes.isEmpty()) "Nothing in your plan had to move." else "Here's what moved", Kz.type.headline)

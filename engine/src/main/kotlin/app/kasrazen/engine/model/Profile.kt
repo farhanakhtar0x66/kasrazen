@@ -60,9 +60,14 @@ data class Profile(
     /** Derived from [body]; not stored. */
     val personal: Personal by lazy { Personalize.of(this) }
 
-    /** Rings can be hung low (rows) or from a beam (hangs and levers), so they satisfy both. */
+    /**
+     * Rings can be hung low (rows) or from a beam (hangs and levers), so they satisfy a table and a bar. A fixed bar is
+     * also a bar and gymnastic rings are also rings; the reverse never holds (a doorway bar can't take a muscle-up).
+     */
     fun has(equip: Equip): Boolean = equip in Equip.ALWAYS || equip in equipment || when (equip) {
-        Equip.TABLE, Equip.PULLUP_BAR -> Equip.RINGS_STRAPS in equipment
+        Equip.TABLE -> Equip.RINGS_STRAPS in equipment || Equip.GYM_RINGS in equipment
+        Equip.PULLUP_BAR -> Equip.RINGS_STRAPS in equipment || Equip.GYM_RINGS in equipment || Equip.FIXED_BAR in equipment
+        Equip.RINGS_STRAPS -> Equip.GYM_RINGS in equipment
         else -> false
     }
 

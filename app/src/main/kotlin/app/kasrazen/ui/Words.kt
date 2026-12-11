@@ -48,11 +48,18 @@ object Words {
         Experience.EXPERIENCED -> "A lot" to "Years of consistent training"
     }
 
+    /** Single gear choices; the pull-up bar and rings come in types (feature/you/EquipmentPicks). */
     val pickableEquipment = listOf(
-        Equip.PULLUP_BAR, Equip.TABLE, Equip.CHAIR_BENCH, Equip.PARALLEL_BARS, Equip.RINGS_STRAPS, Equip.BANDS,
+        Equip.TABLE, Equip.CHAIR_BENCH, Equip.PARALLEL_BARS, Equip.BANDS,
         Equip.STEP_BOX, Equip.BACKPACK, Equip.AB_WHEEL, Equip.JUMP_ROPE, Equip.POOL, Equip.BAG, Equip.ROPE,
         Equip.CLIMB_WALL, Equip.SLACKLINE,
     )
+
+    /** Gear for display: a fixed bar or gymnastic rings already say they're a bar or rings. */
+    fun gear(items: Collection<Equip>): List<String> = items
+        .filterNot { it == Equip.PULLUP_BAR && Equip.FIXED_BAR in items }
+        .filterNot { it == Equip.RINGS_STRAPS && Equip.GYM_RINGS in items }
+        .map { if (it == Equip.PULLUP_BAR) "Doorway bar" else if (it == Equip.RINGS_STRAPS) "Suspension straps" else equip(it) }
 
     fun equip(e: Equip) = when (e) {
         Equip.NONE -> "Nothing"
@@ -73,6 +80,8 @@ object Words {
         Equip.ROPE -> "Climbing rope"
         Equip.CLIMB_WALL -> "Climbing wall"
         Equip.SLACKLINE -> "Slackline"
+        Equip.FIXED_BAR -> "Fixed or park bar"
+        Equip.GYM_RINGS -> "Gymnastic rings"
     }
 
     fun limitation(l: Limitation) = when (l) {

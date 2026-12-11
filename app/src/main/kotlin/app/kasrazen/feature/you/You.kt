@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.kasrazen.ui.kit.TopBand
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.kasrazen.AppModel
@@ -88,10 +90,9 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
     }
 
     Box {
-        Page(topInset = false) {
-            Txt(p.name.ifEmpty { "You" }, Kz.type.display, maxLines = 1)
-            Label(if (sessions.size == 1) "1 session" else "${sessions.size} sessions")
-            Gap(Kz.s5)
+        Page(topInset = false, band = {
+            TopBand(p.name.ifEmpty { "You" }, below = if (sessions.size == 1) "1 session" else "${sessions.size} sessions")
+        }) {
 
             Label("Your setup")
             Gap(Kz.s1)
@@ -120,7 +121,7 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
                 listOf(Aggressiveness.CONSERVATIVE to "Slow", Aggressiveness.STANDARD to "Normal", Aggressiveness.AGGRESSIVE to "Fast").forEach { (a, name) ->
                     KeyButton(name, { set { copy(aggressiveness = a) } }, Modifier.weight(1f), height = 48.dp,
-                        accent = if (p.aggressiveness == a) Kz.colors.push else null)
+                        accent = if (p.aggressiveness == a) Kz.colors.band else null)
                 }
             }
 
@@ -145,7 +146,7 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
                 Toggle("Voice coach", model.saved.voiceCoach, { model.setVoiceCoach(!model.saved.voiceCoach) })
                 Toggle("Vibration", model.saved.haptics, { model.setFeel(haptics = !model.saved.haptics) })
                 Toggle("Sounds", model.saved.sound, { model.setFeel(sound = !model.saved.sound) })
-                Toggle("Dark theme", dark, onToggleDark)
+                ThemePicker(model.dark) { model.setTheme(it) }
             }
 
             Gap(Kz.s5)
@@ -206,7 +207,7 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
 private fun SetupSummary(p: Profile) {
     val rows = listOf(
         "Paths" to (listOf("Strength") + (p.tracks - app.kasrazen.engine.model.Track.STRENGTH).map { app.kasrazen.ui.Words.track(it).first }).joinToString(", "),
-        "Gear" to p.equipment.map { app.kasrazen.ui.Words.equip(it) }.ifEmpty { listOf("Floor and wall") }.joinToString(", "),
+        "Gear" to app.kasrazen.ui.Words.gear(p.equipment).ifEmpty { listOf("Floor and wall") }.joinToString(", "),
         "Sore spots" to p.limitations.map { app.kasrazen.ui.Words.limitation(it) }.ifEmpty { listOf("None") }.joinToString(", "),
         "Goal" to app.kasrazen.ui.Words.goal(p.goal).first,
     )
@@ -247,7 +248,7 @@ private fun HistoryRow(model: AppModel, s: SessionLog) {
     Column(Modifier.fillMaxWidth().padding(vertical = Kz.s3)) {
         Row {
             Txt(date, Kz.type.bodyStrong, Modifier.weight(1f))
-            Label("$sets sets")
+            Label(if (sets == 1) "1 set" else "$sets sets")
         }
         Txt(names.joinToString(", "), Kz.type.body, color = Kz.colors.inkSoft, maxLines = 1)
     }
@@ -258,24 +259,40 @@ private fun HistoryRow(model: AppModel, s: SessionLog) {
 @Composable
 internal fun Toggle(title: String, on: Boolean, onClick: () -> Unit, sub: String? = null) {
     val f = feel
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
-    val knob by androidx.compose.animation.core.animateDpAsState(if (on) 20.dp else 2.dp, label = "knob")
+    val c = Kz.colors
     Row(
         Modifier.fillMaxWidth()
+            .heightIn(min = 56.dp)
             .toggleable(on, role = androidx.compose.ui.semantics.Role.Switch) { f?.tick(0.4f); onClick() }
-            .padding(vertical = Kz.s3),
+            .padding(vertical = Kz.s2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = Kz.s3)) {
             Txt(title, Kz.type.bodyStrong)
             if (sub != null) Label(sub)
         }
-        Box(
-            Modifier.size(width = 42.dp, height = 24.dp)
-                .background(if (on) Kz.colors.push else Kz.colors.ink.copy(alpha = 0.12f), shape)
-                .border(1.dp, Kz.colors.ink.copy(alpha = if (on) 0.6f else 0.25f), shape),
-        ) {
-            Box(Modifier.padding(start = knob, top = 2.dp).size(20.dp).background(if (on) Kz.colors.onAccent else Kz.colors.inkSoft, androidx.compose.foundation.shape.CircleShape))
+        // Material switch, in sign colours: black track and yellow thumb when on (yellow track at night).
+        androidx.compose.material3.Switch(
+            checked = on, onCheckedChange = null,
+            colors = androidx.compose.material3.SwitchDefaults.colors(
+                checkedTrackColor = c.primary, checkedThumbColor = c.onPrimary, checkedBorderColor = c.primary,
+                uncheckedTrackColor = c.key, uncheckedThumbColor = c.inkSoft, uncheckedBorderColor = c.inkSoft,
+            ),
+        )
+    }
+    Rule()
+}
+
+/** System, light or dark, as one row of three choices. */
+@Composable
+private fun ThemePicker(value: Boolean?, onPick: (Boolean?) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = Kz.s2)) {
+        Txt("Theme", Kz.type.bodyStrong)
+        Gap(Kz.s2)
+        Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
+            listOf<Pair<String, Boolean?>>("System" to null, "Light" to false, "Dark" to true).forEach { (name, v) ->
+                KeyButton(name, { onPick(v) }, Modifier.weight(1f), accent = if (value == v) Kz.colors.band else null, height = 48.dp)
+            }
         }
     }
     Rule()

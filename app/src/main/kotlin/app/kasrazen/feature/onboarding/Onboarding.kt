@@ -29,12 +29,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import app.kasrazen.AppModel
 import app.kasrazen.data.Reminder
 import app.kasrazen.feature.you.ReminderPicker
+import app.kasrazen.feature.you.EquipmentPicks
 import app.kasrazen.engine.Kasrazen
 import app.kasrazen.engine.DisciplineStart
 import app.kasrazen.engine.assess.LadderSearch
@@ -61,6 +67,7 @@ import app.kasrazen.ui.kit.FamilyMark
 import app.kasrazen.ui.kit.Gap
 import app.kasrazen.ui.kit.HoldButton
 import app.kasrazen.ui.kit.Ico
+import app.kasrazen.ui.kit.Icon
 import app.kasrazen.ui.kit.KeyButton
 import app.kasrazen.ui.kit.Label
 import app.kasrazen.ui.kit.Page
@@ -203,9 +210,7 @@ fun Onboarding(model: AppModel) {
                 }
             }
             Q.EQUIPMENT -> Ask(step, "What do you have?", sub = "A floor and a wall are enough.", next = { go(Q.BODY) }) {
-                PickList(Words.pickableEquipment, draft.equipment) { e ->
-                    Choice(Words.equip(e), e in draft.equipment, { draft.equipment.toggle(e) })
-                }
+                EquipmentPicks(draft.equipment)
             }
             Q.BODY -> Ask(step, "About your body", sub = "Optional.",
                 next = { go(Q.LIMITS) }, nextText = if (draft.bodyOn) "Next" else "Skip") {
@@ -217,7 +222,7 @@ fun Onboarding(model: AppModel) {
             Q.TRACKS -> Ask(step, "Train anything else?", sub = "Strength is always in.", next = { go(Q.SCHEDULE) }) {
                 PickList(Words.pickableTracks, draft.tracks) { t ->
                     val (title, s) = Words.track(t)
-                    Choice(title, t in draft.tracks, { draft.tracks.toggle(t) }, sub = s, accent = Kz.colors.discipline)
+                    Choice(title, t in draft.tracks, { draft.tracks.toggle(t) }, sub = s)
                 }
             }
             Q.SCHEDULE -> Ask(step, "Your week", next = {
@@ -249,7 +254,7 @@ fun Onboarding(model: AppModel) {
                 Txt(SHARE_FACTS, Kz.type.body, color = Kz.colors.inkSoft)
             }
             Q.TESTS -> tests?.let { t ->
-                TestStep(t, model) {
+                PickStep(t) {
                     if (disciplineSlots(draft).isEmpty()) {
                         program = t.engine.createProgram(t.placed.toList())
                         go(Q.PATH)
@@ -296,11 +301,12 @@ private fun Ask(
     nextEnabled: Boolean = true,
     nextText: String = "Next",
     content: @Composable () -> Unit,
-) = Page(bottom = { KeyButton(nextText, next, Modifier.fillMaxWidth(), accent = Kz.colors.push, enabled = nextEnabled, icon = if (nextText == "Next") Ico.NEXT else null) }) {
+) = Page(bottom = { KeyButton(nextText, next, Modifier.fillMaxWidth(), accent = Kz.colors.primary, enabled = nextEnabled, icon = if (nextText == "Next") Ico.NEXT else null) }) {
     val n = Q.entries.size - 2
-    Label("Step ${q.ordinal}/$n")
-    Gap(Kz.s2)
-    Bar(q.ordinal / n.toFloat(), height = 3.dp)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Bar(q.ordinal / n.toFloat(), Modifier.weight(1f), height = 4.dp, color = Kz.colors.band)
+        Label("${q.ordinal} of $n", modifier = Modifier.padding(start = Kz.s3))
+    }
     Gap(Kz.s6)
     Txt(title, Kz.type.headline)
     if (sub != null) { Gap(Kz.s2); Txt(sub, Kz.type.body, color = Kz.colors.inkSoft) }
@@ -350,44 +356,62 @@ private fun BodyForm(d: Draft) {
     Stepper(d.weight, { d.weight = it }, range = 30..200, unit = "kg", width = 150.dp)
 }
 
+/**
+ * Placement by a tap: for each movement, five steps of its ladder with their figures, and the user taps the hardest
+ * they can do for about five clean reps (or a 20-second hold). No max sets in onboarding: the first week's sessions
+ * correct the start from what's actually logged. The engine's experience-based start is picked to begin with.
+ */
 @Composable
-private fun TestStep(t: Tests, model: AppModel, onDone: () -> Unit) {
-    @Suppress("UNUSED_VARIABLE") val tick = t.bump
-    val s = t.search
-    if (t.done || s == null) { LaunchedEffect(Unit) { onDone() }; return }
-    val ex = s.current
-    val profile = t.engine.profile
-    val r = Ranges.range(ex, profile)
-    var value by remember(ex.id, t.i) { mutableIntStateOf(r.lo) }
-    var showVideo by remember(ex.id) { mutableStateOf(false) }
-    val hold = ex.metric == Metric.HOLD || ex.metric == Metric.HOLD_PER_SIDE
+private fun PickStep(t: Tests, onDone: () -> Unit) {
+    val slot = t.slots.getOrNull(t.i) ?: run { LaunchedEffect(Unit) { onDone() }; return }
+    val engine = t.engine
+    val ladder = remember(slot) { engine.disciplineLadder(slot) }
+    if (ladder.isEmpty()) { LaunchedEffect(slot) { t.i++ }; return }
+    // Denser at the easy end, where beginners actually are: steps at 0, 10, 22, 40 and 65 % of the ladder.
+    val options = remember(ladder) { listOf(0f, 0.10f, 0.22f, 0.40f, 0.65f).map { (it * ladder.lastIndex).toInt() }.distinct() }
+    val start = remember(slot) { engine.suggestedStart(slot)?.id }
+    var chosen by remember(slot) {
+        // The option nearest the suggested start (or the first) is picked until the user taps another.
+        mutableIntStateOf(options.minByOrNull { kotlin.math.abs(it - ladder.indexOfFirst { e -> e.id == start }.coerceAtLeast(0)) } ?: 0)
+    }
+    val c = Kz.colors
     Page(bottom = {
-        KeyButton("That's my max", { t.record(value) }, Modifier.fillMaxWidth(), accent = Kz.colors.push, icon = Ico.CHECK)
-        TextAction(if (hold) "Can't hold it at all" else "Can't do one", { t.record(0) }, Modifier.align(Alignment.CenterHorizontally))
+        KeyButton("Next", {
+            engine.placeByPick(slot, ladder[chosen].id)?.let { t.placed += it }
+            t.i++
+        }, Modifier.fillMaxWidth(), accent = c.primary, icon = Ico.NEXT)
     }) {
-        Label("Test ${t.i + 1}/${t.slots.size}", Words.slot(s.slot))
-        Gap(Kz.s2)
-        Bar((t.i) / t.slots.size.toFloat(), height = 3.dp, color = Kz.colors.accent(ex.family))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Bar((t.i + 1) / t.slots.size.toFloat(), Modifier.weight(1f), height = 4.dp, color = c.band)
+            Label("${t.i + 1} of ${t.slots.size}", modifier = Modifier.padding(start = Kz.s3))
+        }
         Gap(Kz.s5)
-        t.note?.let { Txt(it, Kz.type.bodyStrong, color = Kz.colors.inkSoft); Gap(Kz.s2) }
-        Row(verticalAlignment = Alignment.CenterVertically) { FamilyMark(ex.family); Label(Words.tier(ex.tier)) }
-        Txt(ex.name, Kz.type.headline)
-        Gap(Kz.s2)
-        Txt(if (hold) "Longest clean hold" else "Most clean reps in a row", Kz.type.body, color = Kz.colors.inkSoft)
+        Txt("${Words.slot(slot)}: what can you do?", Kz.type.headline)
+        Gap(Kz.s1)
+        Txt("Tap the hardest one you can do 5 clean reps of, or hold for 20 seconds.", Kz.type.body, color = c.inkSoft)
         Gap(Kz.s4)
-        ex.cues.take(3).forEach { Txt("— $it", Kz.type.body) }
-        Gap(Kz.s2)
-        if (showVideo) {
-            var vid by remember(ex.id) { mutableStateOf(false) }
-            if (vid && ex.video != null) { ExerciseVideo(ex.video!!); TextAction("Back to the 3D figure", { vid = false }) }
-            else FigureDemo(ex, extra = { if (ex.video != null) IconAction(Ico.VIDEO, "Watch a video instead", { vid = true }) })
-        } else TextAction("Show me how", { showVideo = true })
-        Gap(Kz.s5)
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Stepper(value, { value = it }, range = 0..300, unit = SessionRun.unit(ex), width = 150.dp, step = if (hold) 5 else 1)
+        Column(verticalArrangement = Arrangement.spacedBy(Kz.s2)) {
+            options.forEach { idx ->
+                val ex = ladder[idx]
+                val on = idx == chosen
+                val shape = androidx.compose.foundation.shape.RoundedCornerShape(Kz.radius)
+                Row(
+                    Modifier.fillMaxWidth().clip(shape).background(if (on) c.band else c.key)
+                        .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { chosen = idx }
+                        .padding(Kz.s3),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    app.kasrazen.feature.figure.FigureStill(ex, Modifier.size(56.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(Kz.signRadius)).background(if (on) c.key.copy(alpha = 0.6f) else c.paper))
+                    Column(Modifier.weight(1f).padding(horizontal = Kz.s3)) {
+                        Txt(ex.name, Kz.type.bodyStrong, color = if (on) c.onBand else c.ink, maxLines = 2)
+                        Txt(if (idx == 0) "Start here" else "Step ${idx + 1} of ${ladder.size}", Kz.type.label, color = if (on) c.onBand.copy(alpha = 0.7f) else c.inkSoft)
+                    }
+                    if (on) Icon(Ico.CHECK, tint = c.onBand)
+                }
+            }
         }
         Gap(Kz.s3)
-        Txt("Not sure? Do a set and count.", Kz.type.label, color = Kz.colors.inkSoft, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Txt("Not sure? Pick lower. The plan moves you up after your first sessions.", Kz.type.label, color = c.inkSoft)
     }
 }
 
@@ -401,7 +425,7 @@ private fun DisciplineStep(engine: Kasrazen, slots: List<Slot>, picks: MutableMa
     val options = remember(ladder) { (0..4).map { (it * ladder.lastIndex) / 4 }.distinct() }
     val chosen = picks[slot] ?: 0
     Page(bottom = {
-        KeyButton("Next", { if (i + 1 >= slots.size) onDone() else i++ }, Modifier.fillMaxWidth(), accent = Kz.colors.push, icon = Ico.NEXT)
+        KeyButton("Next", { if (i + 1 >= slots.size) onDone() else i++ }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, icon = Ico.NEXT)
     }) {
         Label("Path ${i + 1}/${slots.size}", Words.slot(slot))
         Gap(Kz.s6)
@@ -411,7 +435,7 @@ private fun DisciplineStep(engine: Kasrazen, slots: List<Slot>, picks: MutableMa
         Gap(Kz.s5)
         Column(verticalArrangement = Arrangement.spacedBy(Kz.s3)) {
             options.forEachIndexed { n, idx ->
-                Choice(ladder[idx].name, chosen == idx, { picks[slot] = idx }, sub = if (n == 0) "Start here" else "Step ${idx + 1} of ${ladder.size}", accent = Kz.colors.discipline)
+                Choice(ladder[idx].name, chosen == idx, { picks[slot] = idx }, sub = if (n == 0) "Start here" else "Step ${idx + 1} of ${ladder.size}")
             }
         }
     }
@@ -421,28 +445,33 @@ private fun DisciplineStep(engine: Kasrazen, slots: List<Slot>, picks: MutableMa
 private fun PathStep(model: AppModel, engine: Kasrazen, program: ProgramState, name: String, onBegin: () -> Unit) {
     val status = remember(program) { engine.status(program, 0) }
     Page(bottom = { HoldButton("Hold to start", onBegin) }) {
+        val c = Kz.colors
         Gap(Kz.s5)
         Txt(if (name.isNotEmpty()) "Your start, $name" else "Your start", Kz.type.headline)
         Gap(Kz.s4)
-        Row(verticalAlignment = Alignment.Bottom) {
-            Txt(status.rank.name, Kz.type.giant.copy(fontSize = Kz.type.giant.fontSize * 0.6f))
-            Column(Modifier.padding(start = Kz.s4, bottom = Kz.s3)) {
-                Label("Starting rank")
+        // The rank as its one yellow card, the plan's ladders in a white one.
+        Row(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(Kz.radius)).background(c.band).padding(Kz.s4),
+            verticalAlignment = Alignment.CenterVertically) {
+            app.kasrazen.feature.path.RankTile(status, 64.dp)
+            Column(Modifier.padding(start = Kz.s4)) {
+                Txt("Starting rank", Kz.type.label, color = c.onBand.copy(alpha = 0.7f))
+                Txt("Rank ${status.rank.name}", Kz.type.headline, color = c.onBand)
+                Txt("It rises as your exercises get harder.", Kz.type.label, color = c.onBand.copy(alpha = 0.8f))
             }
         }
-        Gap(Kz.s5)
-        Rule()
-        program.slots.values.sortedBy { it.slot.ordinal }.forEach { s ->
-            val ex = model.catalog.ex(s.exerciseId)
-            Row(Modifier.fillMaxWidth().padding(vertical = Kz.s3), verticalAlignment = Alignment.CenterVertically) {
-                FamilyMark(ex.family)
-                Column(Modifier.weight(1f)) {
-                    Label(Words.slot(s.slot))
-                    Txt(ex.name, Kz.type.bodyStrong)
+        Gap(Kz.s4)
+        Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(Kz.radius)).background(c.key)) {
+            program.slots.values.sortedBy { it.slot.ordinal }.forEachIndexed { i, s ->
+                val ex = model.catalog.ex(s.exerciseId)
+                if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 80.dp).height(1.dp).background(c.line))
+                Row(Modifier.fillMaxWidth().padding(horizontal = Kz.s4, vertical = Kz.s3), verticalAlignment = Alignment.CenterVertically) {
+                    app.kasrazen.feature.figure.FigureStill(ex, Modifier.size(48.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(Kz.signRadius)).background(c.paper))
+                    Column(Modifier.weight(1f).padding(start = Kz.s3)) {
+                        Txt(ex.name, Kz.type.bodyStrong, maxLines = 1)
+                        Row(verticalAlignment = Alignment.CenterVertically) { FamilyMark(ex.family); Label(Words.slot(s.slot), Words.tier(ex.tier)) }
+                    }
                 }
-                Label(Words.tier(ex.tier))
             }
-            Rule()
         }
         val notes = engine.personalNotes()
         if (notes.isNotEmpty()) {

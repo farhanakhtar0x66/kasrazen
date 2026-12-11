@@ -13,7 +13,7 @@ fun targetsText(e: Exercise, targets: List<Int>): String {
         Metric.SKILL_ATTEMPTS -> "/5"
         else -> ""
     }
-    val side = if (e.metric == Metric.REPS_PER_SIDE || e.metric == Metric.HOLD_PER_SIDE) " /side" else ""
+    val side = if (e.metric == Metric.REPS_PER_SIDE || e.metric == Metric.HOLD_PER_SIDE) "/side" else ""
     return if (targets.distinct().size == 1) "${targets.size} × ${targets[0]}$suffix$side"
     else targets.joinToString(" · ") + suffix + side
 }

@@ -29,6 +29,8 @@ import androidx.compose.ui.semantics.Role
 import app.kasrazen.ui.kit.Bar
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import app.kasrazen.ui.kit.TopBand
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -54,6 +56,7 @@ import app.kasrazen.ui.kit.Chip
 import app.kasrazen.ui.kit.FamilyMark
 import app.kasrazen.ui.kit.Gap
 import app.kasrazen.ui.kit.Label
+import app.kasrazen.ui.kit.sentence
 import app.kasrazen.ui.kit.Page
 import app.kasrazen.ui.kit.Rule
 import app.kasrazen.ui.theme.Kz
@@ -72,17 +75,28 @@ fun PathPage(model: AppModel, onOpen: (String) -> Unit) {
     val status = remember(program, day) { model.status() }
     val report = remember(program, day) { engine.balance(program, day) }
 
-    Page(topInset = false) {
-        var explain by remember { mutableStateOf(false) }
-        Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "What rank means") { explain = true }) {
-            Txt("Rank ${status.rank.name}", Kz.type.display)
-            Gap(Kz.s2)
-            val next = status.rank.next
-            Row {
-                Label(status.title ?: "Level ${status.level}", modifier = Modifier.weight(1f))
-                if (next != null) Label("To rank ${next.name}", "${(status.rankProgress * 100).toInt()}%")
+    var explain by remember { mutableStateOf(false) }
+    Page(topInset = false, band = {
+        TopBand("Path", below = status.title ?: "Level ${status.level}") {
+            Box(Modifier.clip(RoundedCornerShape(Kz.signRadius)).clickable(role = Role.Button, onClickLabel = "What rank means") { explain = true }) {
+                RankTile(status, 52.dp)
             }
-            if (next != null) { Gap(Kz.s1); Bar(status.rankProgress, height = 4.dp) }
+        }
+    }) {
+        // Rank progress as the screen's one yellow card: where you are, and how far to the next letter.
+        val next = status.rank.next
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Kz.radius)).background(Kz.colors.band)
+            .clickable(role = Role.Button, onClickLabel = "What rank means") { explain = true }.padding(Kz.s4)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Txt(if (next != null) "${(status.rankProgress * 100).toInt()}%" else "Top rank", Kz.type.display, color = Kz.colors.onBand)
+                if (next != null) Txt("of the way to rank ${next.name}", Kz.type.title, Modifier.padding(start = Kz.s2, bottom = Kz.s1), color = Kz.colors.onBand.copy(alpha = 0.7f))
+            }
+            if (next != null) {
+                Gap(Kz.s2)
+                Box(Modifier.fillMaxWidth().height(8.dp).background(Kz.colors.onBand.copy(alpha = 0.15f), RoundedCornerShape(50))) {
+                    Box(Modifier.fillMaxWidth(status.rankProgress.coerceIn(0f, 1f)).height(8.dp).background(Kz.colors.onBand, RoundedCornerShape(50)))
+                }
+            }
         }
         RankSheet(explain, status) { explain = false }
         Gap(Kz.s4)
@@ -99,14 +113,17 @@ fun PathPage(model: AppModel, onOpen: (String) -> Unit) {
             }
         }
         Gap(Kz.s5)
-        Label("Your ladders", "${program.slots.size}")
+        Row(verticalAlignment = Alignment.Bottom) {
+            Txt("Your ladders", Kz.type.title, Modifier.weight(1f))
+            Txt("${program.slots.size}", Kz.type.mono, color = Kz.colors.inkSoft)
+        }
         Gap(Kz.s2)
-        Rule()
         Slot.entries.mapNotNull { program.slots[it] }.forEach { s ->
             val ex = model.catalog.ex(s.activeId)
             val path = remember(program, s.slot) { engine.path(program, s.slot) }
             val eta = remember(program, s.slot, day) { engine.eta(program, s.slot, day) }
-            Column(Modifier.fillMaxWidth().clickable(onClickLabel = "About ${ex.name}") { onOpen(ex.id) }.padding(vertical = Kz.s4)) {
+            Column(Modifier.padding(bottom = Kz.s3).fillMaxWidth().clip(RoundedCornerShape(Kz.radius)).background(Kz.colors.key)
+                .clickable(onClickLabel = "About ${ex.name}") { onOpen(ex.id) }.padding(Kz.s4)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     FamilyMark(ex.family)
                     Label(Words.slot(s.slot), modifier = Modifier.weight(1f))
@@ -115,7 +132,7 @@ fun PathPage(model: AppModel, onOpen: (String) -> Unit) {
                 }
                 Gap(Kz.s2)
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Txt(ex.name, Kz.type.title, Modifier.weight(1f), maxLines = 2)
+                    Txt(ex.name, Kz.type.title.copy(fontSize = Kz.type.title.fontSize * 1.05f), Modifier.weight(1f), maxLines = 2)
                     Txt(targetsText(ex, s.targets), Kz.type.mono, Modifier.padding(start = Kz.s3))
                 }
                 Gap(Kz.s3)
@@ -124,7 +141,6 @@ fun PathPage(model: AppModel, onOpen: (String) -> Unit) {
                     if (s.history.size >= 2) Spark(s.history, Modifier.padding(start = Kz.s3).size(64.dp, 22.dp))
                 }
             }
-            Rule()
         }
     }
 }
@@ -144,7 +160,7 @@ fun StatHex(s: Status, modifier: Modifier = Modifier) {
     val ink = Kz.colors.ink
     val soft = Kz.colors.inkSoft
     val faint = Kz.colors.line
-    val fill = Kz.colors.push
+    val fill = Kz.colors.band
     val style = Kz.type.label
     val measurer = rememberTextMeasurer()
     val top = s.stats.values.maxOrNull() ?: 0
@@ -174,8 +190,8 @@ fun StatHex(s: Status, modifier: Modifier = Modifier) {
             val on = st in s.stats
             val v = s.stats[st]
             val p = at(i, 1f)
-            val name = measurer.measure(st.label.uppercase(), style.copy(color = soft))
-            val num = measurer.measure(v?.toString() ?: "OFF", style.copy(color = if (on) ink else soft, fontSize = style.fontSize * (if (on) 1.25f else 1f)))
+            val name = measurer.measure(sentence(st.label), style.copy(color = soft))
+            val num = measurer.measure(v?.toString() ?: "Off", style.copy(color = if (on) ink else soft, fontSize = style.fontSize * (if (on) 1.25f else 1f)))
             val dx = p.x - c.x
             val ax = when { dx > 4 -> 0f; dx < -4 -> 1f; else -> 0.5f }
             val gap = 10.dp.toPx()
@@ -214,7 +230,7 @@ fun Ladder(nodes: List<Node>, accent: Color, modifier: Modifier = Modifier, unit
 @Composable
 fun Spark(points: List<ProgressPoint>, modifier: Modifier = Modifier) {
     val ink = Kz.colors.ink
-    val dot = Kz.colors.push
+    val dot = Kz.colors.band
     Canvas(modifier) {
         val d0 = points.first().day; val d1 = points.last().day
         val lo = points.minOf { it.index }; val hi = points.maxOf { it.index }

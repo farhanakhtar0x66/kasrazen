@@ -53,7 +53,21 @@ class Kasrazen(val catalog: Catalog, val profile: Profile) {
 
     fun placementTest(slot: Slot): LadderSearch? = placement.start(slot)
 
-    /** The steps a discipline slot can start on (placed by a question, not a max test). */
+    /**
+     * Placement by a tap instead of a max test: [exerciseId] is the hardest step the user says they can do for several
+     * clean reps (or a short hold). Their "max" is taken as the middle of that step's usual range, so the first
+     * sessions start comfortably and the plan corrects itself from what they actually log.
+     */
+    fun placeByPick(slot: Slot, exerciseId: String): Placed? {
+        val chain = placement.chainFor(slot) ?: return null
+        val r = app.kasrazen.engine.progress.Ranges.range(catalog.ex(exerciseId), profile)
+        return Placed(slot, chain, exerciseId, ((r.lo + r.hi) / 2).coerceAtLeast(1))
+    }
+
+    /** Where placement would start for this user's experience: the default pick in the tap picker. */
+    fun suggestedStart(slot: Slot): Exercise? = placement.start(slot)?.current
+
+        /** The steps a discipline slot can start on (placed by a question, not a max test). */
     fun disciplineLadder(slot: Slot): List<Exercise> =
         placement.chainFor(slot)?.let { c -> elig.ladder(c).map { it.second } }.orEmpty()
 
@@ -258,6 +272,21 @@ class Kasrazen(val catalog: Catalog, val profile: Profile) {
         val next = inChain ?: hop?.second ?: return state
         val moved = progression.moveTo(s, next, home).let { if (hop != null) it.copy(chainId = hop.first) else it }
         return state.copy(slots = state.slots + (slot to moved), achieved = state.achieved + s.exerciseId)
+    }
+
+    /**
+     * "Can't do it here": what to do instead of [exerciseId] with this profile (which already leaves it out). A
+     * same-level variation first, then the step below on its ladder, then the hardest doable step in the slot no more
+     * than a level above it. Never a big jump: a setup problem isn't a reason to train harder.
+     */
+    fun swapFor(exerciseId: String): Exercise? {
+        val e = catalog.ex(exerciseId)
+        elig.variationFor(e)?.takeIf { it.id != e.id }?.let { return it }
+        elig.previousStep(e.chainId, e.id)?.takeIf { it.id != e.id }?.let { return it }
+        return catalog.chainsBySlot[catalog.slotOf(e)].orEmpty()
+            .flatMap { c -> elig.ladder(c.id).map { it.second } }
+            .filter { it.id != e.id && it.level <= e.level + 1f }
+            .maxByOrNull { it.level }
     }
 
     fun setExercise(state: ProgramState, slot: Slot, exerciseId: String): ProgramState {

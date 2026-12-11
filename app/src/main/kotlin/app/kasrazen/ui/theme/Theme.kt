@@ -17,6 +17,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 
 val LocalKzColors = staticCompositionLocalOf { Paper }
 val LocalKzType = staticCompositionLocalOf { KzType() }
@@ -30,9 +34,30 @@ object Kz {
 
     /** Spacing scale: 4-based, used everywhere instead of ad-hoc numbers. */
     val s1 = 4.dp; val s2 = 8.dp; val s3 = 12.dp; val s4 = 16.dp; val s5 = 24.dp; val s6 = 32.dp; val s7 = 48.dp
-    val radius = 14.dp
-    val keyDepth = 5.dp
+    /** Cards and rows. Buttons are pills; sign squares use [signRadius]. */
+    val radius = 22.dp
+    val signRadius = 14.dp
 }
+
+/** Material 3 roles from the gate-sign tokens, so stock Material components (switches, sheets, snackbars) match. */
+private fun scheme(c: KzColors) = if (c.isDark) darkColorScheme(
+    primary = c.primary, onPrimary = c.onPrimary, primaryContainer = c.band, onPrimaryContainer = c.onBand,
+    secondary = c.band, onSecondary = c.onBand, secondaryContainer = c.key, onSecondaryContainer = c.ink,
+    background = c.paper, onBackground = c.ink, surface = c.paper, onSurface = c.ink,
+    surfaceVariant = c.key, onSurfaceVariant = c.inkSoft, surfaceContainer = c.key, surfaceContainerHigh = c.key,
+    surfaceContainerLow = c.paper, outline = c.keyEdge, outlineVariant = c.line, error = c.danger,
+) else lightColorScheme(
+    primary = c.primary, onPrimary = c.onPrimary, primaryContainer = c.band, onPrimaryContainer = c.onBand,
+    secondary = c.band, onSecondary = c.onBand, secondaryContainer = c.key, onSecondaryContainer = c.ink,
+    background = c.paper, onBackground = c.ink, surface = c.paper, onSurface = c.ink,
+    surfaceVariant = c.key, onSurfaceVariant = c.inkSoft, surfaceContainer = c.key, surfaceContainerHigh = c.key,
+    surfaceContainerLow = c.paper, outline = c.keyEdge, outlineVariant = c.line, error = c.danger,
+)
+
+private fun typography(t: KzType) = Typography(
+    displayLarge = t.display, headlineMedium = t.headline, titleLarge = t.title, titleMedium = t.bodyStrong,
+    bodyLarge = t.body, bodyMedium = t.body.copy(fontSize = t.label.fontSize), labelLarge = t.button, labelMedium = t.label,
+)
 
 @Composable
 fun KasrazenTheme(dark: Boolean = isSystemInDarkTheme(), reduceMotion: Boolean = false, content: @Composable () -> Unit) {
@@ -41,13 +66,16 @@ fun KasrazenTheme(dark: Boolean = isSystemInDarkTheme(), reduceMotion: Boolean =
         Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
     val colors = if (dark) Graphite else Paper
-    CompositionLocalProvider(
-        LocalKzColors provides colors,
-        LocalKzType provides KzType(),
-        LocalReduceMotion provides (reduceMotion || systemNoMotion),
-        LocalTextSelectionColors provides TextSelectionColors(colors.ink, colors.push.copy(alpha = 0.4f)),
-        content = content,
-    )
+    val type = remember { KzType() }
+    MaterialTheme(colorScheme = scheme(colors), typography = typography(type)) {
+        CompositionLocalProvider(
+            LocalKzColors provides colors,
+            LocalKzType provides type,
+            LocalReduceMotion provides (reduceMotion || systemNoMotion),
+            LocalTextSelectionColors provides TextSelectionColors(colors.ink, colors.band.copy(alpha = 0.5f)),
+            content = content,
+        )
+    }
 }
 
 /** Text in the house style. Color defaults to ink. */

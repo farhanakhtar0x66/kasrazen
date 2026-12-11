@@ -114,12 +114,12 @@ fun BigClock(sec: Int, style: TextStyle, modifier: Modifier = Modifier, color: C
         if (m > 0) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Odometer(m, styled)
-                Label("min", modifier = Modifier.padding(start = Kz.s2, bottom = Kz.s4), color = color.copy(alpha = 0.6f))
+                Txt("min", Kz.type.title, Modifier.padding(start = Kz.s2, bottom = Kz.s3), color = color.copy(alpha = 0.7f))
             }
         }
         Row(verticalAlignment = Alignment.Bottom) {
             Odometer(s, styled, pad = if (m > 0) 2 else 1)
-            Label("sec", modifier = Modifier.padding(start = Kz.s2, bottom = Kz.s4), color = color.copy(alpha = 0.6f))
+            Txt("sec", Kz.type.title, Modifier.padding(start = Kz.s2, bottom = Kz.s3), color = color.copy(alpha = 0.7f))
         }
     }
 }

@@ -10,7 +10,11 @@ enum class Metric { REPS, REPS_PER_SIDE, HOLD, HOLD_PER_SIDE, DISTANCE_TIME, ROU
 @Serializable
 enum class Equip {
     NONE, WALL, FLOOR_SMOOTH, TABLE, CHAIR_BENCH, STEP_BOX, PULLUP_BAR, RINGS_STRAPS,
-    PARALLEL_BARS, BANDS, AB_WHEEL, BACKPACK, JUMP_ROPE, POOL, BAG, ROPE, CLIMB_WALL, SLACKLINE;
+    PARALLEL_BARS, BANDS, AB_WHEEL, BACKPACK, JUMP_ROPE, POOL, BAG, ROPE, CLIMB_WALL, SLACKLINE,
+    /** A bar with room around it (park, gym, wall- or ceiling-mounted): swings, levers, muscle-ups. A doorway bar is only [PULLUP_BAR]. */
+    FIXED_BAR,
+    /** Real gymnastic rings, steady enough for support work (dips, planche, handstands). Suspension straps are only [RINGS_STRAPS]. */
+    GYM_RINGS;
 
     companion object {
         /** Things every user has: their body, a floor and a wall. */
@@ -153,6 +157,10 @@ class Catalog(val data: CatalogData) {
 
     companion object {
         val json = Json { ignoreUnknownKeys = true; coerceInputValues = true; explicitNulls = false }
-        fun parse(text: String): Catalog = Catalog(json.decodeFromString(CatalogData.serializer(), text))
+        fun parse(text: String): Catalog {
+            val data = json.decodeFromString(CatalogData.serializer(), text)
+            // The sheet lists "pull-up bar" or "rings" for whole families; some moves need the sturdier kind.
+            return Catalog(data.copy(exercises = data.exercises.map { e -> e.copy(equipment = e.equipment + EquipFit.extra(e)) }))
+        }
     }
 }

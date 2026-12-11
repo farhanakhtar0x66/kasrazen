@@ -190,9 +190,9 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
     }
 
     Page(bottom = {
-        if (photoReady && photo == null) KeyButton("Snap the plate", ::snap, Modifier.fillMaxWidth(), accent = Kz.colors.push, height = 64.dp, enabled = stage == null)
+        if (granted && photoReady && photo == null) KeyButton("Snap the plate", ::snap, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 64.dp, enabled = stage == null)
         if (notFood && photo != null) KeyButton("It's food", { notFood = false; note = null; stage = "Reading your plate"; scope.launch { readPlate(photo!!) } },
-            Modifier.fillMaxWidth(), accent = Kz.colors.push)
+            Modifier.fillMaxWidth(), accent = Kz.colors.primary)
         // The mode is a quiet switch, so the yellow key above stays the only thing to press.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             listOf(Mode.PHOTO to "Photo", Mode.BARCODE to "Barcode", Mode.LABEL to "Label").forEach { (m, name) ->
@@ -200,7 +200,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
                     Modifier.clickable(role = Role.Tab, onClickLabel = name) { mode = m; photo = null; notFood = false; if (m != Mode.LABEL) note = null }
                         .semantics { selected = mode == m }
                         .padding(horizontal = Kz.s2, vertical = Kz.s2),
-                ) { Chip(name, accent = if (mode == m) Kz.colors.ink.copy(alpha = 0.85f) else null) }
+                ) { Chip(name, accent = if (mode == m) Kz.colors.sign else null) }
             }
         }
     }) {
@@ -210,7 +210,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
         if (!granted) {
             Txt("Camera access is needed to scan.", Kz.type.body)
             Gap(Kz.s3)
-            KeyButton("Allow camera", { ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth(), accent = Kz.colors.push)
+            KeyButton("Allow camera", { ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth(), accent = Kz.colors.primary)
             return@Page
         }
         val shape = RoundedCornerShape(Kz.radius)
@@ -268,7 +268,7 @@ private fun SaveLabel(read: Label.Read?, code: String?, onCancel: () -> Unit, on
             val k = if (r.perServing) 100.0 / servingG!! else 1.0
             onSave(name.ifBlank { "Packaged food" }, Nutrients((kcal.toDoubleOrNull() ?: 0.0) * k, (p.toDoubleOrNull() ?: 0.0) * k, (c.toDoubleOrNull() ?: 0.0) * k,
                 (fat.toDoubleOrNull() ?: 0.0) * k, r.per100.fiber * k), servingG)
-        }, Modifier.fillMaxWidth(), accent = Kz.colors.push, icon = Ico.CHECK, enabled = !r.perServing || servingG != null)
+        }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, icon = Ico.CHECK, enabled = !r.perServing || servingG != null)
     }
 }
 
