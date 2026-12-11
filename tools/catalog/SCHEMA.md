@@ -24,7 +24,7 @@ python3 -I validate.py ../../app/src/main/assets/catalog.json sources/link_repor
   | 48–51 | ELITE |
 
   In the sheet, bold marks a milestone and a yellow cell marks an Iron Cross prerequisite.
-- **Muscle skill tree** by u/KNightNox (`sources/skill-tree.webp`). Only its structure is used (muscle groups, discipline trees); none of its artwork ships.
+- **Muscle skill tree** by u/KNightNox (r/bodyweightfitness). Only its structure is used (muscle groups, discipline trees); its artwork is not in this repository and none of it ships.
 - Hand-written steps that appear in neither source (home alternatives, gap fillers, disciplines) get an explicit level placed between their neighbours.
 
 ## Top level

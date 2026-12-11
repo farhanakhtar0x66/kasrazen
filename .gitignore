@@ -33,3 +33,5 @@ ml-pipeline/out/
 __pycache__/
 *.pyc
 .pytest_cache/
+.mcp.json
+.claude/settings.local.json

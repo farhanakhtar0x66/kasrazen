@@ -5,7 +5,14 @@ Kasrazen (Kasrat + kaizen, "continuous improvement") is a free Android app for b
 - **Train:** a short placement test, then a plan where every exercise progresses on its own, so one lagging muscle never holds the rest back. A guided set-by-set player with a 3D demo, a rest timer, and a skill-tree path with a rank that only goes up.
 - **Fuel:** log food by photo, barcode, nutrition label, search, or one tap (roti, dal, rice, dahi, egg, paneer, soya chunks). Calories always come from the food database. The phone reads a plate in about a second; with your own free Gemini key, Gemini reads it and the phone's model learns from it. If a plate is wrong, type what's wrong ("it's rajma not dal, 2 roti").
 
-Test builds are published as [releases](https://github.com/farhanakhtar0x66/kasrazen/releases).
+## Install
+
+1. Download the newest `kasrazen-test.apk` from [Releases](https://github.com/farhanakhtar0x66/kasrazen/releases) on your phone.
+2. Open it and allow installing from your browser when Android asks.
+
+Needs Android 8 or newer on a 64-bit phone (any phone from the last several years). Barcode and nutrition-label scanning need Google Play services.
+
+Found a bug or have an idea? [Open an issue](https://github.com/farhanakhtar0x66/kasrazen/issues). Kasrazen is a free beta built by one person, so feedback really helps.
 
 ## First run
 
@@ -79,8 +86,15 @@ Tests: `./gradlew :engine:test :fuel:test` and, in `ml-pipeline/`, `.venv/bin/py
 - [Food Portion Benchmark](https://huggingface.co/datasets/issai/Food_Portion_Benchmark) (ISSAI): CC BY-NC 4.0.
 - Wikimedia Commons photos: CC BY / BY-SA / CC0, with per-photo attribution in `ml-pipeline/data/raw/dish/SOURCES.csv`.
 
-Khana and FPB allow non-commercial use only, so Kasrazen is free.
-
 **Fonts:** Archivo and DM Mono (SIL Open Font License).
+
+## Licence
+
+The source code is [MIT](LICENSE). The data and models it ships with keep their own terms:
+
+- The dish recognizer (`app/src/main/assets/dish/`) is trained on Khana and the Food Portion Benchmark, which allow **non-commercial use only**. That's why Kasrazen is free, and anyone building on it must keep that model non-commercial or retrain it on open data.
+- The food database includes Open Food Facts (ODbL: credit it and share changes to the database alike).
+
+See [LICENSE](LICENSE) for the full list, and [PRIVACY.md](PRIVACY.md) for what the app sends and when.
 
 Kasrazen is not medical advice.
