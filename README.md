@@ -5,6 +5,10 @@ Kasrazen (Kasrat + kaizen, "continuous improvement") is a free Android app for b
 - **Train:** a short placement test, then a plan where every exercise progresses on its own, so one lagging muscle never holds the rest back. A guided set-by-set player with a 3D demo, a rest timer, and a skill-tree path with a rank that only goes up.
 - **Fuel:** log food by photo, barcode, nutrition label, search, or one tap (roti, dal, rice, dahi, egg, paneer, soya chunks). Calories always come from the food database. The phone reads a plate in about a second; with your own free Gemini key, Gemini reads it and the phone's model learns from it. If a plate is wrong, type what's wrong ("it's rajma not dal, 2 roti").
 
+## Quest interface
+
+Open **Status → 3D skill archive** to watch ten exercises offline. Every exercise is shown by a live 3D athlete shaped by your body details, which you can turn by dragging. During a working set, tap **Objective** to see the live quest log. Full Squat includes a muscle reference, a choice of two athletes and a rotatable depth pose.
+
 ## Install
 
 1. Download the newest `kasrazen-test.apk` from [Releases](https://github.com/farhanakhtar0x66/kasrazen/releases) on your phone.
@@ -18,7 +22,7 @@ Found a bug or have an idea? [Open an issue](https://github.com/farhanakhtar0x66
 
 Onboarding asks your name, goal, experience, gear, schedule and reminders, then:
 
-1. **Gemini key (optional).** "Get a free key" opens AI Studio; paste the key and Save tests it with Google. Skip, and the phone's own recognizer reads plates. The key can be added later in You → Photo reading.
+1. **Gemini key (optional).** "Get a free key" opens AI Studio; paste the key and Save tests it with Google. Skip, and the phone's own recognizer reads plates. The key can be added later in Player → Photo reading.
 2. **Help improve Kasrazen (opt-in).** "Don't share" is picked until you pick otherwise. See [Privacy](PRIVACY.md).
 3. Placement: for each movement, tap the hardest of five pictured steps you can do 5 clean reps of. No max tests; the first sessions fine-tune it. Then your plan.
 
@@ -30,7 +34,7 @@ Gear comes in types where it matters: a doorway pull-up bar can't take muscle-up
 JAVA_HOME=/path/to/jdk-17-or-newer ./gradlew :app:assembleRelease
 ```
 
-The APK is about 22 MB, 64-bit ARM only. Barcode and label reading come from Google Play services and download on first use.
+The APK is about 25 MB, 64-bit ARM only. Barcode and label reading come from Google Play services and download on first use.
 
 `local.properties` (git-ignored) can hold:
 

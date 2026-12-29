@@ -130,7 +130,12 @@
      "Typewriter Pull-up",
      "r37",
      {
-      "sheet": "Typewriter Pull Up"
+      "sheet": "Typewriter Pull Up",
+      "cues": [
+       "Pull up to one hand",
+       "Stay high, slide the chin along the bar",
+       "Lower only when you've gone across and back"
+      ]
      }
     ],
     [
@@ -436,6 +441,11 @@
       "pre": [
        "c2b_pullup",
        "dip"
+      ],
+      "cues": [
+       "Start on top with straight arms",
+       "Lean forward and lower to the chest",
+       "Slow all the way down to a hang"
       ]
      }
     ],
@@ -452,7 +462,12 @@
      "Pullover",
      "r28",
      {
-      "sheet": "Pullover"
+      "sheet": "Pullover",
+      "cues": [
+       "Pull up and kick the legs up in front",
+       "Hips to the bar, legs fall over it",
+       "Roll round and lift the chest to straight arms"
+      ]
      }
     ],
     [
@@ -1054,7 +1069,12 @@
      "r46",
      {
       "sheet": "Bent Arm Pull Up to BL",
-      "metric": "REPS"
+      "metric": "REPS",
+      "cues": [
+       "Lower behind you until the body is level",
+       "Bend the arms to pull back up",
+       "Only with strong, healthy elbows"
+      ]
      }
     ],
     [
@@ -1066,6 +1086,11 @@
       "metric": "REPS",
       "pre": [
        "handstand"
+      ],
+      "cues": [
+       "Start from a steady ring handstand",
+       "Pass between the rings, then straighten the arms",
+       "Lower behind you until the body is level"
       ]
      }
     ]

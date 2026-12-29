@@ -30,23 +30,23 @@ private val KINDS = listOf(
     )),
 )
 
-/** Every gear choice, the typed kinds first. [gear] is edited in place. */
+/** Every gear choice, the typed kinds first. */
 @Composable
-fun EquipmentPicks(gear: MutableList<Equip>) {
+fun EquipmentPicks(gear: List<Equip>, onChange: (List<Equip>) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Kz.s3)) {
         KINDS.forEach { k ->
             val on = gear.any { it in k.all }
             Choice(k.title, on, {
-                if (on) gear.removeAll(k.all) else gear.addAll(k.types.first().second)
+                onChange(if (on) gear - k.all else gear + k.types.first().second)
             })
             if (on) Row(Modifier.padding(start = Kz.s4), horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
                 // The type whose set matches exactly is the chosen one; the bigger set wins if both are somehow present.
                 val chosen = k.types.lastOrNull { (_, set) -> gear.containsAll(set) }?.first
                 k.types.forEach { (label, set) ->
-                    Choice(label, label == chosen, { gear.removeAll(k.all); gear.addAll(set) }, Modifier.weight(1f))
+                    Choice(label, label == chosen, { onChange((gear - k.all) + set) }, Modifier.weight(1f))
                 }
             }
         }
-        Words.pickableEquipment.forEach { e -> Choice(Words.equip(e), e in gear, { if (e in gear) gear.remove(e) else gear.add(e) }) }
+        Words.pickableEquipment.forEach { e -> Choice(Words.equip(e), e in gear, { onChange(if (e in gear) gear - e else gear + e) }) }
     }
 }

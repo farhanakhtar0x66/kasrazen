@@ -1,6 +1,7 @@
 package app.kasrazen.engine.schedule
 
 import app.kasrazen.engine.balance.Focus
+import app.kasrazen.engine.Eligibility
 import app.kasrazen.engine.model.Catalog
 import app.kasrazen.engine.model.Change
 import app.kasrazen.engine.model.ChangeKind
@@ -48,6 +49,7 @@ data class SessionPlan(
  * calendar, so a missed day simply raises those slots' priority next time.
  */
 class Scheduler(private val catalog: Catalog, private val profile: Profile) {
+    private val elig = Eligibility(catalog, profile)
 
     fun weeklyTarget(slot: Slot): Int = when {
         !slot.strength -> profile.sessionsPerWeek(slot)
@@ -117,13 +119,14 @@ class Scheduler(private val catalog: Catalog, private val profile: Profile) {
     }
 
     /**
-     * General warm-up when strength work is planned, plus each discipline's own warm-up chain and the
+     * General warm-up when strength work is planned (minus moves that load a sore spot), plus each discipline's own warm-up chain and the
      * drill steps that match the athlete's current level (the last four they have unlocked).
      */
     fun warmupFor(items: List<Planned>, state: ProgramState): List<String> {
         val out = mutableListOf<String>()
         val slots = items.map { it.slot }.distinct()
-        if (slots.any { it.strength }) out += catalog.data.chains.filter { it.id == "warmup" }.flatMap { it.steps }.take(4)
+        if (slots.any { it.strength }) out += catalog.data.chains.filter { it.id == "warmup" }.flatMap { it.steps }
+            .mapNotNull { catalog.exercises[it] }.filter(elig::canDo).map { it.id }.take(4)
         for (slot in slots) {
             val level = state.slots[slot]?.let { catalog.exercises[it.exerciseId]?.level } ?: continue
             for (c in catalog.data.chains.filter { it.warmupFor == slot }) {

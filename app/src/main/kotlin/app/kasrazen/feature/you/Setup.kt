@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -25,7 +26,7 @@ import app.kasrazen.AppModel
 import app.kasrazen.engine.DisciplineStart
 import app.kasrazen.engine.model.Body
 import app.kasrazen.engine.model.Change
-import app.kasrazen.engine.model.Equip
+import app.kasrazen.feature.figure.AthletePreview
 import app.kasrazen.engine.model.Goal
 import app.kasrazen.engine.model.Limitation
 import app.kasrazen.engine.model.Profile
@@ -54,7 +55,7 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
     val start = remember { model.saved.profile ?: Profile() }
     var name by remember { mutableStateOf(start.name) }
     var goal by remember { mutableStateOf(start.goal) }
-    val gear = remember { mutableStateListOf<Equip>().apply { addAll(start.equipment) } }
+    var gear by remember { mutableStateOf(start.equipment.toList()) }
     val sore = remember { mutableStateListOf<Limitation>().apply { addAll(start.limitations) } }
     val tracks = remember { mutableStateListOf<Track>().apply { addAll(start.tracks - Track.STRENGTH) } }
     var bodyOn by remember { mutableStateOf(start.body.age != null || start.body.heightCm != null) }
@@ -62,6 +63,9 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
     var sex by remember { mutableStateOf(start.body.sex) }
     var height by remember { mutableIntStateOf(start.body.heightCm?.toInt() ?: 170) }
     var weight by remember { mutableIntStateOf(start.body.weightKg?.toInt() ?: 70) }
+    var fatKnown by remember { mutableStateOf(start.body.bodyFatPct != null) }
+    var fat by remember { mutableIntStateOf((start.body.bodyFatPct ?: start.body.bodyFat ?: 20f).toInt()) }
+    var muscle by remember { mutableStateOf(start.body.muscle) }
     val levels = remember { mutableStateMapOf<Slot, Int>() }
     var result by remember { mutableStateOf<List<Change>?>(null) }
 
@@ -71,7 +75,8 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
         equipment = gear.toSet(),
         limitations = sore.toSet(),
         tracks = setOf(Track.STRENGTH) + tracks,
-        body = if (bodyOn) start.body.copy(age = age, sex = sex, heightCm = height.toFloat(), weightKg = weight.toFloat()) else Body(),
+        body = if (bodyOn) start.body.copy(age = age, sex = sex, heightCm = height.toFloat(), weightKg = weight.toFloat(),
+            bodyFatPct = if (fatKnown) fat.toFloat() else null, muscle = muscle) else Body(),
     )
     val p = draft()
     val program = model.program
@@ -128,7 +133,7 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
         }
 
         Section("Gear")
-        EquipmentPicks(gear)
+        EquipmentPicks(gear) { gear = it }
 
         Section("Sore spots", "Moves that load these are left out")
         Picks { Limitation.entries.forEach { l -> Choice(Words.limitation(l), l in sore, { sore.toggle(l) }, accent = Kz.colors.danger) } }
@@ -151,8 +156,17 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
                     }
                 }
                 Label("Age"); Stepper(age, { age = it }, range = 10..95, unit = "yrs", width = 150.dp)
-                Label("Height"); Stepper(height, { height = it }, range = 120..220, unit = "cm", width = 150.dp)
-                Label("Weight"); Stepper(weight, { weight = it }, range = 30..200, unit = "kg", width = 150.dp)
+                Label("Height"); Stepper(height, { height = it; weight = weight.coerceIn(Body.weights(it)) }, range = 120..220, unit = "cm", width = 150.dp)
+                Label("Weight"); Stepper(weight, { weight = it }, range = Body.weights(height), unit = "kg", width = 150.dp)
+                Label("Muscle")
+                Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
+                    listOf("Slight" to -1f, "Average" to null, "Strong" to 1f).forEach { (t, m) ->
+                        KeyButton(t, { muscle = m }, Modifier.weight(1f), height = 48.dp, accent = if (muscle == m) Kz.colors.band else null)
+                    }
+                }
+                Choice("I know my body fat", fatKnown, { fatKnown = !fatKnown })
+                if (fatKnown) Stepper(fat, { fat = it }, range = 4..60, unit = "%", width = 150.dp)
+                AthletePreview(p.body, Modifier.fillMaxWidth().height(320.dp))
             }
         }
         Gap(Kz.s5)

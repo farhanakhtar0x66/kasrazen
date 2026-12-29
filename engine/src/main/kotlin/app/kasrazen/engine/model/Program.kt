@@ -40,7 +40,13 @@ data class ExerciseResult(
 )
 
 @Serializable
-data class SessionLog(val day: Int, val results: List<ExerciseResult>)
+data class SessionLog(
+    /** Days since the program started. */
+    val day: Int,
+    val results: List<ExerciseResult>,
+    /** The calendar day, so history keeps its dates when a new program starts counting from zero. */
+    val epochDay: Long? = null,
+)
 
 @Serializable
 data class ProgressPoint(val day: Int, val index: Float)

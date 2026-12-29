@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,9 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
-import app.kasrazen.ui.kit.TopBand
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -35,23 +35,30 @@ import app.kasrazen.data.fuel.Meal
 import app.kasrazen.fuel.DayTargets
 import app.kasrazen.fuel.Nutrients
 import app.kasrazen.fuel.Trust
-import app.kasrazen.ui.kit.Bar
 import app.kasrazen.ui.kit.Gap
 import app.kasrazen.ui.kit.HoldButton
 import app.kasrazen.ui.kit.Ico
+import app.kasrazen.ui.kit.Icon
 import app.kasrazen.ui.kit.KeyButton
 import app.kasrazen.ui.kit.KeyCap
 import app.kasrazen.ui.kit.Label
+import app.kasrazen.ui.kit.Moonlight
 import app.kasrazen.ui.kit.Odometer
 import app.kasrazen.ui.kit.Page
 import app.kasrazen.ui.kit.Rule
+import app.kasrazen.ui.kit.SectionTitle
+import app.kasrazen.ui.kit.SealTitle
+import app.kasrazen.ui.kit.systemWindow
 import app.kasrazen.ui.kit.Sheet
 import app.kasrazen.ui.kit.TextAction
+import app.kasrazen.ui.kit.TopBand
+import app.kasrazen.ui.kit.rankField
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
-import kotlinx.coroutines.launch
+import app.kasrazen.ui.theme.poster
 import java.time.LocalDate
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /** How the logging flow opens: typing, the camera, or a plate that's already filled in. */
 sealed interface LogStart {
@@ -79,19 +86,16 @@ fun FuelPage(model: AppModel, onLog: (LogStart) -> Unit) {
 
     Box {
         Page(topInset = false, band = {
-            TopBand("Fuel", below = if (t == null) "No targets yet" else if (t.training) "Training day" else "Rest day") {
-                TextAction("Targets", { targetsOpen = true })
+            TopBand("Fuel", below = if (t == null) "Today’s food log" else if (t.training) "Training day" else "Rest day") {
+                TextAction(if (t == null) "Set targets" else "Targets", { targetsOpen = true }, color = Kz.colors.arc)
             }
         }, bottom = {
             Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
-                KeyButton("Scan", { onLog(LogStart.Scan) }, Modifier.weight(1f), height = 64.dp, description = "Photograph a plate, or scan a barcode or nutrition label")
-                KeyButton("Log food", { onLog(LogStart.Search) }, Modifier.weight(2f), accent = Kz.colors.primary, height = 64.dp, icon = Ico.PLUS)
+                KeyButton("Scan", { onLog(LogStart.Scan) }, Modifier.weight(1.2f), icon = Ico.SCAN, height = 58.dp, description = "Photograph a plate, or scan a barcode or nutrition label")
+                KeyButton("Log food", { onLog(LogStart.Search) }, Modifier.weight(1.8f), accent = Kz.colors.band, height = 58.dp, icon = Ico.PLUS)
             }
         }) {
             if (t == null) {
-                Gap(Kz.s3)
-                KeyButton("Set targets", { targetsOpen = true }, Modifier.fillMaxWidth())
-                Gap(Kz.s4)
                 Totals(eaten)
             } else Dashboard(eaten, t, fm.targets(training = true)?.kcal?.minus(t.kcal)?.takeIf { !t.training })
 
@@ -159,7 +163,7 @@ private fun Dashboard(eaten: Nutrients, t: DayTargets, trainingBonus: Int?) {
     val left = t.kcal - eaten.kcal.roundToInt()
     val c = Kz.colors
     // One sign for the day: what's left, at gate scale, with the four macros under it.
-    Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(Kz.radius)).background(c.key).padding(Kz.s4)) {
+    Column(Modifier.fillMaxWidth().systemWindow(c.isDark, true).padding(18.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Odometer(kotlin.math.abs(left), Kz.type.display.copy(fontSize = Kz.type.display.fontSize * 1.4f), color = c.ink)
             Txt(if (left >= 0) "kcal left today" else "kcal over today", Kz.type.title, Modifier.padding(start = Kz.s2, bottom = Kz.s1), color = if (left >= 0) c.inkSoft else c.danger)
@@ -207,9 +211,25 @@ private fun Macro(name: String, got: Double, aim: Int, color: Color, modifier: M
 /** Without targets: just what's been eaten. */
 @Composable
 private fun Totals(n: Nutrients) {
-    Label("Today")
-    Txt("${n.kcal.roundToInt()} kcal", Kz.type.headline)
-    Txt(macroLine(n), Kz.type.mono, color = Kz.colors.inkSoft)
+    Column(Modifier.fillMaxWidth().rankField().padding(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Txt(n.kcal.roundToInt().toString(), poster(56), Modifier.padding(end = 10.dp), color = Kz.colors.band)
+            Txt("kcal logged", Kz.type.bodyStrong, color = Color.White)
+        }
+        Gap(16.dp)
+        val macros = listOf("Protein" to n.protein, "Carbs" to n.carbs, "Fat" to n.fat, "Fiber" to n.fiber)
+        val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f
+        macros.chunked(if (large) 2 else 4).forEach { group ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                group.forEach { (name, grams) ->
+                    Column(Modifier.weight(1f)) {
+                        Txt(name, Kz.type.label, color = Moonlight)
+                        Txt("${grams.roundToInt()} g", Kz.type.mono, color = Color.White)
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** Last seven days: a bar per day against the target line; workout days get a dot. */
@@ -283,13 +303,20 @@ private fun QuickFoods(model: AppModel, onPick: (List<app.kasrazen.fuel.Item>) -
                 trust = Trust.EXACT, portionLabel = f.mainPortion.label)))
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(Kz.s3)) {
-        STAPLES.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
-                row.forEach { (label, name) ->
-                    KeyButton(label, { pick(name) }, Modifier.weight(1f), height = 52.dp, icon = Ico.PLUS, description = "Add $label")
+    SealTitle("Quick add", size = 17)
+    Gap(10.dp)
+    Column(Modifier.fillMaxWidth().systemWindow(Kz.colors.isDark).padding(6.dp)) {
+        STAPLES.chunked(2).forEachIndexed { index, row ->
+            if (index > 0) Rule(Modifier.padding(horizontal = 14.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                row.forEachIndexed { i, (label, name) ->
+                    if (i == 1) Box(Modifier.width(1.dp).height(22.dp).background(Kz.colors.line))
+                    Row(Modifier.weight(1f).clickable(onClickLabel = "Add $label") { pick(name) }
+                        .padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Txt(label, Kz.type.bodyStrong, Modifier.weight(1f))
+                        Icon(Ico.PLUS, tint = Kz.colors.arc, size = 20.dp)
+                    }
                 }
-                if (row.size == 1) Box(Modifier.weight(1f))
             }
         }
     }

@@ -32,6 +32,7 @@ import app.kasrazen.ui.kit.IconAction
 import app.kasrazen.ui.kit.KeyButton
 import app.kasrazen.ui.kit.Label
 import app.kasrazen.ui.kit.Page
+import app.kasrazen.ui.kit.SectionTitle
 import app.kasrazen.ui.kit.Rule
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
@@ -78,9 +79,11 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
         }
     }
     Page(bottom = if (hasAction) actions else null) {
-        IconAction(Ico.CLOSE, "Close", onClose)
-        Gap(Kz.s3)
-        Txt(ex.name, Kz.type.display)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            SectionTitle("Skill details", Modifier.weight(1f))
+            IconAction(Ico.CLOSE, "Close", onClose)
+        }
+        Txt(ex.name, Kz.type.headline)
         Gap(Kz.s2)
         Row(verticalAlignment = Alignment.CenterVertically) {
             FamilyMark(ex.family)
@@ -95,15 +98,15 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
         }
 
         Gap(Kz.s5)
-        FigureDemo(ex)
+        FigureDemo(ex, remember(model.catalog) { model.catalog.data.muscles.associate { it.id to it.name } })
         ex.video?.let { v ->
             Gap(Kz.s3)
-            if (video) ExerciseVideo(v) else KeyButton("Watch a video", { video = true }, Modifier.fillMaxWidth(), icon = Ico.VIDEO)
+            if (video) ExerciseVideo(v) else KeyButton("Watch on YouTube", { video = true }, Modifier.fillMaxWidth(), icon = Ico.VIDEO)
         }
 
         if (ex.cues.isNotEmpty()) {
             Gap(Kz.s5)
-            Label("How")
+            SectionTitle("Technique")
             Gap(Kz.s2)
             ex.cues.forEach { c ->
                 Row(Modifier.padding(vertical = 3.dp)) {
@@ -118,7 +121,7 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
         }
 
         Gap(Kz.s5)
-        Label("Needs")
+        SectionTitle("Equipment")
         Gap(Kz.s2)
         // "Fixed or park bar" already says it's a bar; "Gymnastic rings" already says rings.
         val gear = (ex.equipment - Equip.ALWAYS).filterNot {
@@ -130,16 +133,6 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
         }
         if (!canDo) { Gap(Kz.s2); Txt("Not in your plan", Kz.type.body, color = Kz.colors.inkSoft) }
 
-        if (ex.muscles.isNotEmpty()) {
-            Gap(Kz.s5)
-            Label("Works")
-            Gap(Kz.s2)
-            val names = model.catalog.data.muscles.associate { it.id to it.name }
-            val (main, helpers) = ex.muscles.entries.sortedByDescending { it.value }.partition { it.value >= 1f }
-            Txt(main.joinToString { names[it.key] ?: it.key }, Kz.type.bodyStrong)
-            if (helpers.isNotEmpty()) Txt("plus " + helpers.joinToString { names[it.key] ?: it.key }, Kz.type.body, color = Kz.colors.inkSoft)
-        }
-
         if (alternatives.isNotEmpty()) {
             Gap(Kz.s5)
             Label("Same level, different setup")
@@ -150,7 +143,7 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
 
         if (path.size > 1) {
             Gap(Kz.s5)
-            Label("The ladder", "${path.count { it.second == Node.DONE }} of ${path.size} done")
+            Label("Progression", "${path.count { it.second == Node.DONE }} of ${path.size} done")
             Gap(Kz.s1)
             Rule()
             path.forEachIndexed { i, (e, n) -> Step(e, n, onOpen, here = e.id == id, tier = e.tier.takeIf { i == 0 || path[i - 1].first.tier != it }) }

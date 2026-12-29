@@ -38,18 +38,19 @@ class Progression(private val catalog: Catalog, private val profile: Profile) {
         val sets = r.sets.ifEmpty { return Outcome(program, emptyList()) }
 
         var s = when {
-            sets.any { it.pain } && s0.painCount + 1 >= 2 -> painResponse(s0, out)
+            // Checked first: pain on a move that isn't the slot's own says nothing about the slot's exercise.
             r.exerciseId != s0.activeId && r.exerciseId != s0.exerciseId -> s0.also {
-                out += Change(r.slot, ChangeKind.TARGET_REPEAT, "Logged ${name(r.exerciseId)} as a one-off. Your plan stays the same.")
+                // One left out part-way ("Can't do it here") has already changed the plan.
+                if (r.exerciseId !in profile.excluded) out += Change(r.slot, ChangeKind.TARGET_REPEAT, "Logged ${name(r.exerciseId)} as a one-off. Your plan stays the same.")
             }
+            sets.any { it.pain } -> if (s0.painCount + 1 >= 2) painResponse(s0, out) else easeOff(s0, out)
             else -> {
-                val base = if (sets.any { it.pain }) s0.copy(painCount = s0.painCount + 1) else s0
-                val ex = catalog.ex(base.activeId)
+                val ex = catalog.ex(s0.activeId)
                 when (ex.metric) {
-                    Metric.REPS, Metric.REPS_PER_SIDE, Metric.HOLD, Metric.HOLD_PER_SIDE -> strength(base, ex, sets, achieved, out)
-                    Metric.SKILL_ATTEMPTS -> skill(base, ex, sets, achieved, out)
-                    Metric.ROUNDS -> rounds(base, ex, sets, achieved, out)
-                    Metric.DISTANCE_TIME -> endurance(base, ex, sets, achieved, out)
+                    Metric.REPS, Metric.REPS_PER_SIDE, Metric.HOLD, Metric.HOLD_PER_SIDE -> strength(s0, ex, sets, achieved, out)
+                    Metric.SKILL_ATTEMPTS -> skill(s0, ex, sets, achieved, out)
+                    Metric.ROUNDS -> rounds(s0, ex, sets, achieved, out)
+                    Metric.DISTANCE_TIME -> endurance(s0, ex, sets, achieved, out)
                 }
             }
         }
@@ -57,7 +58,8 @@ class Progression(private val catalog: Catalog, private val profile: Profile) {
             achieved = achieved + s0.exerciseId
         }
         val index = ProgressIndex.of(s, catalog, elig)
-        s = s.copy(lastDay = day, history = (s.history + ProgressPoint(day, index)).takeLast(120))
+        // One point a day: a swap mid-session logs two exercises for the same slot.
+        s = s.copy(lastDay = day, history = (s.history.filter { it.day != day } + ProgressPoint(day, index)).takeLast(120))
         val records = (program.records + TrainingRecord(day, r.slot, r.exerciseId, sets.size)).filter { it.day > day - 28 }
         return Outcome(program.copy(slots = program.slots + (s.slot to s), achieved = achieved, records = records), out)
     }
@@ -339,9 +341,23 @@ class Progression(private val catalog: Catalog, private val profile: Profile) {
         )
     }
 
+    /** The first pain report: whatever was logged, nothing goes up and the next session is lighter. */
+    private fun easeOff(s: SlotState, out: MutableList<Change>): SlotState {
+        out += Change(s.slot, ChangeKind.PAIN, "Pain logged on ${name(s.activeId)}. Lighter targets next time; if it hurts again, it gets swapped.")
+        return s.copy(
+            targets = if (catalog.ex(s.exerciseId).metric == Metric.SKILL_ATTEMPTS) s.targets else lighter(s.targets), // always 5 tries
+            standInTargets = lighter(s.standInTargets), painCount = s.painCount + 1,
+            advanceReady = false, hitStreak = 0, easyStreak = 0, skillStreak = 0,
+        )
+    }
+
+    private fun lighter(targets: List<Int>) = targets.map { max(1, (it * 0.7f).roundToInt()) }
+
+    /** The second: a gentler exercise when there is one, never a harder one. */
     private fun painResponse(s: SlotState, out: MutableList<Change>): SlotState {
         val ex = catalog.ex(s.activeId)
-        val alt = ex.alternatives.mapNotNull { catalog.exercises[it] }.firstOrNull { elig.canDo(it) && it.contraindications.isEmpty() }
+        val alt = ex.alternatives.mapNotNull { catalog.exercises[it] }
+            .firstOrNull { elig.canDo(it) && it.contraindications.isEmpty() && it.level <= ex.level }
         val prev = elig.previousStep(s.chainId, s.exerciseId)
         val to = alt ?: prev
         return if (to != null) {
@@ -349,7 +365,7 @@ class Progression(private val catalog: Catalog, private val profile: Profile) {
             moveTo(s, to)
         } else {
             out += Change(s.slot, ChangeKind.PAIN, "Pain logged twice on ${ex.name}. Targets lowered; skip it if it still hurts.")
-            s.copy(targets = s.targets.map { max(1, (it * 0.7).roundToInt()) }, painCount = 0)
+            s.copy(targets = lighter(s.targets), standInTargets = lighter(s.standInTargets), painCount = 0, advanceReady = false)
         }
     }
 

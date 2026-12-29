@@ -1162,7 +1162,13 @@
      "two_finger_pushup",
      "Two-Finger Push-up",
      11.0,
-     {}
+     {
+      "cues": [
+       "Thumb and first finger only, the rest folded in",
+       "Keep the fingers slightly bent, never collapse",
+       "Start from the knees if needed"
+      ]
+     }
     ],
     [
      "lalanne_pushup",

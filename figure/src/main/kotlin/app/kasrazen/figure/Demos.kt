@@ -41,6 +41,9 @@ class Demo(val motion: Motion, val work: Map<Part, Float>)
 object Demos {
     private val cache = HashMap<String, Demo>()
 
+    /** Standing at ease, for looking at the athlete itself. */
+    val standing: Motion by lazy { Motion(B.hold(B.run { Pose().copy(kneePole = v(1, 0, .2)).feetAt(0f, Dims.ANKLE_H, .13f) }, "", .006f), view = -52f, tilt = 5f) }
+
     fun of(e: Exercise): Demo = synchronized(cache) {
         cache.getOrPut(e.id) { Demo(readable(motion(e)), Muscles.parts(e.muscles)) }
     }
@@ -79,6 +82,11 @@ object Demos {
     }
 
     fun motion(e: Exercise): Motion {
+        return Variants.of(e) ?: chain(e)
+    }
+
+    /** The demo for a whole chain of progressions, told apart by name. */
+    internal fun chain(e: Exercise): Motion {
         val n = e.name.lowercase()
         fun has(vararg k: String) = k.any { it in n }
         return when (e.chainId) {
@@ -90,7 +98,7 @@ object Demos {
                     grip = when { has("diamond", "close") -> Grip.CLOSE; has("wide", "maltese", "crucifix") -> Grip.WIDE; else -> Grip.NORMAL },
                     lean = when { has("maltese", "crucifix") -> 0.32f; has("pseudo") -> 0.22f; else -> 0f },
                     archer = has("archer", "uneven", "side-to-side", "sliding"),
-                    oneArm = has("one-arm", "one arm"), negative = has("negative"), rings = e.chainId == "ring_pushup" || has("ring", "rto"),
+                    oneArm = has("one-arm", "one arm"), negative = has("negative"), rings = e.chainId == "ring_pushup" || has("ring", "rto"), wall = has("wall"),
                 ))
             }
             "power_pushup" -> Upper.pushUp(PushUp(explosive = true, lean = if (has("extended")) 0.1f else 0f))
@@ -104,22 +112,25 @@ object Demos {
                     has("sphinx", "tiger") -> return Upper.pushUp(PushUp(grip = Grip.CLOSE))
                     else -> DipKind.BARS
                 }
-                Upper.dip(kind, when { has("support", "hold") -> Mode.HOLD; has("negative") -> Mode.NEGATIVE; else -> Mode.REPS })
+                Upper.dip(kind, when { has("support", "hold") -> Mode.HOLD; has("negative") -> Mode.NEGATIVE; else -> Mode.REPS },
+                    when { has("tuck") -> Upper.DipLegs.TUCK; has("l-sit") -> Upper.DipLegs.L; has("single-leg") -> Upper.DipLegs.ONE; else -> Upper.DipLegs.BACK })
             }
             "pullup", "pullup_variety", "ring_pullup", "muscle_up" -> {
                 val grip = when { has("chin") -> PullGrip.UNDER; has("wide") -> PullGrip.WIDE; has("narrow") -> PullGrip.NARROW; else -> PullGrip.OVER }
+                val oneArm = has("one-arm") && !has("muscle", "straight")
                 val kind = when {
                     has("scapular") -> PullKind.SCAP
                     has("arch hang") -> PullKind.ARCH_HANG
                     has("knee raise") -> PullKind.KNEE_RAISE
                     has("muscle-up", "muscle up") -> PullKind.MUSCLE_UP
                     has("negative") -> PullKind.NEGATIVE
+                    oneArm -> PullKind.REPS
                     has("l-sit") -> PullKind.L_SIT
-                    has("archer", "typewriter", "uneven", "one-arm", "around") -> PullKind.ARCHER
+                    has("archer", "typewriter", "uneven", "around") -> PullKind.ARCHER
                     has("chest", "explosive", "clap", "pullover", "high") -> PullKind.CHEST
                     else -> PullKind.REPS
                 }
-                Upper.pullUp(kind, grip, rings = e.chainId == "ring_pullup" || has("ring"))
+                Upper.pullUp(kind, grip, rings = e.chainId == "ring_pullup" || has("ring"), oneArm = oneArm)
             }
             "pull_home" -> if (has("band")) Sport.warm(Warm.BAND) else Lower.hollow(Hollow.SUPERMAN)
             "row" -> when {
@@ -131,8 +142,9 @@ object Demos {
             "front_lever" -> if (has("l-hang")) Upper.pullUp(PullKind.LEG_RAISE) else Upper.frontLever(shape(n))
             "fl_row" -> Upper.frontLever(shape(n), rows = true)
             "back_lever" -> when {
-                has("german hang") && !has("pullout") -> Upper.backLever(Shape.FULL, german = true)
-                has("skin the cat", "inverted hang") -> Upper.backLever(Shape.TUCK, skinTheCat = true)
+                has("german hang") && !has("pullout") -> Upper.backLever(Shape.FULL, onlyGerman = true)
+                has("inverted hang") -> Upper.invertedHang()
+                has("skin the cat") -> Upper.backLever(Shape.TUCK, skinTheCat = true)
                 else -> Upper.backLever(shape(n))
             }
             "iron_cross" -> Upper.ironCross(maltese = has("victorian"))
@@ -155,7 +167,8 @@ object Demos {
             })
             "hspu" -> when {
                 has("headstand push-up") && !has("wall") -> Upper.handstand(Hs.HEADSTAND_PU)
-                has("wall", "freestanding handstand") -> Upper.handstand(Hs.HSPU_WALL)
+                has("freestanding handstand") -> Upper.handstand(Hs.HSPU_FREE)
+                has("wall") -> Upper.handstand(Hs.HSPU_WALL)
                 else -> Upper.pike(Pike(feet = if (has("decline")) 0.45f else 0f, knees = has("kneeling"), partial = has("partial")))
             }
             "squat" -> when {
@@ -182,7 +195,7 @@ object Demos {
             }
             "step_up" -> Lower.split(Split.STEP_UP)
             "shrimp" -> Lower.oneLeg(OneLeg.SHRIMP)
-            "quad_iso" -> if (has("sissy")) Lower.squat(Squat.SISSY) else Lower.squat(Squat.WALL_SIT)
+            "quad_iso" -> Lower.squat(when { has("sissy") -> Squat.SISSY; has("air sit") -> Squat.AIR_SIT; has("single-leg") -> Squat.ONE_LEG_WALL_SIT; else -> Squat.WALL_SIT })
             "nordic" -> when {
                 has("deadlift") -> Lower.hinge(Hinge.ONE_LEG_DEADLIFT)
                 has("90°") -> Lower.nordic(0.45f, bent = true)
@@ -205,7 +218,7 @@ object Demos {
                 has("leg curl") -> Lower.hinge(Hinge.STANDING_CURL)
                 has("bird dog") -> Lower.plank(Plank.BIRD_DOG)
                 has("donkey") -> Lower.plank(Plank.DONKEY)
-                has("hydrant") -> Lower.plank(Plank.HYDRANT)
+                has("hydrant") -> Lower.plank(if (has("straight-leg")) Plank.STRAIGHT_HYDRANT else Plank.HYDRANT)
                 has("crab") -> Lower.plank(Plank.CRAB)
                 else -> Lower.plank(Plank.REVERSE_ELBOW)
             }
@@ -228,6 +241,7 @@ object Demos {
                 has("skip") -> Sport.run(Gait.A_SKIP)
                 has("broad") -> Sport.jump(Jump.BROAD)
                 has("hurdle") -> Sport.jump(Jump.HURDLE)
+                has("single-leg hops") -> Sport.jump(Jump.ONE_LEG_HOP)
                 has("hops") -> Sport.jump(Jump.BUNNY)
                 else -> Sport.run(Gait.BOUNDS)
             }
@@ -242,7 +256,7 @@ object Demos {
                 has("reverse plank") -> Lower.plank(Plank.CRAB)
                 has("shoulder bridge") -> Lower.bridge(Bridge.GLUTE)
                 has("table") -> Lower.bridge(Bridge.REVERSE_TABLETOP)
-                else -> Lower.backBridge(0)
+                else -> Lower.backBridge(0, oneLeg = has("one-leg"), oneArm = has("one-arm"))
             }
             "plank" -> Lower.plank(when {
                 has("elbow") -> Plank.ELBOW
@@ -284,7 +298,7 @@ object Demos {
             "ab_wheel" -> Lower.rollout(when {
                 has("kneeling towel") -> Rollout.KNEE_TOWEL
                 has("kneeling") -> Rollout.KNEE_WHEEL
-                has("standing") -> Rollout.STANDING
+                has("standing towel") -> Rollout.STANDING
                 has("ring") -> Rollout.RINGS
                 has("one-arm") -> Rollout.ONE_ARM
                 else -> Rollout.STRAIGHT

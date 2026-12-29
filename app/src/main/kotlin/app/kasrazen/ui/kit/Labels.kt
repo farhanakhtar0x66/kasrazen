@@ -51,7 +51,7 @@ fun sentence(s: String): String = if (s == s.uppercase() || s == s.lowercase()) 
 /** A small outlined chip: focus markers like LEGS +1. [accent] fills it. */
 @Composable
 fun Chip(text: String, modifier: Modifier = Modifier, accent: Color? = null) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(3.dp)
     Box(
         modifier
             .heightIn(min = 32.dp)
@@ -77,14 +77,14 @@ fun Sheet(visible: Boolean, onDismiss: () -> Unit, content: @Composable ColumnSc
     // Back closes the sheet, not the screen under it.
     androidx.activity.compose.BackHandler(enabled = visible, onBack = onDismiss)
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss))
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.64f)).clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss))
     }
     Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(visible, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
             // Rides above the keyboard and scrolls when it can't fit: the label sheet's Save button sat behind the keyboard.
             Column(
                 Modifier.fillMaxWidth()
-                    .background(Kz.colors.paper, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .background(Kz.colors.paper).systemWindow(Kz.colors.isDark)
                     .clickable(remember { MutableInteractionSource() }, null) {}
                     .navigationBarsPadding()
                     .imePadding()
@@ -93,7 +93,7 @@ fun Sheet(visible: Boolean, onDismiss: () -> Unit, content: @Composable ColumnSc
             ) {
                 // Material drag handle: says "this is a sheet; swipe or tap outside to close".
                 Box(Modifier.fillMaxWidth().padding(vertical = Kz.s3), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(width = 32.dp, height = 4.dp).background(Kz.colors.inkSoft.copy(alpha = 0.4f), RoundedCornerShape(50)))
+                    Box(Modifier.size(width = 42.dp, height = 2.dp).background(Kz.colors.arc))
                 }
                 content()
             }

@@ -61,8 +61,8 @@ fun HoldButton(
     val f = feel
     val reduce = Kz.reduceMotion
     val colors = Kz.colors
-    val shape = RoundedCornerShape(50)
-    // The pill is the accent; holding sweeps sign yellow (or white over yellow) across it, the label inverting under the sweep.
+    val shape = androidx.compose.foundation.shape.CutCornerShape(9.dp)
+    // The pill is the accent; holding sweeps the highlight across it, the label inverting under the sweep.
     val sweep = if (accent == colors.band) colors.sign else colors.band
     val labelOn = when (accent) { colors.primary -> colors.onPrimary; colors.band -> colors.onBand; colors.danger -> if (colors.isDark) colors.onAccent else Color.White; else -> colors.onAccent }
     val labelSwept = if (sweep == colors.band) colors.onBand else colors.onSign

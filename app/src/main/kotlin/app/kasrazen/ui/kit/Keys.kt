@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,16 +61,24 @@ fun KeyCap(
     LaunchedEffect(source) {
         source.interactions.collect { if (it is PressInteraction.Press && enabled) f?.press() }
     }
-    val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed && enabled) 0.97f else 1f, spring(dampingRatio = 0.7f, stiffness = 1400f), label = "press")
-    val outlined = face == Kz.colors.key
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed && enabled && !Kz.reduceMotion) 0.97f else 1f, spring(dampingRatio = 0.7f, stiffness = 1400f), label = "press")
+    val c = Kz.colors
+    val action = face == c.primary || face == c.band
+    val strong = if (c.isDark) Color(0xFF073D7A) else Color(0xFF064879)
+    val glass = Brush.verticalGradient(listOf(if (c.isDark) Color(0xFF1467A9) else Color(0xFF0869A2), strong))
+    val rim = Brush.horizontalGradient(listOf(Ice, Color(0xFF2384CB), Ice))
     Box(
         modifier
             .height(height)
             .androidx_scale(scale)
             .alpha(if (enabled) 1f else 0.4f)
             .clip(shape)
-            .background(face, shape)
-            .then(if (outlined) Modifier.border(1.dp, edge, shape) else Modifier)
+            .then(when {
+                action && shape is CutCornerShape -> Modifier.background(glass, shape).border(1.dp, rim, shape)
+                face == c.key -> Modifier.background(face, shape).border(1.dp, edge, shape)
+                face.alpha < 1f -> Modifier.background(face, shape).border(1.dp, c.arc, shape)
+                else -> Modifier.background(face, shape)
+            })
             .clickable(source, androidx.compose.material3.ripple(), enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
         content = content,
@@ -78,9 +88,8 @@ fun KeyCap(
 private fun Modifier.androidx_scale(s: Float) = this.then(Modifier.graphicsLayer { scaleX = s; scaleY = s })
 
 /**
- * A button: a pill with a word, an icon, or both. [accent] fills it: [KzColors.primary] for the one primary action
- * (sign black, or sign yellow at night), sign yellow or a danger red where the meaning asks. Plain buttons are white
- * with an outline. Icon-only buttons need [description] for screen readers.
+ * A button: a pill with a word, an icon, or both. [accent] fills it: [KzColors.primary] for the one primary action,
+ * the highlight or a danger red where the meaning asks. Plain buttons are outlined. Icon-only buttons need [description] for screen readers.
  */
 @Composable
 fun KeyButton(
@@ -94,10 +103,10 @@ fun KeyButton(
     description: String? = null,
 ) {
     val c = Kz.colors
-    val ink = when (accent) { null -> c.ink; c.primary -> c.onPrimary; c.sign -> c.onSign; c.danger -> if (c.isDark) c.onAccent else Color.White; else -> c.onAccent }
+    val ink = when (accent) { null -> c.ink; c.primary, c.band -> Color.White; c.sign -> c.onSign; c.danger -> if (c.isDark) c.onAccent else Color.White; else -> c.onAccent }
     KeyCap(onClick, modifier, height = height, face = accent ?: c.key, enabled = enabled, label = description ?: text,
-        shape = RoundedCornerShape(50)) {
-        Row(Modifier.padding(horizontal = Kz.s4), verticalAlignment = Alignment.CenterVertically) {
+        shape = CutCornerShape(if (height >= 56.dp) 9.dp else 5.dp)) {
+        Row(Modifier.padding(horizontal = Kz.s3), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) Icon(icon, tint = ink)
             if (icon != null && text.isNotEmpty()) Spacer(Modifier.width(Kz.s2))
             if (text.isNotEmpty()) Txt(text, Kz.type.button, color = ink, maxLines = 1)
@@ -132,5 +141,3 @@ fun Stepper(
         }
     }
 }
-
-internal fun darken(c: Color, by: Float = 0.22f) = Color(c.red * (1 - by), c.green * (1 - by), c.blue * (1 - by), c.alpha)

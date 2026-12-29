@@ -16,41 +16,99 @@ import app.kasrazen.engine.model.Profile
 import app.kasrazen.engine.model.SetResult
 import app.kasrazen.engine.schedule.Planned
 import app.kasrazen.engine.schedule.SessionPlan
+import kotlinx.serialization.Serializable
+
+/** A logged set and the exercise it was actually done on, which a later swap must not change. */
+@Serializable
+data class LoggedSet(val exerciseId: String, val result: SetResult)
+
+/** A workout in progress as saved after every change, so a killed app picks up at the same set. Times are wall-clock millis. */
+@Serializable
+data class SessionDraft(
+    val plan: SessionPlan,
+    val items: List<Planned>,
+    val phase: SessionRun.Phase,
+    val index: Int,
+    val logged: List<List<LoggedSet>>,
+    val skipped: Set<Int> = emptySet(),
+    val warmIndex: Int = 0,
+    val restEndsAt: Long = 0,
+    val restTotal: Int = 0,
+    /** Time spent so far, not counting time the app was closed. */
+    val activeMs: Long = 0,
+    val savedAt: Long = 0,
+) {
+    /** False when an app update changed the catalog under it, or it can't be a real run. */
+    fun fits(catalog: Catalog): Boolean = items.isNotEmpty() && logged.size == items.size && items.size == plan.items.size &&
+        index in SessionRun.buildSteps(items).indices && warmIndex <= plan.warmup.size &&
+        (items.map { it.exerciseId } + plan.warmup + logged.flatten().map { it.exerciseId }).all { it in catalog.exercises }
+
+    fun results(): List<ExerciseResult> = items.flatMapIndexed { i, p ->
+        // One result per exercise done in this slot: usually one, two when it was swapped part-way.
+        logged[i].groupBy { it.exerciseId }.map { (id, sets) -> ExerciseResult(p.slot, id, sets.map { it.result }) }
+    }
+}
 
 /**
  * One workout in progress: the plan flattened into set-by-set steps, what has been logged so far,
- * and whether we are working, resting or warming up. Lives in the ViewModel, so it survives rotation.
+ * and whether we are working, resting or warming up. Lives in the ViewModel, so it survives rotation;
+ * [onChange] saves a [draft] after every step, so it survives the process too.
  */
-class SessionRun(val plan: SessionPlan, private val catalog: Catalog, val profile: Profile) {
+class SessionRun(
+    val plan: SessionPlan,
+    private val catalog: Catalog,
+    val profile: Profile,
+    from: SessionDraft? = null,
+    private val elapsed: () -> Long = SystemClock::elapsedRealtime,
+    private val wall: () -> Long = System::currentTimeMillis,
+    private val onChange: (SessionDraft) -> Unit = {},
+) {
 
     /** One set of one exercise. [partner] = done back-to-back with the next step (superset). */
     data class Step(val item: Int, val set: Int, val partner: Boolean)
 
+    @Serializable
     enum class Phase { WARMUP, WORK, REST, DONE }
 
     /** The session's exercises; "Can't do it here" swaps one in place ([swap]). */
-    val items: MutableList<Planned> = androidx.compose.runtime.mutableStateListOf<Planned>().apply { addAll(plan.items) }
-    /** Item index → the exercise it replaced, so the session can show "Swapped" instead of hiding the change. */
-    val swapped = androidx.compose.runtime.mutableStateMapOf<Int, String>()
+    val items: MutableList<Planned> = mutableStateListOf<Planned>().apply { addAll(from?.items ?: plan.items) }
     val steps: List<Step> = buildSteps(items)
 
-    var phase by mutableStateOf(if (plan.warmup.isNotEmpty() && profile.warmup) Phase.WARMUP else Phase.WORK)
+    var phase by mutableStateOf(from?.phase ?: if (plan.warmup.isNotEmpty() && profile.warmup) Phase.WARMUP else Phase.WORK)
         private set
-    var index by mutableIntStateOf(0)
+    var index by mutableIntStateOf(from?.index ?: 0)
         private set
     /** Rest end, on the monotonic clock, so a long rest survives the app going to the background. */
     var restEnd by mutableLongStateOf(0L)
         private set
-    var restTotal by mutableIntStateOf(0)
+    var restTotal by mutableIntStateOf(from?.restTotal ?: 0)
         private set
-    /** Warm-up moves done (not skipped), and the one on screen. */
-    val warmDone = mutableStateListOf<String>()
-    var warmIndex by mutableIntStateOf(0)
+    /** The warm-up move on screen. */
+    var warmIndex by mutableIntStateOf(from?.warmIndex ?: 0)
         private set
     val warmup: List<String> get() = plan.warmup
+    val muscleNames = catalog.data.muscles.associate { it.id to it.name }
 
-    private val logged: List<MutableList<SetResult>> = items.map { mutableListOf() }
-    private val started = SystemClock.elapsedRealtime()
+    private val logged: List<MutableList<LoggedSet>> = items.indices.map { from?.logged?.get(it).orEmpty().toMutableList() }
+    private val skipped = from?.skipped.orEmpty().toMutableSet()
+    /** On the [elapsed] clock, moved back by the time already spent before a restart. */
+    private val started = elapsed() - (from?.activeMs ?: 0L)
+
+    init {
+        // A rest carries on where the clock really is; one that ran out while the app was gone is over.
+        if (from != null && phase == Phase.REST) {
+            val left = (from.restEndsAt - wall()).coerceAtMost(from.restTotal * 1000L)
+            if (left > 0) restEnd = elapsed() + left else phase = Phase.WORK
+        }
+    }
+
+    fun draft() = SessionDraft(
+        plan, items.toList(), phase, index, logged.map { it.toList() }, skipped.toSet(), warmIndex,
+        restEndsAt = if (phase == Phase.REST) wall() + restEnd - elapsed() else 0L, restTotal = restTotal,
+        activeMs = elapsed() - started, savedAt = wall(),
+    )
+
+    private fun changed() = onChange(draft())
 
     val step: Step get() = steps[index.coerceAtMost(steps.lastIndex)]
     val item: Planned get() = items[step.item]
@@ -66,42 +124,52 @@ class SessionRun(val plan: SessionPlan, private val catalog: Catalog, val profil
     /** Exercises in the order they first appear. */
     val order: List<Int> = steps.map { it.item }.distinct()
     val exerciseNumber: Int get() = order.indexOf(step.item) + 1
-    private val skipped = mutableSetOf<Int>()
+    fun isSkipped(item: Int): Boolean = item in skipped
 
-    fun warmupDone() { phase = Phase.WORK }
+    fun warmupDone() { phase = Phase.WORK; changed() }
 
-    /** Finish (or skip) the warm-up move on screen and show the next; after the last, the workout. */
-    fun warmNext(done: Boolean) {
-        warmup.getOrNull(warmIndex)?.let { if (done && it !in warmDone) warmDone += it }
+    /** Show the next warm-up move; after the last, the workout. */
+    fun warmNext() {
         if (warmIndex >= warmup.lastIndex) phase = Phase.WORK else warmIndex++
+        changed()
     }
 
     /** Log the current set, then rest (or finish). */
     fun log(result: SetResult) {
-        logged[step.item] += result
+        logged[step.item] += LoggedSet(item.exerciseId, result)
         val rest = restAfter(step)
-        if (!moveOn()) { phase = Phase.DONE; return }
-        if (rest <= 0) { phase = Phase.WORK; return }
-        restTotal = rest
-        restEnd = SystemClock.elapsedRealtime() + rest * 1000L
-        phase = Phase.REST
+        when {
+            !moveOn() -> phase = Phase.DONE
+            rest <= 0 -> phase = Phase.WORK
+            else -> {
+                restTotal = rest
+                restEnd = elapsed() + rest * 1000L
+                phase = Phase.REST
+            }
+        }
+        changed()
     }
 
-    fun addRest(sec: Int) { restEnd += sec * 1000L; restTotal += sec }
-    fun endRest() { phase = Phase.WORK }
+    fun addRest(sec: Int) { restEnd += sec * 1000L; restTotal += sec; changed() }
+    fun endRest() { phase = Phase.WORK; changed() }
 
-    /** Skip the rest of the current exercise (all its remaining sets). */
-    /** Replaces the exercise on screen with [exerciseId] for the rest of this session, keeping sets already logged. */
-    fun swap(exerciseId: String, targets: List<Int>) {
+    /**
+     * Replaces the exercise on screen with [exerciseId] for the rest of this session. Sets already logged stay with the
+     * exercise they were done on. Returns what puts the old one back.
+     */
+    fun swap(exerciseId: String, targets: List<Int>): () -> Unit {
         val i = step.item
         val old = items[i]
-        if (i !in swapped) swapped[i] = old.exerciseId
         items[i] = old.copy(exerciseId = exerciseId, metric = catalog.ex(exerciseId).metric, targets = targets.ifEmpty { old.targets }, easierId = null)
+        changed()
+        return { items[i] = old; changed() }
     }
 
+    /** Skip the rest of the current exercise (all its remaining sets). */
     fun skipExercise() {
         skipped += step.item
         phase = if (moveOn()) Phase.WORK else Phase.DONE
+        changed()
     }
 
     /** Next step that is not skipped; false when there is none. */
@@ -113,13 +181,11 @@ class SessionRun(val plan: SessionPlan, private val catalog: Catalog, val profil
         return true
     }
 
-    fun endEarly() { phase = Phase.DONE }
+    fun endEarly() { phase = Phase.DONE; changed() }
 
-    fun minutes(): Int = ((SystemClock.elapsedRealtime() - started) / 60_000L).toInt().coerceAtLeast(1)
+    fun minutes(): Int = ((elapsed() - started) / 60_000L).toInt().coerceAtLeast(1)
 
-    fun results(): List<ExerciseResult> = items.mapIndexedNotNull { i, p ->
-        if (logged[i].isEmpty()) null else ExerciseResult(p.slot, p.exerciseId, logged[i].toList())
-    }
+    fun results(): List<ExerciseResult> = draft().results()
 
     /** Seconds of rest after [s]: short between superset partners, the exercise's rest otherwise. */
     private fun restAfter(s: Step): Int {
@@ -154,7 +220,7 @@ class SessionRun(val plan: SessionPlan, private val catalog: Catalog, val profil
             return out
         }
 
-        /** What the big number means, in mono caps. */
+        /** What the big number counts. */
         fun unit(e: Exercise): String = when (e.metric) {
             Metric.REPS -> "reps"
             Metric.REPS_PER_SIDE -> "reps / side"

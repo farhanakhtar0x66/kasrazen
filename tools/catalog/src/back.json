@@ -215,7 +215,12 @@
      "r16",
      {
       "sheet": "Angled Bridge",
-      "lv": 4.0
+      "lv": 4.0,
+      "cues": [
+       "Hands on a bed or bench, feet on the floor",
+       "Push up until the arms are straight",
+       "Breathe; ease into it"
+      ]
      }
     ],
     [

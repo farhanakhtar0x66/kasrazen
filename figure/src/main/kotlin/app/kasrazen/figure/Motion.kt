@@ -21,9 +21,14 @@ private fun ease(e: Ease, t: Float): Float = when (e) {
  */
 data class Key(val pose: Pose, val hold: Float = 0f, val move: Float = 1f, val say: String = "", val ease: Ease = Ease.IN_OUT)
 
+/** Small things that move with the body: held, worn or slid on. */
+enum class Kit { WHEEL, TOWEL, BOARD, ROPE, PLATE, FEET_WEIGHT, BACK_PLATE, HAND_TOWELS, FOOT_TOWELS, FOOT_RINGS, FINGERTIPS, TWO_FINGERS, DIAMOND }
+
 /** Things in the scene. */
 sealed interface Prop {
     data object Floor : Prop
+    /** A band held between the hands during a shoulder pass-through. */
+    data object Band : Prop
     /** A wall facing the figure: the plane x = [x]. */
     data class Wall(val x: Float) : Prop
     /** A bar along z at height [y], [x] forward. */
@@ -33,7 +38,15 @@ sealed interface Prop {
     /** Rings hanging from [top] down to [y] at x, ±[halfGap]. */
     data class Rings(val y: Float, val x: Float = 0f, val halfGap: Float = 0.24f, val top: Float = 2.6f) : Prop
     /** A block (box, bench, chair seat, table): from x0..x1, z0..z1, top at [y]. [legs] draws a table. */
-    data class Block(val x0: Float, val x1: Float, val y: Float, val z0: Float = -0.3f, val z1: Float = 0.3f, val legs: Boolean = false) : Prop
+    data class Block(val x0: Float, val x1: Float, val y: Float, val z0: Float = -0.3f, val z1: Float = 0.3f, val legs: Boolean = false) : Prop {
+        /** How much farther out this stands for a body [hipWidth] wide, when it is one of a pair the body passes between. */
+        fun aside(hipWidth: Float) = when {
+            z0 > .05f -> maxOf(0f, hipWidth + .06f - z0)
+            z1 < -.05f -> -maxOf(0f, hipWidth + .06f + z1)
+            else -> 0f
+        }
+        fun fitted(hipWidth: Float) = aside(hipWidth).let { if (it == 0f) this else copy(z0 = z0 + it, z1 = z1 + it) }
+    }
     /** Water surface at [y]. */
     data class Water(val y: Float) : Prop
     /** A hanging bag at [x]. */
@@ -44,8 +57,21 @@ sealed interface Prop {
     data class Door(val x: Float, val y: Float) : Prop
     /** A towel, band or rope from a fixed point [from] to each hand. */
     data class Strap(val from: V) : Prop
-    /** A vertical pole at [x] (human flag). */
-    data class Pole(val x: Float) : Prop
+    /** Whatever moves with the body. List what the hands hold before the floor: they take the first of two equals. */
+    data class Gear(val kit: Kit) : Prop
+    /** Towels hung over a bar at [y] for the hands to hold: both, or only the one on [side]. */
+    data class Towels(val y: Float, val side: Int = 0) : Prop
+    /** Ground rising ahead by [grade] for each metre, from the floor at x = [FOOT]. */
+    data class Slope(val grade: Float) : Prop {
+        fun at(x: Float) = maxOf(0f, (x - FOOT) * grade)
+        companion object { const val FOOT = -1.1f }
+    }
+    /** A marker cone to step or jump over. */
+    data class Cone(val x: Float, val z: Float = 0f, val h: Float = 0.18f) : Prop
+    /** A band from [from] round the waist. */
+    data class Tether(val from: V) : Prop
+    /** A vertical pole at [x] (human flag), or a hanging [rope]. */
+    data class Pole(val x: Float, val rope: Boolean = false, val z: Float = 0f) : Prop
 }
 
 /**
@@ -195,7 +221,7 @@ class Motion(
                 elbowPole = lerp(a.elbowPole, b.elbowPole, t), kneePole = lerp(a.kneePole, b.kneePole, t),
                 elbowPoleL = if (a.elbowPoleL != null || b.elbowPoleL != null) lerp(a.elbowPoleL ?: a.elbowPole, b.elbowPoleL ?: b.elbowPole, t) else null,
                 kneePoleL = if (a.kneePoleL != null || b.kneePoleL != null) lerp(a.kneePoleL ?: a.kneePole, b.kneePoleL ?: b.kneePole, t) else null,
-                fists = if (t < 0.5f) a.fists else b.fists,
+                fists = if (t < 0.5f) a.fists else b.fists, underhand = if (t < 0.5f) a.underhand else b.underhand, turnout = lerp(a.turnout, b.turnout, t), grasp = if (t < 0.5f) a.grasp else b.grasp,
                 orient = Quat.slerp(Quat.of(a.frame), Quat.of(b.frame), t).frame(),
             )
             val fa = a.frame; val fb = b.frame; val f = base.frame
@@ -255,7 +281,7 @@ class Motion(
         /** Left and right swapped (for one-sided moves done on both sides). */
         fun mirror(p: Pose) = p.copy(
             orient = p.orient?.let { Frame(it.f.mirrorZ(), it.u.mirrorZ(), -it.r.mirrorZ()) },
-            pelvis = p.pelvis.mirrorZ(), roll = -p.roll, yaw = -p.yaw,
+            pelvis = p.pelvis.mirrorZ(), roll = -p.roll, yaw = -p.yaw, grasp = -p.grasp,
             handL = p.handR.mirrorZ(), handR = p.handL.mirrorZ(), footL = p.footR.mirrorZ(), footR = p.footL.mirrorZ(),
             toeL = p.toeR?.mirrorZ(), toeR = p.toeL?.mirrorZ(),
             elbowPoleL = if (p.elbowPoleL != null) p.elbowPole else null, elbowPole = p.elbowPoleL ?: p.elbowPole,

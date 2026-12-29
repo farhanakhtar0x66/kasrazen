@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
@@ -51,6 +54,7 @@ import app.kasrazen.ui.theme.Kz
 
 /** The app's icons: Material Symbols (rounded), one stroke family everywhere. */
 enum class Ico(val vector: ImageVector) {
+    INFO(Icons.Rounded.Info), BACK(Icons.AutoMirrored.Rounded.ArrowBack), CHEVRON(Icons.AutoMirrored.Rounded.KeyboardArrowRight),
     CLOSE(Icons.Rounded.Close), SKIP(Icons.Rounded.SkipNext), SKIP_ALL(Icons.Rounded.FastForward), CHECK(Icons.Rounded.Check),
     PLAY(Icons.Rounded.PlayArrow), STOP(Icons.Rounded.Stop), PLUS(Icons.Rounded.Add), VIDEO(Icons.Rounded.Videocam),
     FIGURE(Icons.AutoMirrored.Rounded.DirectionsRun), SUN(Icons.Rounded.LightMode), MOON(Icons.Rounded.DarkMode),

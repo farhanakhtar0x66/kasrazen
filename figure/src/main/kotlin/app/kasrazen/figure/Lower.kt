@@ -15,6 +15,7 @@ import app.kasrazen.figure.B.legs
 import app.kasrazen.figure.B.legsDir
 import app.kasrazen.figure.B.legsLocal
 import app.kasrazen.figure.B.line
+import app.kasrazen.figure.B.pole
 import app.kasrazen.figure.B.rep
 import app.kasrazen.figure.B.shift
 import app.kasrazen.figure.B.shoulderMid
@@ -35,26 +36,29 @@ internal object Lower {
 
     // ------------------------------------------------------------------ squats
 
-    enum class Squat { ASSISTED, PARALLEL, FULL, HINDU, PAUSED, TEMPO, JUMP, TUCK_JUMP, WALL_SIT, SISSY }
+    enum class Squat { ASSISTED, PARALLEL, FULL, HINDU, PAUSED, TEMPO, JUMP, TUCK_JUMP, WALL_SIT, ONE_LEG_WALL_SIT, AIR_SIT, SISSY }
 
     fun squat(kind: Squat): Motion {
+        val onWall = kind == Squat.WALL_SIT || kind == Squat.ONE_LEG_WALL_SIT
         val w = 0.17f
         val top = stand(w).copy(kneePole = v(1, 0, 0.35)).let { if (kind == Squat.HINDU) it.armsLocal(v(0.3, -1, 0.15)) else it }
-        val depth = when (kind) { Squat.PARALLEL, Squat.WALL_SIT -> 0.56f; Squat.ASSISTED -> 0.5f; else -> 0.4f }
-        val lean = when (kind) { Squat.PARALLEL -> 35f; Squat.WALL_SIT -> 0f; Squat.ASSISTED -> 20f; else -> 42f }
-        val back = if (kind == Squat.WALL_SIT) -0.3f else -0.24f
-        var bottom = bent(v(back, depth), lean).copy(kneePole = v(1, 0, 0.35)).feetAt(if (kind == Squat.WALL_SIT) 0.22f else 0f, Dims.ANKLE_H, w)
+        val depth = when (kind) { Squat.PARALLEL, Squat.AIR_SIT, Squat.WALL_SIT, Squat.ONE_LEG_WALL_SIT -> 0.56f; Squat.ASSISTED -> 0.5f; else -> 0.4f }
+        val lean = when (kind) { Squat.PARALLEL, Squat.AIR_SIT -> 35f; Squat.WALL_SIT, Squat.ONE_LEG_WALL_SIT -> 0f; Squat.ASSISTED -> 20f; else -> 42f }
+        val back = if (onWall) -0.3f else -0.24f
+        var bottom = bent(v(back, depth), lean).copy(kneePole = v(1, 0, 0.35)).feetAt(if (onWall) 0.22f else 0f, Dims.ANKLE_H, w)
         bottom = when (kind) {
             Squat.ASSISTED -> bottom.handsAt(0.55f, 0.95f, 0.18f).copy(elbowPole = v(0, -1, 0.3))
             Squat.WALL_SIT -> bottom.handsAt(0.1f, 0.62f, 0.2f)
+            Squat.ONE_LEG_WALL_SIT -> bottom.legs { s -> if (s < 0) legAlong(s, v(1, -0.12, sideZ(s) * 0.08f)) else foot(s) }.arms { s -> hip(s) + v(0.12, 0.10, sideZ(s) * 0.16f) }
             else -> bottom.armsDir(v(1, 0.1))
         }
         val props = mutableListOf<Prop>(Prop.Floor)
         if (kind == Squat.ASSISTED) props += Prop.Pole(0.62f)
-        if (kind == Squat.WALL_SIT) props += Prop.Wall(-0.42f)
+        if (onWall) props += Prop.Wall(-0.42f)
         val assisted = if (kind == Squat.ASSISTED) top.handsAt(0.55f, 0.95f, 0.18f).copy(elbowPole = v(0, -1, 0.3)) else top
         val keys = when (kind) {
-            Squat.WALL_SIT -> hold(bottom, "Thighs level, back flat on the wall. Hold.")
+            Squat.WALL_SIT, Squat.ONE_LEG_WALL_SIT -> hold(bottom, "Thighs level, back flat on the wall. Hold.")
+            Squat.AIR_SIT -> hold(bottom, "Thighs level, arms forward. Hold.")
             Squat.PAUSED -> listOf(key(top, "Sit down, 2 s", 0.4f, 2f), key(bottom, "Pause 2 s, stay tight", 2f, 0.01f), key(bottom.up(0.005f), "Stand up, 1 s", 0f, 1f))
             Squat.TEMPO -> rep(top, bottom, "Sit down slowly, 4 s", "Stand up, 1 s", 4f, 1f)
             Squat.JUMP, Squat.TUCK_JUMP -> {
@@ -76,6 +80,8 @@ internal object Lower {
             when (kind) {
                 Squat.ASSISTED -> add("Hold a door frame or post in front of you for balance.")
                 Squat.WALL_SIT -> { add("Back flat against a wall. Slide down until your thighs are level with the floor."); add("Knees over your ankles. Hold.") }
+                Squat.ONE_LEG_WALL_SIT -> { add("Back flat against a wall. Slide down until your thighs are level with the floor."); add("Lift one foot and straighten that leg in front of you. Hold, then switch.") }
+                Squat.AIR_SIT -> { add("Sit back as if onto a chair until your thighs are level with the floor."); add("Reach your arms forward for balance and hold.") }
                 Squat.SISSY -> { add("Hold something for balance and rise onto your toes."); add("Lean back and push your knees forward, keeping a straight line from knees to head."); add("Go as low as you can control, then come back up.") }
                 else -> {
                     add(if (kind == Squat.PARALLEL) "Sit your hips back and down until your thighs are level with the floor." else "Sit your hips back and down as low as you can while your heels stay flat.")
@@ -86,7 +92,7 @@ internal object Lower {
                 }
             }
         }
-        return Motion(keys, props, steps, view = if (kind == Squat.WALL_SIT) -55f else -32f)
+        return Motion(keys, props, steps, view = if (onWall) -55f else -32f, alternate = kind == Squat.ONE_LEG_WALL_SIT)
     }
 
     enum class OneLeg { PISTOL, PARTIAL_PISTOL, ASSISTED_PISTOL, SHRIMP, STEP_DOWN, COSSACK, ASSISTED_COSSACK, LATERAL_LUNGE, ONE_LEG_PRESS }
@@ -109,16 +115,15 @@ internal object Lower {
             }
             OneLeg.SHRIMP -> {
                 val top = stand().copy(kneePole = v(1, 0, 0.12)).legs { s -> if (s < 0) hip(s) + v(-0.4, -0.38) else foot(s) }.copy(kneePoleL = v(1, -0.2, 0.1)).armsDir(v(1, 0))
-                    .let { it.copy(handL = it.foot(-1) + v(0, 0.04, 0.05)) }
                 val bottom = bent(v(-0.15, 0.42), 45f).copy(kneePole = v(1, 0, 0.12)).legs { s -> if (s < 0) v(-0.5, 0.18, sideZ(s) * 0.1f) else v(0, Dims.ANKLE_H, sideZ(s) * 0.1f) }
                     .copy(kneePoleL = v(1, -1, 0)).armsDir(v(1, 0.1))
                 keys = rep(top, bottom, "Lower until the back knee touches, 2 s", "Stand up, 1 s")
-                steps = listOf("Stand on one leg and bend the other one behind you. Hold that foot if you can.", "Bend the standing leg and lower until the back knee touches the floor.", "Lean forward a little for balance, then drive back up.")
+                steps = listOf("Stand on one leg and bend the other one behind you, arms out in front for balance.", "Bend the standing leg and lower until the back knee touches the floor.", "Lean forward a little for balance, then drive back up.")
             }
             OneLeg.STEP_DOWN -> {
-                props += Prop.Block(-0.25f, 0.2f, 0.4f)
-                val top = stand().up(0.4f).copy(kneePole = v(1, 0, 0.1)).legs { s -> if (s < 0) v(0.3, 0.5, -0.1) else v(0.0, 0.475, 0.1) }.armsDir(v(1, 0))
-                val bottom = bent(v(-0.22, 0.86), 30f).copy(kneePole = v(1, 0, 0.1)).legs { s -> if (s < 0) v(0.32, 0.1, -0.1) else v(0.0, 0.475, 0.1) }.armsDir(v(1, 0.1))
+                props += Prop.Block(-0.42f, 0.1f, 0.3f)
+                val top = stand().shift(v(-0.06, 0.3)).copy(kneePole = v(1, 0, 0.1)).legs { s -> if (s < 0) v(0.28, 0.42, -0.1) else v(-0.06, 0.375, 0.1) }.armsDir(v(1, 0))
+                val bottom = bent(v(-0.16, 0.74), 30f).copy(kneePole = v(1, 0, 0.1)).legs { s -> if (s < 0) v(0.42, 0.1, -0.1) else v(-0.06, 0.375, 0.1) }.let { it.copy(toeL = it.footL + v(0.15, 0.07)) }.armsDir(v(1, 0.1))
                 keys = rep(top, bottom, "Lower slowly until the free heel taps, 2 s", "Stand back up, 1 s")
                 steps = listOf("Stand on a step on one leg, the other foot hanging off the front.", "Bend the standing knee and lower slowly until the free heel taps the floor.", "Keep the knee in line with your toes, then stand back up.")
             }
@@ -144,31 +149,47 @@ internal object Lower {
 
     enum class Split { SPLIT, BULGARIAN, DEFICIT, LUNGE, CURTSY, JUMPING, KICKING, STEP_UP, WALKING }
 
-    fun split(kind: Split): Motion {
+    /** [step]: how high the box of a step-up is. */
+    fun split(kind: Split, step: Float = 0.32f): Motion {
         val props = mutableListOf<Prop>(Prop.Floor)
         val front = 0.42f
         val rearY = when (kind) { Split.BULGARIAN -> 0.48f; else -> 0.1f }
         val rearX = if (kind == Split.BULGARIAN) -0.62f else -0.48f
-        if (kind == Split.BULGARIAN) props += Prop.Block(-0.95f, -0.55f, 0.45f)
+        if (kind == Split.BULGARIAN) props += Prop.Block(-0.98f, -0.585f, 0.45f)
         if (kind == Split.DEFICIT) props += Prop.Block(0.22f, 0.65f, 0.12f)
         val fy = if (kind == Split.DEFICIT) 0.195f else Dims.ANKLE_H
         val keys: List<Key>
         if (kind == Split.STEP_UP) {
-            props += Prop.Block(0.2f, 0.7f, 0.42f)
-            val a = stand().copy(kneePole = v(1, 0, 0.1)).legs { s -> if (s > 0) v(0.42, 0.495, sideZ(s) * 0.1f) else foot(s) }
-            val b = Pose(pelvis = v(0.38, 0.42 + Dims.STAND)).copy(kneePole = v(1, 0, 0.1)).legs { s -> if (s > 0) v(0.42, 0.495, sideZ(s) * 0.1f) else v(0.36, 0.7, sideZ(s) * 0.1f) }.copy(pitch = 4f)
-            keys = listOf(key(stand(), "Step one foot up", 0.3f, 0.6f), key(a, "Drive up through that heel, 1 s", 0.2f, 1f), key(b, "Step back down, 1.5 s", 0.3f, 1.5f))
+            val top = step; val on = top + Dims.ANKLE_H
+            // A higher box stands a little farther off, so the foot clears its edge.
+            val x = 0.48f + maxOf(0f, step - 0.32f) * 0.7f
+            props += Prop.Block(x - 0.21f, x + 0.29f, top)
+            fun Pose.step(lead: V, trail: V) = copy(kneePole = v(1, 0, 0.1)).legs { s -> (if (s > 0) lead else trail) + v(0, 0, sideZ(s) * 0.1f) }.arms { s -> armAlong(s, v(0.12, -1, sideZ(s) * 0.22f)) }
+            val a = stand().step(v(x, on), v(0, Dims.ANKLE_H))
+            val b = Pose(pelvis = v(x - 0.04f, top + Dims.STAND), pitch = 4f).step(v(x, on), v(x - 0.06f, on + 0.2f))
+            // The feet go up and over the edge, not through it.
+            val lift = stand().shift(v(-0.04, 0)).step(v(0.12, top + 0.17f), v(0, Dims.ANKLE_H))
+            val over = b.shift(v(-0.08, -0.06)).step(v(x, on), v(-0.02, top + 0.22f))
+            val start = stand().arms { s -> armAlong(s, v(0.12, -1, sideZ(s) * 0.22f)) }
+            keys = listOf(key(start, "Step one foot up", 0.3f, 0.45f), key(lift, "Step one foot up", 0f, 0.35f), key(a, "Drive up through that heel, 1 s", 0.2f, 0.7f),
+                key(over, "Drive up through that heel, 1 s", 0f, 0.4f), key(b, "Step back down, 1.5 s", 0.4f, 0.5f), key(over, "Step back down, 1.5 s", 0f, 0.8f),
+                key(a, "Step back down, 1.5 s", 0f, 0.45f), key(lift, "Step back down, 1.5 s", 0f, 0.45f))
             return Motion(keys, props, listOf("Stand facing a sturdy step or box.", "Put one whole foot on it and drive up through that heel until you stand tall.", "Don't push off the back foot. Step down slowly and switch legs."), view = -30f, alternate = true)
         }
         fun at(py: Float, lean: Float = 6f) = bent(v(-0.02, py), lean).copy(kneePole = v(1, 0, 0.08))
-            .legs { s -> if (s > 0) v(front, fy, sideZ(s) * 0.1f) else v(rearX, rearY, sideZ(s) * 0.1f) }
+            .legs { s -> if (s > 0) v(if (kind == Split.CURTSY) 0.26f else front, fy, sideZ(s) * 0.1f) else v(rearX, rearY, sideZ(s) * (if (kind == Split.CURTSY) -0.20f else 0.1f)) }
             .let { it.copy(toeL = it.footL + v(0.12, -0.08)) }.let { if (kind == Split.BULGARIAN) it.copy(toeL = it.footL + v(-0.15, 0.0)) else it }
-            .arms { s -> hip(s) + v(0.02, -0.02, sideZ(s) * 0.06f) }.copy(elbowPole = v(-1, 0, 0.1))
+            .arms { s -> hip(s) + v(0.02, -0.02, sideZ(s) * 0.12f) }.copy(elbowPole = v(-1, 0, 0.1))
         val top = at(if (kind == Split.BULGARIAN) 0.98f else 0.9f)
         val bottom = at(if (kind == Split.BULGARIAN) 0.6f else 0.52f, if (kind == Split.BULGARIAN) 14f else 6f)
         keys = when (kind) {
             Split.JUMPING -> listOf(key(top, "Drop down", 0.2f, 0.5f), key(bottom, "Jump and switch legs", 0.05f, 0.4f, Ease.OUT), key(Motion.mirror(top).up(0.25f), "Land softly", 0.05f, 0.4f, Ease.IN), key(Motion.mirror(bottom), "Again", 0.1f, 0.6f))
-            Split.LUNGE, Split.WALKING, Split.CURTSY, Split.KICKING -> listOf(key(stand(), "Step forward", 0.3f, 0.8f), key(bottom, "Push back up, 1 s", 0.3f, 1f), key(top, "Step back", 0.1f, 0.6f))
+            Split.KICKING -> {
+                val kick = Pose(pelvis = v(0.30, Dims.STAND - 0.02f), pitch = -6f).copy(kneePole = v(1, 0, 0.08)).legs { s -> if (s > 0) v(front - 0.06f, fy, sideZ(s) * 0.1f) else legAlong(s, v(1, -0.25)) }
+                    .arms { s -> hip(s) + v(0.02, -0.02, sideZ(s) * 0.10f) }.copy(elbowPole = v(-1, 0, 0.1))
+                listOf(key(bottom, "Drive up and kick", 0.3f, 0.9f), key(kick, "Back into the lunge", 0.2f, 1f))
+            }
+            Split.LUNGE, Split.WALKING, Split.CURTSY -> listOf(key(stand(), "Step forward", 0.3f, 0.8f), key(bottom, "Push back up, 1 s", 0.3f, 1f), key(top, "Step back", 0.1f, 0.6f))
             else -> rep(top, bottom, "Lower, 2 s", "Drive up, 1 s")
         }
         val steps = buildList {
@@ -242,9 +263,11 @@ internal object Lower {
         val sh = v(0.32, shY)
         fun pose(hipY: Float, feetX: Float = -0.52f): Pose {
             val p = torso(v(-0.12, hipY), sh, faceUp = true).copy(kneePole = v(1, 0, 0.1), elbowPole = v(-1, 0, 0.3))
-            val arms = if (bench) p.arms { s -> shoulder(s) + v(0, 0.05, sideZ(s) * 0.08f) + v(0.08, -0.3) } else p.arms { s -> v(-0.05, 0.04, sideZ(s) * 0.32f) }
+            val arms = if (bench) p.copy(elbowPole = v(-0.2, 0, 1)).arms { s -> hip(s) + frame.f * 0.14f + frame.u * 0.03f + v(0, 0, sideZ(s) * 0.05f) } else p.arms { s -> v(-0.05, 0.04, sideZ(s) * 0.32f) }
+            // Heels in low rings hang above the floor.
+            val lift = if (kind == Bridge.RING_CURL) 0.16f else 0f
             return arms.legs { s ->
-                if ((kind == Bridge.ONE_LEG || kind == Bridge.ONE_LEG_CURL) && s < 0) legAlong(s, -frame.u + v(0, 0.35)) else v(feetX, Dims.ANKLE_H, sideZ(s) * 0.12f)
+                if ((kind == Bridge.ONE_LEG || kind == Bridge.ONE_LEG_CURL) && s < 0) legAlong(s, -frame.u + v(0, 0.35)) else v(feetX, Dims.ANKLE_H + lift, sideZ(s) * 0.12f)
             }
         }
         val keys = when (kind) {
@@ -253,8 +276,8 @@ internal object Lower {
                 val tab = torso(v(-0.1, 0.5), v(0.35, 0.58), faceUp = true).copy(kneePole = v(1, 0, 0.1), elbowPole = v(-1, 0, 0)).handsAt(0.22f, FW, 0.22f).feetAt(-0.5f, Dims.ANKLE_H, 0.12f)
                 rep(low, tab, "Lift your hips, 1 s", "Lower, 2 s", 1f, 2f)
             }
-            Bridge.SLIDING_CURL, Bridge.ONE_LEG_CURL, Bridge.RING_CURL -> rep(pose(0.4f, -0.5f), pose(0.3f, -0.92f).copy(kneePole = v(1, 0, 0.1)), "Slide your heels out, 2 s", "Pull them back in, 1 s")
-            else -> rep(pose(if (bench) 0.25f else 0.13f), pose(if (bench) 0.55f else 0.36f), "Push your hips up, 1 s", "Lower, 2 s", 1f, 2f, 0.3f, 1f)
+            Bridge.SLIDING_CURL, Bridge.ONE_LEG_CURL, Bridge.RING_CURL -> props.add(Prop.Gear(if (kind == Bridge.RING_CURL) Kit.FOOT_RINGS else Kit.FOOT_TOWELS)).let { rep(pose(0.4f, -0.5f), pose(0.3f, -0.92f).copy(kneePole = v(1, 0, 0.1)), "Slide your heels out, 2 s", "Pull them back in, 1 s") }
+            else -> rep(pose(if (bench) 0.29f else 0.13f), pose(if (bench) 0.55f else 0.36f), "Push your hips up, 1 s", "Lower, 2 s", 1f, 2f, 0.3f, 1f)
         }
         val steps = when (kind) {
             Bridge.REVERSE_TABLETOP -> listOf("Sit with hands behind you, fingers forward, feet flat.", "Push your hips up until your body is flat like a table from knees to shoulders.", "Hold for a second, then lower.")
@@ -283,14 +306,15 @@ internal object Lower {
         val catch = at(75f).handsAt(0.95f, FW, 0.25f).copy(elbowPole = v(-0.3, -1, 0.6))
         val keys = if (depth >= 0.9f) listOf(key(top, "Lean forward as slowly as you can, 4 s", 0.5f, 4f), key(low, "Catch yourself with your hands", 0f, 0.6f), key(catch, "Push back up", 0.3f, 1.2f))
         else rep(top, low, "Lean forward slowly, 3 s", "Pull back up with your hamstrings, 1.5 s", 3f, 1.5f)
-        return Motion(keys, listOf(Prop.Floor),
+        // The feet are held down by a bar across the ankles.
+        return Motion(keys, listOf(Prop.Floor, Prop.Bar(0.20f, -0.40f)),
             listOf("Kneel on something soft and hook your heels under a sofa or have someone hold them.", "Keep a straight line from your knees to your head, hips pushed forward.",
                 "Lean forward as slowly as you can, fighting it with your hamstrings.", "Catch yourself with your hands when you can't hold it, and push back up."), view = -25f)
     }
 
     // ------------------------------------------------------------------ core
 
-    enum class Plank { ELBOW, HAND, HARDSTYLE, MOUNTAIN, BACK_KICK, CRAWL, SUPERMAN, BODY_SAW, ONE_ARM, ONE_ARM_LEG, REVERSE_ELBOW, BIRD_DOG, DONKEY, HYDRANT, CRAB }
+    enum class Plank { ELBOW, HAND, HARDSTYLE, MOUNTAIN, BACK_KICK, CRAWL, SUPERMAN, BODY_SAW, ONE_ARM, ONE_ARM_LEG, REVERSE_ELBOW, BIRD_DOG, DONKEY, HYDRANT, STRAIGHT_HYDRANT, CRAB }
 
     fun plank(kind: Plank): Motion {
         val elbow = kind in setOf(Plank.ELBOW, Plank.HARDSTYLE, Plank.BODY_SAW, Plank.CRAWL)
@@ -306,8 +330,11 @@ internal object Lower {
         val steps: MutableList<String> = mutableListOf()
         when (kind) {
             Plank.MOUNTAIN -> {
-                val a = base.legs { s -> if (s > 0) hip(s) + v(0.48, -0.25) else foot(s) }.copy(kneePole = v(1, 0, 0.1))
-                keys = listOf(key(a, "Drive one knee in", 0.05f, 0.4f), key(Motion.mirror(a), "Switch", 0.05f, 0.4f))
+                // One leg is back before the other comes in, so fuller legs never meet on the way.
+                val back = base.handsAt(base.handR.x, FW, 0.31f).straightLegs(0.06f).copy(kneePole = v(1, 0, 0.1))
+                // The knee drives to the chest. The foot stays under the hips.
+                val a = back.legs { s -> if (s > 0) hip(s) + v(0.0, -0.30, sideZ(s) * 0.03f) else foot(s) }.copy(kneePole = v(0.5, 1, 0.06), kneePoleL = v(1, 0, 0.1))
+                keys = listOf(key(a, "Drive one knee in", 0.05f, 0.25f), key(back, "Switch", 0f, 0.25f), key(Motion.mirror(a), "Drive the other knee in", 0.05f, 0.25f), key(back, "Switch", 0f, 0.25f))
                 steps += "Start at the top of a push-up."; steps += "Drive one knee toward your chest, then switch legs quickly, like running."; steps += "Keep your hips level and your shoulders over your hands."
             }
             Plank.BACK_KICK, Plank.SUPERMAN, Plank.ONE_ARM_LEG -> {
@@ -332,7 +359,7 @@ internal object Lower {
                 steps += if (kind == Plank.CRAB) "Sit, hands behind you, feet flat, and lift your hips. Walk on hands and feet like a crab." else "Lie face up on your forearms and heels."
                 steps += "Lift your hips until your body is straight. Squeeze your bum and hold."
             }
-            Plank.BIRD_DOG, Plank.DONKEY, Plank.HYDRANT -> {
+            Plank.BIRD_DOG, Plank.DONKEY, Plank.HYDRANT, Plank.STRAIGHT_HYDRANT -> {
                 val pelvis = v(-0.25, 0.58)
                 val p = torso(pelvis, pelvis + v(TO_SH, 0.02)).copy(kneePole = v(1, 0, 0.1), elbowPole = v(-1, 0, 0.2)).let { q -> q.handsAt(q.shoulderMid().x, FW, 0.18f) }
                     .legs { s -> hip(s) + v(-0.4, -0.5) }.copy(kneePole = v(0, -1, 0))
@@ -340,6 +367,7 @@ internal object Lower {
                     Plank.BIRD_DOG -> p.copy(handL = p.armAlong(-1, v(1, 0.05))).legs { s -> if (s > 0) legAlong(s, v(-1, 0.03)) else foot(s) }
                     // Thigh back level with the body, shin straight up, sole to the ceiling: the knee bends down-back.
                     Plank.DONKEY -> p.legs { s -> if (s > 0) hip(s) + v(-0.42, 0.40) else foot(s) }.copy(kneePole = v(1, -0.5, 0), kneePoleL = v(0, -1, 0))
+                    Plank.STRAIGHT_HYDRANT -> p.legs { s -> if (s > 0) legAlong(s, v(-0.35, -0.05, sideZ(s) * 1f)) else foot(s) }
                     else -> p.legs { s -> if (s > 0) hip(s) + v(-0.4, -0.05, sideZ(s) * 0.4f) else foot(s) }.copy(kneePole = v(0, -1, 1))
                 }
                 keys = rep(p, moved, "Reach out, 1 s", "Back in, 1 s", 1f, 1f, 0.3f, 1f)
@@ -347,6 +375,7 @@ internal object Lower {
                 steps += when (kind) {
                     Plank.BIRD_DOG -> "Reach one arm forward and the opposite leg back until both are level. Don't let your hips tip."
                     Plank.DONKEY -> "Keep the knee bent and push one foot up toward the ceiling."
+                    Plank.STRAIGHT_HYDRANT -> "Straighten one leg out to the side, level with your hips."
                     else -> "Keep the knee bent and lift it out to the side."
                 }
                 steps += "Bring it back and switch sides."
@@ -359,7 +388,7 @@ internal object Lower {
                 steps += if (kind == Plank.HARDSTYLE) "Squeeze your bum, thighs and fists, and pull your elbows toward your toes without moving them." else "Brace your stomach like you're about to be poked, and breathe."
             }
         }
-        return Motion(keys, props, steps, view = -28f, alternate = kind == Plank.BACK_KICK || kind == Plank.SUPERMAN || kind == Plank.ONE_ARM || kind == Plank.ONE_ARM_LEG)
+        return Motion(keys, if (kind == Plank.BODY_SAW) props + Prop.Gear(Kit.FOOT_TOWELS) else props, steps, view = -28f, alternate = kind == Plank.BACK_KICK || kind == Plank.SUPERMAN || kind == Plank.ONE_ARM || kind == Plank.ONE_ARM_LEG)
     }
 
     enum class SidePlank { PLAIN, LEG_RAISE, STAR, COPENHAGEN, SIDE_HYPER }
@@ -369,13 +398,13 @@ internal object Lower {
         val star = kind == SidePlank.STAR
         fun body(hipUp: Float): Pose {
             val base = Pose(pelvis = v(-0.1, hipUp), yaw = -90f, roll = -(90f - (if (star) 24f else 20f)))
-            val p = base.copy(elbowPole = v(0, -1, -0.3))
+            val p = base.copy(elbowPole = v(-0.4, 0, 1))
             val sh = p.shoulder(-1)
             val support = if (star) v(sh.x, FW, sh.z) else v(sh.x, 0.045, sh.z + 0.25f)
-            val top = if (star) p.armAlong(1, V.Y) else p.local(v(0.05, 0.1, 0.15))
+            val top = if (star) p.armAlong(1, V.Y) else p.local(v(0.03, 0.03, 0.27))
             val legs = when (kind) {
-                SidePlank.COPENHAGEN -> p.legs { s -> if (s > 0) legAlong(s, -frame.u) else hip(s) + v(-0.3, -0.3, 0) }
-                else -> p.legs { s -> legAlong(s, -frame.u + frame.r * (0.02f * s)) }
+                SidePlank.COPENHAGEN -> p.legs { s -> if (s > 0) v(-0.95, 0.51, 0) else hip(s) + v(-0.3, -0.24, 0.1) }.copy(kneePoleL = v(1, 0, 0))
+                else -> p.legs { s -> legAlong(s, -frame.u + frame.r * (0.09f * s)) }
             }
             return legs.copy(handL = support, handR = top, elbowPoleL = v(0.2, -1, 0))
         }
@@ -396,13 +425,13 @@ internal object Lower {
     fun crunch(kind: Crunch): Motion {
         val flat = Pose(pelvis = v(0, 0.12), pitch = -90f, yaw = 180f, kneePole = v(1, 0, 0.12), elbowPole = v(0, 0.2, 1))
         fun bentLegs(p: Pose) = p.legs { s -> v(-0.48, Dims.ANKLE_H, sideZ(s) * 0.12f) }
-        fun handsHead(p: Pose) = p.arms { s -> local(v(-0.02, Dims.TORSO + 0.22f, 0.13f * s)) }
+        fun handsHead(p: Pose) = p.arms { s -> local(v(-0.02, Dims.TORSO + 0.21f, 0.165f * s)) }
         val keys: List<Key>
         val steps: List<String>
         when (kind) {
             Crunch.REVERSE -> {
                 val a = flat.legs { s -> hip(s) + v(0.15, 0.4) }.copy(kneePole = v(1, 0, 0.1)).arms { s -> v(0.0, 0.04, sideZ(s) * 0.3f) }
-                val b = a.copy(pitch = -70f).legs { s -> hip(s) + v(0.45, 0.35) }
+                val b = a.copy(pitch = -70f).legs { s -> hip(s) + v(0.33, 0.50) }
                 keys = rep(a, b, "Curl your hips up, 1 s", "Lower slowly, 2 s", 1f, 2f)
                 steps = listOf("Lie on your back with knees bent up over your hips.", "Curl your hips off the floor, bringing your knees toward your chest.", "Lower slowly without letting your feet drop.")
             }
@@ -410,7 +439,7 @@ internal object Lower {
                 val a = flat.legs { s -> legAlong(s, -frame.u) }.armsLocal(v(0, 1, 0.1))
                 val b = torso(v(0, 0.1), v(-0.25, 0.48), faceUp = false).copy(pitch = -30f, yaw = 180f, arch = -0.5f).let { p ->
                     if (kind == Crunch.V_UP) p.legs { s -> legAlong(s, v(0.65, 0.7)) }.armsDir(v(0.85, 0.5)) else p.legs { s -> hip(s) + v(0.0, 0.3) + v(0.2, 0) }.armsDir(v(0.9, -0.2))
-                }.let { torso(v(0, 0.1), v(0.32, 0.38), faceUp = true).copy(arch = -0.5f).let { q -> if (kind == Crunch.V_UP) q.legsDir(v(-0.7, 0.75)).armsDir(v(-0.75, 0.55)) else q.legs { s -> hip(s) + v(-0.15, 0.32) }.copy(kneePole = v(1, 0.4, 0.1)).armsDir(v(-0.9, 0.1)) } }
+                }.let { torso(v(0, 0.1), v(0.32, 0.38), faceUp = true).copy(arch = -0.5f).let { q -> if (kind == Crunch.V_UP) q.legsDir(v(-0.7, 0.75)).armsDir(v(-0.75, 0.55)) else q.legs { s -> hip(s) + v(-0.36, 0.20) }.copy(kneePole = v(1, 0.4, 0)).arms { s -> armAlong(s, v(-0.9, 0.05, sideZ(s) * 0.3f)) } } }
                 keys = rep(a, b, "Fold up, 1 s", "Lower slowly, 2 s", 1f, 2f)
                 steps = listOf("Lie flat with arms overhead and legs straight.", if (kind == Crunch.V_UP) "Lift your arms and straight legs together and touch your toes at the top." else "Sit up and pull your knees in to meet your chest.", "Lower slowly back to flat without slamming down.")
             }
@@ -438,7 +467,7 @@ internal object Lower {
                 val flat = Pose(pelvis = v(0, 0.13), pitch = 90f).copy(elbowPole = v(-1, 0, 0.3)).straightLegs().armsLocal(v(0, 1, 0.12))
                 val up = Pose(pelvis = v(0, 0.12), pitch = 76f, arch = 0.8f, nod = -10f).copy(elbowPole = v(-1, 0, 0.3))
                     .legs { s -> if (kind == Hollow.BACK_LEG && s < 0) legAlong(s, v(-1, 0)) else legAlong(s, v(-1, 0.22)) }
-                    .let { if (kind == Hollow.LOCUST || kind == Hollow.BACK_LEG) it.arms { s -> hip(s) + v(0.15, 0.08, 0) } else it.armsLocal(v(0, 1, 0.12)) }
+                    .let { if (kind == Hollow.LOCUST || kind == Hollow.BACK_LEG) it.arms { s -> hip(s) + v(0.05, 0.08, sideZ(s) * 0.2f) } else it.armsLocal(v(0, 1, 0.12)) }
                 keys = if (kind == Hollow.ARCH) hold(up) else rep(flat, up, "Lift, 1 s", "Lower, 2 s", 1f, 2f, 0.3f, 1.2f)
                 steps = listOf("Lie face down with your arms " + if (kind == Hollow.LOCUST) "by your sides." else "stretched out in front.",
                     if (kind == Hollow.BACK_LEG) "Lift one straight leg off the floor, then the other." else "Lift your chest, arms and legs off the floor at the same time.",
@@ -459,7 +488,8 @@ internal object Lower {
                     }
                     Hollow.WIPER -> {
                         val up = Pose(pelvis = v(0, 0.12), pitch = -90f, yaw = 180f).legsDir(v(0, 1)).arms { s -> v(0.15, 0.04, sideZ(s) * 0.7f) }
-                        val side = up.copy(roll = 0f).legs { s -> legAlong(s, v(0, 0.35, 1)) }
+                        // The hips turn with the legs, so one leg lies over the other.
+                        val side = up.copy(roll = 22f).legs { s -> legAlong(s, v(0, if (hip(s).z > 0) 0.24 else 0.52, 1)) }
                         listOf(key(up, "Lower to one side, 2 s", 0.3f, 2f), key(side, "Back up", 0.3f, 1.2f), key(up, "Other side", 0.3f, 2f), key(Motion.mirror(side), "Back up", 0.3f, 1.2f))
                     }
                     else -> hold(legs)
@@ -481,11 +511,19 @@ internal object Lower {
     fun rollout(kind: Rollout): Motion {
         val knees = kind == Rollout.KNEE_TOWEL || kind == Rollout.KNEE_WHEEL
         val hy = if (kind == Rollout.RINGS) 0.55f else 0.1f
-        val start = if (knees) torso(v(-0.35, 0.56), v(0.0, 0.85)).copy(elbowPole = v(-1, 0, 0.1)).kneel(0.1f).handsAt(0.3f, hy, 0.12f)
-            else torso(v(-0.4, 0.82), v(0.05, 0.72)).copy(elbowPole = v(-1, 0, 0.1)).feetAt(-1.05f, Dims.ANKLE_H, 0.12f).handsAt(0.3f, hy, 0.12f)
-        val out = if (knees) line(-0.42f, 0.06f, 0.3f, pivot = Dims.THIGH + Dims.HIP_DROP).kneel(0.1f).copy(arch = -0.2f, elbowPole = v(-1, 0, 0.1)).let { it.handsAt(it.shoulderMid().x + 0.5f, hy, 0.12f) }
-            else line(-1.05f, 0.1f, 0.3f + hy * 0.4f).straightLegs().copy(arch = -0.2f, elbowPole = v(-1, 0, 0.1)).let { it.handsAt(it.shoulderMid().x + 0.52f, hy, 0.12f) }
-        val props = if (kind == Rollout.RINGS) listOf(Prop.Floor, Prop.Rings(hy, 0.6f, 0.12f)) else listOf(Prop.Floor)
+        // Hands on the floor under the shoulders to begin with: knees or feet stay where they are throughout.
+        val start = when {
+            kind == Rollout.RINGS -> torso(v(-0.4, 0.82), v(0.05, 0.72)).copy(elbowPole = v(-1, 0, 0.1)).feetAt(-1.05f, Dims.ANKLE_H, 0.12f).handsAt(0.3f, hy, 0.17f)
+            knees -> torso(v(-0.42, 0.55), v(0.03, 0.60)).copy(elbowPole = v(-1, 0, 0.1)).legs { s -> v(-0.84, 0.10, sideZ(s) * 0.1f) }.let { it.copy(kneePole = it.pole(0.3f, -1f, 0f)) }.handsAt(0.22f, hy, 0.17f)
+            else -> torso(v(-0.62, 0.80), v(-0.24, 0.56)).copy(elbowPole = v(-1, 0, 0.1), kneePole = v(1, 0, 0.1)).feetAt(-1.05f, Dims.ANKLE_H, 0.12f).handsAt(0.02f, hy, 0.17f)
+        }
+        val out = if (knees) line(-0.42f, 0.06f, 0.3f, pivot = Dims.THIGH + Dims.HIP_DROP).kneel(0.1f).copy(arch = -0.2f, elbowPole = v(-1, 0, 0.1)).let { it.handsAt(it.shoulderMid().x + 0.5f, hy, 0.17f) }
+            else line(-1.05f, 0.1f, 0.3f + hy * 0.4f).straightLegs().copy(arch = -0.2f, elbowPole = v(-1, 0, 0.1)).let { it.handsAt(it.shoulderMid().x + 0.52f, hy, 0.17f) }
+        val props = when (kind) {
+            Rollout.RINGS -> listOf(Prop.Floor, Prop.Rings(hy, 0.6f, 0.12f))
+            Rollout.KNEE_TOWEL, Rollout.STANDING -> listOf(Prop.Floor, Prop.Gear(Kit.HAND_TOWELS))
+            else -> listOf(Prop.Gear(Kit.WHEEL), Prop.Floor)
+        }
         return Motion(rep(start, out, "Roll out slowly, 2 s", "Pull back in, 1.5 s", 2f, 1.5f), props,
             listOf(if (knees) "Kneel with your hands on the wheel or a towel on a smooth floor, under your shoulders." else "Start standing or in a pike, hands on the wheel.",
                 "Tuck your bum under and brace your stomach so your back stays rounded, not sagging.",
@@ -495,31 +533,38 @@ internal object Lower {
     enum class Flag { TUCK_NEG, ADV_TUCK, STRADDLE, FULL, PRESS, ONE_ARM }
 
     fun dragonFlag(kind: Flag): Motion {
-        val props = listOf(Prop.Floor, Prop.Block(-0.9f, 0.38f, 0.42f, -0.25f, 0.25f))
-        val sh = v(0.42, 0.53)
+        val props = listOf(Prop.Floor, Prop.Block(-0.9f, 0.95f, 0.42f, -0.3f, 0.3f))
+        val sh = v(0.42, 0.56)
         fun at(deg: Float): Pose {
             val u = v(-cos(rad(deg)), sin(rad(deg)))
-            val p = torso(sh + u * TO_SH, sh, faceUp = true).copy(elbowPole = v(1, 0, 0.6)).arms { s -> v(0.36, 0.47, sideZ(s) * 0.14f) }
+            // The head stays down on the bench as the body lifts, hands holding on beside it.
+            val p = torso(sh + u * TO_SH, sh, faceUp = true).let { it.copy(nod = deg * 1.1f, elbowPole = it.pole(0.1f, 1.3f, 0.6f)) }.arms { s -> v(0.70, 0.505, sideZ(s) * 0.24f) }
             return when (kind) {
-                Flag.TUCK_NEG -> p.legs { s -> hip(s) - frame.u * 0.05f + frame.f * 0.3f }.copy(kneePole = v(0, 1, 0.1))
+                Flag.TUCK_NEG -> p.legs { s -> hip(s) - frame.u * 0.08f + frame.f * 0.42f }.copy(kneePole = v(0, 1, 0))
                 Flag.ADV_TUCK -> p.legs { s -> hip(s) - frame.u * 0.35f + frame.f * 0.2f }.copy(kneePole = v(-0.5, -0.5, 0.1))
                 Flag.STRADDLE -> p.legs { s -> legAlong(s, -frame.u + frame.r * (0.5f * s)) }
                 else -> p.legs { s -> legAlong(s, -frame.u) }
             }
         }
         return Motion(rep(at(80f), at(18f), "Lower as one piece, 3 s", "Raise back up, 1.5 s", 3f, 1.5f), props,
-            listOf("Lie on a bench and grip it behind your head.", "Lift your body up so only your upper back touches, " + when (kind) { Flag.TUCK_NEG -> "knees tucked."; Flag.ADV_TUCK -> "knees bent, hips straight."; Flag.STRADDLE -> "legs wide."; else -> "body straight." },
+            listOf("Lie on a bench and hold on to it beside your head.", "Lift your body up so only your upper back touches, " + when (kind) { Flag.TUCK_NEG -> "knees tucked."; Flag.ADV_TUCK -> "knees bent, hips straight."; Flag.STRADDLE -> "legs wide."; else -> "body straight." },
                 "Lower slowly as one piece, without bending at the hips.", "Stop before you touch down, then raise back up."), view = -25f)
     }
 
     enum class Sit { FOOT, ONE_LEG, TUCK, ONE_BENT, L, STRADDLE, V }
 
+    /** Half the gap between the handles: room for the hips to pass. */
+    private const val SIT_W = 0.35f
+
     fun lSit(kind: Sit, angle: Float = 0f, rings: Boolean = false): Motion {
         val hy = if (rings) 0.65f else 0.2f
         val sy = hy + 0.54f
-        val props = mutableListOf<Prop>(Prop.Floor, if (rings) Prop.Rings(hy, 0.0f, 0.24f) else Prop.Handles(0f, 0.24f, hy - 0.08f))
-        val lean = 6f + angle * 0.12f
-        val p = torso(v(-0.05, sy - TO_SH), v(0.0, sy)).let { it.copy(pitch = lean) }.copy(elbowPole = v(-1, 0, 0.1)).let { it.handsAt(0.0f, hy, 0.24f) }
+        val props = mutableListOf<Prop>(Prop.Floor, if (rings) Prop.Rings(hy, 0.0f, SIT_W) else Prop.Handles(0f, SIT_W, hy - 0.08f))
+        // The higher the legs, the farther the body leans back: hips fold only so far.
+        // Past upright, the hips come up over the hands as the body tips back, and the fold gets tighter.
+        val fold = 64f - (angle - 100f).coerceIn(0f, 70f) * 0.24f
+        val lean = if (kind == Sit.V) minOf(6f, 90f - fold - angle) else 6f
+        val p = Pose(pelvis = v(0, sy) - v(sin(rad(lean)), cos(rad(lean))) * TO_SH, pitch = lean).copy(elbowPole = v(-1, 0, 0.1)).let { it.handsAt(0.0f, hy, SIT_W) }
         val legs = when (kind) {
             Sit.FOOT -> p.legs { s -> v(0.85, Dims.ANKLE_H, sideZ(s) * 0.1f) }
             Sit.TUCK -> p.legs { s -> hip(s) + v(0.2, 0.0) + v(0.05, -0.15) }.copy(kneePole = v(1, 0.6, 0.1))
@@ -527,7 +572,7 @@ internal object Lower {
             Sit.ONE_BENT -> p.legs { s -> if (s > 0) legAlong(s, v(1, 0.02)) else hip(s) + v(0.25, -0.15) }.copy(kneePoleL = v(1, 0.6, 0.1))
             Sit.STRADDLE -> p.legs { s -> legAlong(s, v(1, 0.02, sideZ(s) * 0.8f)) }
             Sit.L -> p.legsDir(v(1, 0.02))
-            Sit.V -> p.legsDir(v(cos(rad(angle)), sin(rad(angle))))
+            Sit.V -> minOf(angle, 90f - lean - fold).let { p.legsDir(v(cos(rad(it)), sin(rad(it)))) }
         }
         return Motion(hold(legs, "Push down hard. Hold.", 0.005f), props,
             listOf(if (rings) "Support yourself on the rings, arms straight." else "Hands on the floor beside your hips, or on two blocks or parallettes.",
@@ -542,17 +587,20 @@ internal object Lower {
                 }, "Hold, breathing slowly."), view = -30f)
     }
 
-    fun backBridge(kind: Int = 0): Motion {
+    fun backBridge(kind: Int = 0, oneLeg: Boolean = false, oneArm: Boolean = false): Motion {
         // 0 full wheel, 1 table, 2 head bridge, 3 reverse plank-ish
         val p = torso(v(-0.05, if (kind == 0) 0.72f else 0.5f), v(0.38, if (kind == 0) 0.42f else 0.46f), faceUp = true).copy(arch = if (kind == 0) 1.1f else 0.3f, elbowPole = v(0, 1, 0.3), nod = -30f)
             .handsAt(0.62f, FW, 0.24f).feetAt(-0.5f, Dims.ANKLE_H, 0.15f)
+            .let { if (oneLeg) it.legs { s -> if (s < 0) legAlong(s, v(-0.5, 1)) else foot(s) } else it }
+            .let { if (oneArm) it.copy(handL = it.local(v(0.30, 0.12, -0.12)), elbowPoleL = v(0, 0, 1)) else it }
         return Motion(hold(p, "Push your chest out. Hold."), listOf(Prop.Floor),
-            listOf("Lie on your back, feet flat, hands by your ears with fingers pointing to your shoulders.", "Push up through your hands and feet, straightening your arms.", "Push your chest toward the wall behind you and hold. Come down slowly."), view = -30f)
+            listOf("Lie on your back, feet flat, hands by your ears with fingers pointing to your shoulders.", "Push up through your hands and feet, straightening your arms.", "Push your chest toward the wall behind you and hold. Come down slowly.") + (if (oneLeg) listOf("Lift one leg toward the ceiling, then switch.") else emptyList()) + (if (oneArm) listOf("Shift your weight and lift one hand, then switch.") else emptyList()),
+            view = -30f, alternate = oneLeg || oneArm)
     }
 
     fun pallof(): Motion {
-        val start = Pose().feetAt(0f, Dims.ANKLE_H, 0.17f).copy(kneePole = v(1, 0, 0.2), elbowPole = v(-1, -0.3, 0.2)).up(-0.04f).arms { s -> local(v(0.14, 0.32, 0.03f * s)) }
-        val out = start.armsDir(v(1, -0.05))
+        val start = Pose().feetAt(0f, Dims.ANKLE_H, 0.17f).copy(kneePole = v(1, 0, 0.2), elbowPole = v(-0.6, -0.6, 0.8)).up(-0.04f).arms { s -> local(v(0.27, 0.32, 0.078f * s)) }
+        val out = start.arms { s -> local(v(0.5, 0.34, 0.078f * s)) }
         return Motion(rep(start, out, "Press out, 1 s", "Hold, then back in", 1f, 1.5f, 0.3f, 2f), listOf(Prop.Floor, Prop.Strap(v(0.1, 1.15, 1.3))),
             listOf("Stand side-on to a band anchored at chest height, holding it at your chest.", "Press your hands straight out in front and don't let the band twist you.", "Hold two seconds, bring it back in. Do both sides."), view = -50f, alternate = true)
     }

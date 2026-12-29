@@ -130,6 +130,7 @@ object Scene {
         // ---- props
         for (p in props) when (p) {
             Prop.Floor -> Unit
+            Prop.Band -> line(s.hand[0], s.hand[1], 0.018f, Tone.STRAP)
             is Prop.Wall -> quad(listOf(v(p.x, 0, -0.9), v(p.x, 2.3, -0.9), v(p.x, 2.3, 0.9), v(p.x, 0, 0.9)), Tone.PROP_SIDE, -900f)
             is Prop.Door -> {
                 quad(listOf(v(p.x, 0, -0.45), v(p.x, 2.1, -0.45), v(p.x, 2.1, 0.45), v(p.x, 0, 0.45)), Tone.PROP_SIDE, -900f)
@@ -168,7 +169,13 @@ object Scene {
                 for (x in listOf(p.x - 0.11f, p.x + 0.11f)) seg(v(x, 0, z), v(x, p.y, z), 0.012f, Tone.PROP_SIDE)
             }
             is Prop.Strap -> for (hnd in s.hand) line(p.from, hnd, 0.018f, Tone.STRAP)
-            is Prop.Pole -> seg(v(p.x, 0, 0), v(p.x, 2.4, 0), 0.025f, Tone.PROP, -0.3f)
+            is Prop.Pole -> if (p.rope) line(v(p.x, 0.12, 0), v(p.x, 3.0, 0), 0.02f, Tone.STRAP) else seg(v(p.x, 0, p.z), v(p.x, 2.4, p.z), 0.025f, Tone.PROP, -0.3f)
+            is Prop.Slope -> quad(listOf(v(Prop.Slope.FOOT, 0, -0.5), v(1.3, p.at(1.3f), -0.5), v(1.3, p.at(1.3f), 0.5), v(Prop.Slope.FOOT, 0, 0.5)), Tone.PROP_SIDE, -900f)
+            is Prop.Cone -> seg(v(p.x, 0, p.z), v(p.x, p.h, p.z), 0.04f, Tone.PROP)
+            is Prop.Tether -> line(p.from, s.pelvis, 0.018f, Tone.STRAP)
+            is Prop.Towels -> for ((i, hnd) in s.hand.withIndex()) if (p.side == 0 || p.side == i * 2 - 1) line(v(0, p.y, hnd.z), hnd, 0.02f, Tone.STRAP)
+            // The outline shows what is held as a line between the hands.
+            is Prop.Gear -> if (p.kit in setOf(Kit.WHEEL, Kit.TOWEL, Kit.BOARD, Kit.PLATE)) line(s.hand[0], s.hand[1], 0.03f, Tone.PROP)
         }
 
         // ---- body

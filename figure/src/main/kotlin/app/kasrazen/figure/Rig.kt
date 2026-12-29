@@ -65,6 +65,7 @@ data class Quat(val w: Float, val x: Float, val y: Float, val z: Float) {
     }
 
     companion object {
+        val IDENTITY = Quat(1f, 0f, 0f, 0f)
         fun of(fr: Frame): Quat {
             val m00 = fr.f.x; val m01 = fr.u.x; val m02 = fr.r.x
             val m10 = fr.f.y; val m11 = fr.u.y; val m12 = fr.r.y
@@ -146,6 +147,12 @@ data class Pose(
     val kneePoleL: V? = null,
     /** Fists (punching) instead of open hands; purely visual. */
     val fists: Boolean = false,
+    /** On a bar, palms toward the figure (chin-ups, curls). */
+    val underhand: Boolean = false,
+    /** Rings held [underhand] in a support: how far they are turned out, degrees; 90 is palms straight ahead. */
+    val turnout: Float = 53f,
+    /** Holding a raised foot behind the back: 1 the right one, -1 the left, with the hand on that side. 2 and -2 use both hands. */
+    val grasp: Int = 0,
     /** Set on in-between poses: the torso's orientation blended directly (overrides pitch/roll/yaw). */
     val orient: Frame? = null,
 ) {
@@ -173,7 +180,13 @@ class Skeleton(
     val shoulder: List<V>, val elbow: List<V>, val wrist: List<V>, val hand: List<V>,
     val hip: List<V>, val knee: List<V>, val ankle: List<V>, val toe: List<V>,
     val fists: Boolean,
-)
+) {
+    fun moved(d: V): Skeleton {
+        fun List<V>.up() = map { it + d }
+        return Skeleton(pelvis + d, mid + d, chest + d, head + d, face + d, shoulder.up(), elbow.up(), wrist.up(), hand.up(),
+            hip.up(), knee.up(), ankle.up(), toe.up(), fists)
+    }
+}
 
 object Rig {
     private val SIDES = intArrayOf(-1, 1)

@@ -193,7 +193,7 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
         if (granted && photoReady && photo == null) KeyButton("Snap the plate", ::snap, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 64.dp, enabled = stage == null)
         if (notFood && photo != null) KeyButton("It's food", { notFood = false; note = null; stage = "Reading your plate"; scope.launch { readPlate(photo!!) } },
             Modifier.fillMaxWidth(), accent = Kz.colors.primary)
-        // The mode is a quiet switch, so the yellow key above stays the only thing to press.
+        // The mode is a quiet switch, so the main key above stays the only thing to press.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             listOf(Mode.PHOTO to "Photo", Mode.BARCODE to "Barcode", Mode.LABEL to "Label").forEach { (m, name) ->
                 Box(

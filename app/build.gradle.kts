@@ -96,6 +96,8 @@ dependencies {
     implementation(libs.mlkit.barcode)
     implementation(libs.mlkit.text)
     implementation(libs.litert)
+    testImplementation(libs.junit4)
+    testImplementation(libs.kotlin.test)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.junit4)

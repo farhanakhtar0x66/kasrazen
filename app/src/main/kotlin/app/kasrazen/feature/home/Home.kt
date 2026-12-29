@@ -1,68 +1,75 @@
 package app.kasrazen.feature.home
 
-import kotlin.math.roundToInt
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.semantics.semantics
-import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import app.kasrazen.AppModel
-import app.kasrazen.engine.schedule.SessionPlan
-import app.kasrazen.feature.session.targetsText
-import app.kasrazen.feature.path.RankSheet
-import app.kasrazen.feature.path.RankTile
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.kasrazen.AppModel
+import app.kasrazen.engine.model.ChangeKind
+import app.kasrazen.engine.schedule.SessionPlan
+import app.kasrazen.feature.path.RankSheet
+import app.kasrazen.feature.session.targetsText
 import app.kasrazen.ui.Words
 import app.kasrazen.ui.kit.Bar
-import app.kasrazen.ui.kit.Chip
-import app.kasrazen.ui.kit.FamilyMark
-import app.kasrazen.feature.figure.FigureStill
-import androidx.compose.foundation.layout.size
 import app.kasrazen.ui.kit.Gap
 import app.kasrazen.ui.kit.HoldButton
 import app.kasrazen.ui.kit.Ico
-import app.kasrazen.ui.kit.IconAction
+import app.kasrazen.ui.kit.Icon
+import app.kasrazen.ui.kit.KeyButton
 import app.kasrazen.ui.kit.Label
 import app.kasrazen.ui.kit.Page
+import app.kasrazen.ui.kit.PlayerCard
 import app.kasrazen.ui.kit.Rule
 import app.kasrazen.ui.kit.Sheet
+import app.kasrazen.ui.kit.Sign
 import app.kasrazen.ui.kit.TextAction
 import app.kasrazen.ui.kit.WeekDots
-import app.kasrazen.ui.kit.TopBand
-import app.kasrazen.ui.kit.SignBand
-import app.kasrazen.ui.kit.Sign
-import app.kasrazen.ui.kit.Icon
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.height
+import app.kasrazen.ui.kit.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.style.TextAlign
+import app.kasrazen.engine.rpg.Rpg
+import app.kasrazen.ui.theme.inscription
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
+import app.kasrazen.ui.theme.poster
 import java.time.LocalDate
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 @Composable
 fun Home(model: AppModel, onOpen: (String) -> Unit = {}, onFuel: () -> Unit = {}) {
     val program = model.program
     val day = model.today()
-    val status = remember(program, day) { model.status() }
-    val plan = remember(program, day) { model.nextPlan() }
-    val profile = model.engine.profile
+    val engine = model.engine
+    val status = remember(program, day, engine) { model.status() }
+    val plan = remember(program, day, engine) { model.nextPlan() }
+    val rankGoal = remember(program, engine) { engine.rankGoal(program) }
+    val discipline = remember(program, day, engine) { engine.disciplineWindow(program, day) }
+    val isFirstWorkout = program.questDays.isEmpty()
+    val profile = engine.profile
     // Ticks every 20 s so the recovery countdown and the unlock stay current.
     val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); delay(20_000) } }
     val unlockAt = model.unlockAt(now)
@@ -74,30 +81,65 @@ fun Home(model: AppModel, onOpen: (String) -> Unit = {}, onFuel: () -> Unit = {}
     var skipRest by remember { mutableStateOf(false) }
     var explain by remember { mutableStateOf(false) }
     Box {
-    Page(topInset = false, band = {
-        // The header: who you are, where you stand this week, and the rank sign (tap: what it means).
-        TopBand(profile.name.ifEmpty { "Today" }, below = "Level ${status.level} · $doneThisWeek of ${profile.daysPerWeek} sessions this week") {
-            Box(Modifier.clip(RoundedCornerShape(Kz.signRadius)).clickable(role = Role.Button, onClickLabel = "What rank means") { explain = true }) {
-                RankTile(status, 52.dp)
-            }
-        }
-    }, bottom = {
+        Page(bottom = {
             if (unlockAt != null) {
                 Recovering(unlockAt, now, model.saved.lastSessionAt)
                 TextAction("Train anyway", { skipRest = true }, Modifier.align(Alignment.CenterHorizontally))
+            } else if (plan.items.isNotEmpty()) {
+                KeyButton("Begin quest", model::startSession, Modifier.fillMaxWidth(), height = 58.dp,
+                    accent = Kz.colors.band, icon = Ico.PLAY)
             }
-            else HoldButton("Hold to start", { model.startSession() })
         }) {
-            Quest(model, plan, recovering, onOpen)
+            PlayerCard(profile.name, status, isFirstWorkout) { explain = true }
+            Gap(16.dp)
+            Reveal {
+                SystemWindow(prominent = true) {
+                    Gap(6.dp)
+                    SealTitle(if (recovering) "Next quest" else "Daily quest", size = 22)
+                    Gap(10.dp)
+                    val warmup = plan.warmup.isNotEmpty() && profile.warmup
+                    Txt(listOfNotNull("${plan.estMinutes} min",
+                        if (plan.items.size == 1) "1 exercise" else "${plan.items.size} exercises",
+                        if (warmup) "${plan.warmup.size}-move warm-up" else null
+                    ).joinToString("  ·  "), Kz.type.label, Modifier.fillMaxWidth(), color = Kz.colors.inkSoft, align = TextAlign.Center)
+                    Gap(18.dp)
+                    QuestList(model, plan, isFirstWorkout, onOpen)
+                }
+            }
+            Gap(18.dp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Txt("Weekly objective", Kz.type.bodyStrong, Modifier.weight(1f))
+                Txt("$doneThisWeek / ${profile.daysPerWeek} sessions", Kz.type.label, color = Kz.colors.arc)
+            }
+            Gap(9.dp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                repeat(profile.daysPerWeek) { index ->
+                    Box(Modifier.weight(1f).height(4.dp).background(if (index < doneThisWeek) Kz.colors.arc else Kz.colors.line))
+                }
+            }
+            val next = program.slots.values.firstOrNull { it.advanceReady }
+            val goal = next ?: rankGoal?.lowestSlot?.let { program.slots[it] }
+            if (goal != null && !isFirstWorkout) {
+                Gap(Kz.s3)
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Kz.radius))
+                    .clickable { onOpen(goal.activeId) }.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Ico.PATH, tint = Kz.colors.arc)
+                    Column(Modifier.padding(horizontal = Kz.s3).weight(1f)) {
+                        Label(if (next != null) "Ready to move up" else "Next strength goal")
+                        Txt(model.catalog.ex(goal.activeId).name, Kz.type.bodyStrong)
+                    }
+                    Icon(Ico.NEXT, tint = Kz.colors.arc, size = 18.dp)
+                }
+            }
             Gap(Kz.s5)
             FuelStrip(model, onFuel)
-    }
-    Sheet(skipRest, { skipRest = false }) {
-        Txt("Train before you've rested?", Kz.type.headline)
-        Gap(Kz.s5)
-        HoldButton("Hold to train anyway", { skipRest = false; model.trainAnyway() }, accent = Kz.colors.danger)
-    }
-    RankSheet(explain, status) { explain = false }
+        }
+        Sheet(skipRest, { skipRest = false }) {
+            Txt("Train before you've rested?", Kz.type.headline)
+            Gap(Kz.s5)
+            HoldButton("Hold to train anyway", { skipRest = false; model.trainAnyway() }, accent = Kz.colors.danger)
+        }
+        RankSheet(explain, status, rankGoal = rankGoal, isEstimate = isFirstWorkout, discipline = discipline) { explain = false }
     }
 }
 
@@ -107,7 +149,6 @@ fun Home(model: AppModel, onOpen: (String) -> Unit = {}, onFuel: () -> Unit = {}
  */
 @Composable
 private fun Recovering(unlockAt: Long, now: Long, since: Long) {
-    val shape = RoundedCornerShape(Kz.radius)
     val left = (unlockAt - now).coerceAtLeast(0)
     val h = left / 3_600_000L
     val m = (left / 60_000L) % 60
@@ -115,7 +156,7 @@ private fun Recovering(unlockAt: Long, now: Long, since: Long) {
     val time = opens.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a"))
     val c = Kz.colors
     Column(
-        Modifier.fillMaxWidth().background(c.key, shape)
+        Modifier.fillMaxWidth().systemWindow(c.isDark)
             .padding(Kz.s4)
             .semantics(mergeDescendants = true) {},
     ) {
@@ -132,41 +173,48 @@ private fun Recovering(unlockAt: Long, now: Long, since: Long) {
 }
 
 @Composable
-private fun Quest(model: AppModel, plan: SessionPlan, cleared: Boolean, onOpen: (String) -> Unit) {
+private fun QuestList(model: AppModel, plan: SessionPlan, isFirstWorkout: Boolean, onOpen: (String) -> Unit) {
     val c = Kz.colors
-    val first = plan.items.firstOrNull() ?: return
-    val ex0 = model.catalog.ex(first.exerciseId)
-    // The signature: the next move and its number, monumental.
-    SignBand(
-        kicker = if (cleared) "Next session · 1 of ${plan.items.size}" else "First up · 1 of ${plan.items.size}",
-        title = ex0.name,
-        number = targetsText(ex0, first.targets),
-        sign = { FigureStill(ex0, Modifier.size(56.dp)) },
-        onClick = { onOpen(ex0.id) },
-    )
-    Gap(Kz.s3)
-    Label("${plan.items.size} exercises", "about ${plan.estMinutes} min", if (plan.warmup.isNotEmpty() && model.engine.profile.warmup) "${plan.warmup.size}-move warm-up" else "")
-    Gap(Kz.s3)
-    val shape = RoundedCornerShape(Kz.radius)
-    Column(Modifier.fillMaxWidth().clip(shape).background(c.key)) {
-        plan.items.drop(1).forEachIndexed { i, p ->
-            val ex = model.catalog.ex(p.exerciseId)
-            if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 80.dp).height(1.dp).background(c.line))
-            Row(Modifier.fillMaxWidth().clickable(onClickLabel = "About ${ex.name}") { onOpen(ex.id) }.padding(horizontal = Kz.s4, vertical = Kz.s3),
+    if (plan.items.isEmpty()) {
+        Txt("No exercises fit this plan. Check your setup in Player.", Kz.type.body)
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Txt("Objectives", Kz.type.bodyStrong, Modifier.weight(1f), color = c.arc)
+            Txt("Sets × target", Kz.type.label, color = c.inkSoft)
+        }
+        Gap(Kz.s2)
+        Rule()
+        plan.items.forEachIndexed { i, item ->
+            val ex = model.catalog.ex(item.exerciseId)
+            Row(Modifier.fillMaxWidth()
+                .clickable(role = Role.Button, onClickLabel = "View ${ex.name}") { onOpen(ex.id) }
+                .heightIn(min = 56.dp).padding(vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                FigureStill(ex, Modifier.size(48.dp).clip(RoundedCornerShape(Kz.signRadius)).background(c.paper).padding(2.dp))
-                Column(Modifier.weight(1f).padding(horizontal = Kz.s3)) {
-                    Txt(ex.name, Kz.type.bodyStrong, maxLines = 2)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        FamilyMark(ex.family)
-                        Label(Words.slot(p.slot), if (p.supersetWith != null) "superset" else "", if (p.focus) "focus" else "")
+                Txt((i + 1).toString().padStart(2, '0'), poster(18), Modifier.width(30.dp), color = c.arc)
+                Column(Modifier.weight(1f).padding(end = 6.dp)) {
+                    Txt(ex.name, Kz.type.bodyStrong)
+                    if (item.supersetWith != null || item.focus && !isFirstWorkout) {
+                        Label(Words.slot(item.slot), if (item.supersetWith != null) "superset" else "", if (item.focus && !isFirstWorkout) "focus" else "")
                     }
                 }
-                Txt(targetsText(ex, p.targets), Kz.type.mono)
+                Txt(targetsText(ex, item.targets), poster(20), Modifier.widthIn(max = 112.dp))
+                Icon(Ico.CHEVRON, Modifier.padding(start = 6.dp), c.arc, 16.dp)
             }
+            Rule()
+        }
+        val plannedXp = plan.items.sumOf { item -> Rpg.setXp(model.catalog.ex(item.exerciseId).level) * item.sets }
+        Gap(16.dp)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Txt("Quest reward", Kz.type.bodyStrong)
+                Txt("All planned sets + session bonus", Kz.type.label, color = c.inkSoft)
+            }
+            Txt("+${plannedXp + Rpg.QUEST_CLEAR} XP", poster(24), Modifier.padding(start = 4.dp), color = c.arc)
         }
     }
-    plan.notes.take(2).forEach { Gap(Kz.s2); Txt(it.message, Kz.type.label, color = c.inkSoft) }
+    // Avoid showing "behind" balance warnings before any workout has actually been logged.
+    val notes = plan.notes.filter { !(isFirstWorkout && it.kind == ChangeKind.FOCUS) }.take(2)
+    notes.forEach { Gap(Kz.s2); Txt(it.message, Kz.type.label, color = c.inkSoft) }
 }
 
 /** Today's eating as one sign: kcal left and protein, against the day's targets. Tap for Fuel. */
@@ -176,9 +224,8 @@ private fun FuelStrip(model: AppModel, onFuel: () -> Unit) {
     val t = fm.targets()
     val n = fm.eaten
     val c = Kz.colors
-    val shape = RoundedCornerShape(Kz.radius)
     Row(
-        Modifier.fillMaxWidth().clip(shape).background(c.key)
+        Modifier.fillMaxWidth().background(c.key, RoundedCornerShape(Kz.radius))
             .clickable(onClickLabel = "Open Fuel") { onFuel() }.padding(Kz.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {

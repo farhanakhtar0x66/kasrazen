@@ -142,6 +142,31 @@ class ProgressionTest {
         assertTrue(o.changes.any { it.kind == ChangeKind.PAIN })
     }
 
+    @Test fun `one painful set stops the target from rising`() {
+        val k = engine(); val st = program(k, listOf(5, 5, 5))
+        val o = log(k, st, 1, Slot.H_PUSH, SetResult(8), SetResult(8), SetResult(8, pain = true))
+        val s = o.state.slots.getValue(Slot.H_PUSH)
+        assertEquals("pushup", s.exerciseId)
+        assertEquals(listOf(4, 4, 4), s.targets)
+        assertEquals(1, s.painCount)
+        assertFalse(s.advanceReady)
+        assertEquals(listOf(ChangeKind.PAIN), o.changes.map { it.kind })
+    }
+
+    @Test fun `pain at the top of the range never moves up`() {
+        val k = engine(); val st = program(k, listOf(10, 10, 10))
+        val o = log(k, st, 1, Slot.H_PUSH, SetResult(12, Effort.EASY, pain = true), SetResult(12), SetResult(12))
+        assertEquals("pushup", o.state.slots.getValue(Slot.H_PUSH).exerciseId)
+        assertTrue(o.changes.none { it.kind == ChangeKind.ADVANCE })
+    }
+
+    @Test fun `pain on a one-off leaves the slot alone`() {
+        val k = engine(); val st = program(k).let { it.withSlot(it.slots.getValue(Slot.H_PUSH).copy(painCount = 1)) }
+        val o = k.log(st, SessionLog(1, listOf(ExerciseResult(Slot.H_PUSH, "incline_pushup", listOf(SetResult(5, pain = true))))))
+        assertEquals("pushup", o.state.slots.getValue(Slot.H_PUSH).exerciseId)
+        assertEquals(listOf(5, 5, 5), o.state.slots.getValue(Slot.H_PUSH).targets)
+    }
+
     @Test fun `holds grow by seconds`() {
         val k = engine(); var st = k.createProgram(emptyList())
         st = k.setExercise(st, Slot.CORE, "plank")

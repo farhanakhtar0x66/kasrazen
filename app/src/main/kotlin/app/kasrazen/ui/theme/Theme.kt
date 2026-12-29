@@ -33,13 +33,13 @@ object Kz {
     val reduceMotion: Boolean @Composable @ReadOnlyComposable get() = LocalReduceMotion.current
 
     /** Spacing scale: 4-based, used everywhere instead of ad-hoc numbers. */
-    val s1 = 4.dp; val s2 = 8.dp; val s3 = 12.dp; val s4 = 16.dp; val s5 = 24.dp; val s6 = 32.dp; val s7 = 48.dp
-    /** Cards and rows. Buttons are pills; sign squares use [signRadius]. */
-    val radius = 22.dp
-    val signRadius = 14.dp
+    val s1 = 4.dp; val s2 = 8.dp; val s3 = 12.dp; val s4 = 16.dp; val s5 = 20.dp; val s6 = 32.dp; val s7 = 48.dp
+    /** Quiet surfaces share small radii. System panels have their own cut corners. */
+    val radius = 5.dp
+    val signRadius = 4.dp
 }
 
-/** Material 3 roles from the gate-sign tokens, so stock Material components (switches, sheets, snackbars) match. */
+/** Material 3 roles from the app's own colours, so stock Material components (switches, sheets, snackbars) match. */
 private fun scheme(c: KzColors) = if (c.isDark) darkColorScheme(
     primary = c.primary, onPrimary = c.onPrimary, primaryContainer = c.band, onPrimaryContainer = c.onBand,
     secondary = c.band, onSecondary = c.onBand, secondaryContainer = c.key, onSecondaryContainer = c.ink,

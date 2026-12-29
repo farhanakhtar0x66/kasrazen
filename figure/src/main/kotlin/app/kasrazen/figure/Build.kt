@@ -52,7 +52,10 @@ internal object B {
     /** +1 when the body's right side is toward +z (it is flipped when the figure lies face up). */
     fun Pose.sideZ(s: Int): Float = if (frame.r.z >= 0) s.toFloat() else -s.toFloat()
     fun Pose.shoulderMid() = (shoulder(-1) + shoulder(1)) * 0.5f
-    fun Pose.hipMid() = (hip(-1) + hip(1)) * 0.5f
+    /** An elbow or knee pole given in the world's side plane, [out] to the limb's own side. */
+    fun Pose.pole(x: Float, y: Float, out: Float) = frame.toLocal(V(x, y, 0f)).let { V(it.x, it.y, out) }
+    /** Knees drawn up to the chest, shins level with the trunk: [out] sets the feet apart. */
+    fun Pose.tucked(out: Float = 0f) = legs { s -> hip(s) + frame.f * .42f - frame.u * .08f + frame.r * (out * s) }.copy(kneePole = v(0, 1, out * 2))
     /** Knees bent: feet [back] metres behind the knees, the shins at [lift] above the floor. */
     fun Pose.kneel(lift: Float = 0.12f) = legs { s ->
         val knee = hip(s) - frame.u * Dims.THIGH

@@ -232,7 +232,12 @@
      "r41",
      {
       "sheet": "Elevated Friction Pistol Squat",
-      "metric": "REPS_PER_SIDE"
+      "metric": "REPS_PER_SIDE",
+      "cues": [
+       "Stand on a low box, free leg out in front",
+       "Knee tracks over the toes, heel down",
+       "All the way down, all the way up"
+      ]
      }
     ]
    ]
@@ -426,7 +431,12 @@
      "Beginner Shrimp Squat",
      "r25",
      {
-      "sheet": "Beginner Shrimp Squat"
+      "sheet": "Beginner Shrimp Squat",
+      "cues": [
+       "Arms in front, back leg bent behind you",
+       "Knee and toes touch the floor together",
+       "Both leave the floor at the same time"
+      ]
      }
     ],
     [
@@ -434,7 +444,12 @@
      "Intermediate Shrimp Squat",
      "r26",
      {
-      "sheet": "Int Shrimp Squat"
+      "sheet": "Int Shrimp Squat",
+      "cues": [
+       "Arms in front, back foot stays in the air",
+       "Only the knee touches the floor",
+       "Lean forward to balance"
+      ]
      }
     ],
     [
@@ -697,7 +712,12 @@
      "r38",
      {
       "sheet": "Tuck One Leg Nordic Curl",
-      "lv": 15.0
+      "lv": 15.0,
+      "cues": [
+       "Anchor one foot, tuck the other knee up",
+       "Hips stay extended, body straight",
+       "Lower as slowly as you can, catch with the hands"
+      ]
      }
     ],
     [
@@ -705,7 +725,12 @@
      "One-Leg Nordic Curl",
      "r43",
      {
-      "sheet": "One Leg Nordic Curl"
+      "sheet": "One Leg Nordic Curl",
+      "cues": [
+       "Anchor one foot, the other leg stays free behind",
+       "Hips stay extended, body straight",
+       "Lower as slowly as you can, catch with the hands"
+      ]
      }
     ]
    ]

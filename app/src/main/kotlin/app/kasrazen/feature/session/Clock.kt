@@ -102,29 +102,6 @@ fun DriveClock(clock: SetClock, target: Int, onTarget: () -> Unit = {}) {
 }
 
 /**
- * A big time, stacked so it never wraps: minutes on one line, seconds under it. Under a minute it is
- * just the seconds.
- */
-@Composable
-fun BigClock(sec: Int, style: TextStyle, modifier: Modifier = Modifier, color: Color = Kz.colors.ink) {
-    val m = sec / 60
-    val s = sec % 60
-    val styled = style.copy(color = color)
-    Column(modifier) {
-        if (m > 0) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Odometer(m, styled)
-                Txt("min", Kz.type.title, Modifier.padding(start = Kz.s2, bottom = Kz.s3), color = color.copy(alpha = 0.7f))
-            }
-        }
-        Row(verticalAlignment = Alignment.Bottom) {
-            Odometer(s, styled, pad = if (m > 0) 2 else 1)
-            Txt("sec", Kz.type.title, Modifier.padding(start = Kz.s2, bottom = Kz.s3), color = color.copy(alpha = 0.7f))
-        }
-    }
-}
-
-/**
  * Full-screen lead-in before a timed set: the exercise's colour, a huge countdown, and the two
  * things you might want (more time, or start now).
  */

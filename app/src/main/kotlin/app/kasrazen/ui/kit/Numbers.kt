@@ -60,9 +60,9 @@ fun WeekDots(target: Int, done: Int, modifier: Modifier = Modifier) {
     val c = Kz.colors
     Row(modifier.semantics { contentDescription = "$done of $target sessions this week" }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         repeat(target) { i ->
-            Canvas(Modifier.size(width = 22.dp, height = 8.dp)) {
+            Canvas(Modifier.size(width = 14.dp, height = 4.dp)) {
                 val filled = i < done
-                drawRoundRect(if (filled) c.ink else c.line, cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()))
+                drawRoundRect(if (filled) c.arc else c.keyEdge, cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()))
             }
         }
     }

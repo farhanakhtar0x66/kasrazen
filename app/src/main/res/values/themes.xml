@@ -5,7 +5,7 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
-    <color name="paper">#EEE8DF</color>
-    <color name="ink">#161514</color>
-    <color name="graphite">#1A1918</color>
+    <color name="paper">#EDF6FF</color>
+    <color name="graphite">#020814</color>
+    <color name="crest_back">#020814</color>
 </resources>

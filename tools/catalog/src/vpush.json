@@ -759,6 +759,11 @@
       "sheet": "RTO 45° Dip",
       "alt": [
        "bulgarian_dip"
+      ],
+      "cues": [
+       "Rings turned out 45° the whole way",
+       "Rings close to the body",
+       "Lower only as far as you keep the angle"
       ]
      }
     ],
@@ -768,7 +773,12 @@
      "r35",
      {
       "sheet": "RTO 75° Dip",
-      "only": "Deep turned-out ring dips have no bar equivalent."
+      "only": "Deep turned-out ring dips have no bar equivalent.",
+      "cues": [
+       "Rings turned out 75° the whole way",
+       "Rings close to the body",
+       "Lower only as far as you keep the angle"
+      ]
      }
     ],
     [
@@ -778,7 +788,12 @@
      {
       "sheet": "RTO 90° Dip",
       "only": "Deep turned-out ring dips have no bar equivalent.",
-      "video": "YEVNj_camq8"
+      "video": "YEVNj_camq8",
+      "cues": [
+       "Rings turned out 90°, palms forward",
+       "Rings close to the body",
+       "Lower only as far as you keep the angle"
+      ]
      }
     ]
    ],

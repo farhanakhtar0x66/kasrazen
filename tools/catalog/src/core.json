@@ -625,7 +625,12 @@
       "alt": [
        "ab_slide_out"
       ],
-      "lv": 7.0
+      "lv": 7.0,
+      "cues": [
+       "Roll up a ramp, it slows the wheel",
+       "Roll out only as far as the back stays flat",
+       "Pull back with the abs, not the hips"
+      ]
      }
     ],
     [
@@ -775,7 +780,12 @@
      "One-Leg Dragon Press",
      "r32",
      {
-      "sheet": "OL Dragon Press"
+      "sheet": "OL Dragon Press",
+      "cues": [
+       "Lie on the upper back, hands down by the hips",
+       "Press the hands down, lift until the body is level",
+       "One leg straight, the other bent"
+      ]
      }
     ],
     [
@@ -784,7 +794,12 @@
      "r33",
      {
       "sheet": "Dragon Press",
-      "video": "none"
+      "video": "none",
+      "cues": [
+       "Lie on the upper back, hands down by the hips",
+       "Press the hands down, lift until the body is level",
+       "Hold for two seconds, don't let the hips bend"
+      ]
      }
     ],
     [
@@ -792,7 +807,12 @@
      "One-Arm Dragon Press",
      "r41",
      {
-      "sheet": "One Arm Dragon Press"
+      "sheet": "One Arm Dragon Press",
+      "cues": [
+       "Lie on the upper back, one hand down by the hip",
+       "Press that hand down, lift until the body is level",
+       "Keep the hips square"
+      ]
      }
     ]
    ]
@@ -1226,7 +1246,12 @@
       "alt": [
        "side_plank_star"
       ],
-      "lv": 5.0
+      "lv": 5.0,
+      "cues": [
+       "Stand side-on to a hanging ring",
+       "Press straight out, don't let it twist you",
+       "Hold a beat with arms extended"
+      ]
      }
     ]
    ]

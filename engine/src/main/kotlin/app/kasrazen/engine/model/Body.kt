@@ -14,6 +14,8 @@ data class Body(
     val weightKg: Float? = null,
     /** Measured body fat, if the user knows it. Otherwise it is estimated from BMI, age and sex. */
     val bodyFatPct: Float? = null,
+    /** How muscular for that weight, −1 slight to 1 very. Only shapes the 3D athlete. */
+    val muscle: Float? = null,
 ) {
     val bmi: Float?
         get() {
@@ -38,6 +40,14 @@ data class Body(
         }
 
     val bodyFatIsEstimate: Boolean get() = bodyFatPct == null && bodyFat != null
+
+    companion object {
+        /** Weights in kg to offer at a height: wide enough for real people, and all of them shown true to size by the 3D athlete. */
+        fun weights(heightCm: Int): IntRange {
+            val size = (heightCm / 178f).let { it * it * it }
+            return kotlin.math.ceil(36f * size).toInt().coerceAtLeast(30)..(320f * size).toInt().coerceIn(60, 200)
+        }
+    }
 }
 
 /**

@@ -13,10 +13,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.kasrazen.R
 
-/**
- * Geist: a crisp contemporary grotesk, one variable file cut at the weights the scale uses. Sentence case everywhere;
- * rank comes from weight and size, numbers are tabular so they don't jump as they count.
- */
+/** Geist for instructions, Rajdhani for live readings, Cinzel for System window titles. */
 private fun geist(weight: Int) = Font(R.font.geist, weight = FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
 val Geist = FontFamily(geist(400), geist(500), geist(600), geist(700), geist(800))
 
@@ -30,7 +27,7 @@ data class KzType(
         letterSpacing = (-0.05).em, lineHeightStyle = tight, fontFeatureSettings = TABULAR),
     val display: TextStyle = TextStyle(fontFamily = Geist, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 44.sp,
         letterSpacing = (-0.035).em, lineHeightStyle = tight, fontFeatureSettings = TABULAR),
-    val headline: TextStyle = TextStyle(fontFamily = Geist, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.025).em),
+    val headline: TextStyle = TextStyle(fontFamily = Geist, fontWeight = FontWeight.SemiBold, fontSize = 25.sp, lineHeight = 32.sp, letterSpacing = (-0.025).em),
     val title: TextStyle = TextStyle(fontFamily = Geist, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 25.sp, letterSpacing = (-0.01).em),
     val body: TextStyle = TextStyle(fontFamily = Geist, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
     val bodyStrong: TextStyle = TextStyle(fontFamily = Geist, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 22.sp),
@@ -40,4 +37,16 @@ data class KzType(
     val mono: TextStyle = TextStyle(fontFamily = Geist, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp, fontFeatureSettings = TABULAR),
     /** Button text. */
     val button: TextStyle = TextStyle(fontFamily = Geist, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
+)
+
+private val Digits = FontFamily(Font(R.font.rajdhani))
+private val Titles = FontFamily(Font(R.font.cinzel, variationSettings = FontVariation.Settings(FontVariation.weight(610))))
+
+fun poster(size: Int) = TextStyle(
+    fontFamily = Digits, fontSize = size.sp, lineHeight = (size * 1.05f).sp,
+    lineHeightStyle = tight, fontFeatureSettings = TABULAR,
+)
+
+fun inscription(size: Int, spacing: Float = .085f) = TextStyle(
+    fontFamily = Titles, fontSize = size.sp, lineHeight = (size * 1.35f).sp, letterSpacing = spacing.em,
 )

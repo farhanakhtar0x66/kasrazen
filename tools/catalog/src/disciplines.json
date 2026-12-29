@@ -796,7 +796,12 @@
        "towel_pullup"
       ],
       "safety": "Climb down, never slide.",
-      "only": "Needs a climbing rope."
+      "only": "Needs a climbing rope.",
+      "cues": [
+       "Knees up, pinch the rope with the feet",
+       "Push with the legs, then reach up",
+       "Climb down hand under hand, don't slide"
+      ]
      }
     ],
     [
@@ -831,6 +836,9 @@
      "Shoulder Band Work",
      0.1,
      {
+      "contra": [
+       "SHOULDER"
+      ],
       "sheet_video": "Vwn5hSf3WEg",
       "cues": [
        "Band or towel dislocates",
@@ -846,7 +854,7 @@
      {
       "sheet_video": "lbozu0DPcYI@42",
       "cues": [
-       "Deep squat, hold the toes",
+       "Deep squat, hands by your feet",
        "Reach one arm up at a time",
        "Stand up tall"
       ]
@@ -857,6 +865,9 @@
      "Wrist Prep",
      0.1,
      {
+      "contra": [
+       "WRIST"
+      ],
       "sheet_video": "mSZWSQSSEjE",
       "cues": [
        "Circles and gentle leans",
@@ -870,10 +881,18 @@
      "Bodyline Drills",
      0.1,
      {
+      "metric": "HOLD",
+      "range": [
+       80,
+       80
+      ],
+      "contra": [
+       "WRIST"
+      ],
       "cues": [
        "Hollow and arch holds",
        "Plank and reverse plank",
-       "20–30 seconds each"
+       "20 seconds each"
       ]
      }
     ],
@@ -882,6 +901,10 @@
      "Downward Dog to Upward Dog",
      0.1,
      {
+      "contra": [
+       "WRIST",
+       "SHOULDER"
+      ],
       "cues": [
        "Hips high, push the floor away",
        "Roll through to upward dog",

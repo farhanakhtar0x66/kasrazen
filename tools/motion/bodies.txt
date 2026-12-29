@@ -1,0 +1,17 @@
+average-man:m:28:178:75:-:-
+average-woman:f:28:163:58:-:-
+thin-tall-man:m:22:190:62:-:-1
+heavy-woman:f:40:158:115:-:-
+heavy-man:m:45:172:150:-:-
+muscular-man:m:27:180:92:9:1
+muscular-woman:f:25:168:75:15:1
+old-woman:f:82:152:52:-:-
+old-thin-woman:f:92:148:38:-:-
+boy:m:11:140:33:-:-
+heaviest-man:m:50:148:200:-:-
+heaviest-woman:f:50:148:200:-:-
+thin-tall-woman:f:22:180:52:-:-1
+girl:f:11:140:33:-:-
+old-man:m:82:168:62:-:-
+thinnest-man:m:25:180:38:-:-
+thinnest-woman:f:25:178:36:-:-

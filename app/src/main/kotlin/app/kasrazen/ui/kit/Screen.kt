@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import app.kasrazen.feel.feel
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
+import app.kasrazen.ui.theme.inscription
 
 /**
  * A full screen: scrolling content between the system bars, with an optional pinned bottom bar
@@ -58,7 +59,7 @@ fun Page(
     band: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(modifier.fillMaxSize().background(Kz.colors.paper)) {
+    Box(modifier.fillMaxSize().vault(Kz.colors.isDark)) {
     // Edge to edge, the keyboard doesn't resize the window: imePadding shrinks the page above it, so a focused field
     // (the "What's wrong?" box) scrolls into view and its button stays tappable.
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -75,7 +76,7 @@ fun Page(
             )
             // When more sits below, the last line fades into the paper instead of being cut by the bottom keys.
             if (scroll && state.canScrollForward) Box(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(32.dp)
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(24.dp)
                     .background(Brush.verticalGradient(listOf(Kz.colors.paper.copy(alpha = 0f), Kz.colors.paper))),
             )
         }
@@ -83,7 +84,7 @@ fun Page(
         if (bottom != null && !(hideBottomWhileTyping && WindowInsets.isImeVisible)) {
             Column(
                 Modifier.fillMaxWidth().background(Kz.colors.paper).navigationBarsPadding()
-                    .padding(horizontal = Kz.s5).padding(top = Kz.s3, bottom = Kz.s4),
+                    .padding(horizontal = Kz.s5).padding(top = Kz.s2, bottom = Kz.s3),
                 verticalArrangement = Arrangement.spacedBy(Kz.s3),
                 content = bottom,
             )
@@ -108,19 +109,19 @@ fun Choice(
     accent: Color = Kz.colors.band,
 ) {
     KeyCap(onClick, modifier.fillMaxWidth(), height = if (sub != null) 72.dp else 56.dp,
-        face = if (selected) accent else Kz.colors.key, label = title) {
+        face = if (selected && accent == Kz.colors.band) Kz.colors.arc.copy(alpha = .16f) else if (selected) accent else Kz.colors.key, label = title) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Kz.s4), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                val ink = if (selected) Kz.colors.onAccent else Kz.colors.ink
+                val ink = if (!selected) Kz.colors.ink else if (accent == Kz.colors.band) Kz.colors.arc else if (Kz.colors.isDark) Kz.colors.onAccent else Color.White
                 Txt(title, Kz.type.bodyStrong, color = ink, maxLines = 1)
                 if (sub != null) Txt(sub, Kz.type.label, color = if (selected) ink.copy(alpha = 0.75f) else Kz.colors.inkSoft, maxLines = 1)
             }
             Box(
                 Modifier.size(24.dp)
-                    .border(2.dp, if (selected) Kz.colors.sign else Kz.colors.keyEdge, androidx.compose.foundation.shape.CircleShape)
-                    .background(if (selected) Kz.colors.sign else Color.Transparent, androidx.compose.foundation.shape.CircleShape),
+                    .border(2.dp, if (selected) inkForSelection(accent) else Kz.colors.keyEdge, RoundedCornerShape(3.dp))
+                    .background(if (selected) inkForSelection(accent) else Color.Transparent, RoundedCornerShape(3.dp)),
                 contentAlignment = Alignment.Center,
-            ) { if (selected) Icon(Ico.CHECK, tint = Kz.colors.onSign, size = 16.dp) }
+            ) { if (selected) Icon(Ico.CHECK, tint = Kz.colors.paper, size = 16.dp) }
         }
     }
 }
@@ -142,7 +143,7 @@ fun TextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 @Composable
 fun Bar(progress: Float, modifier: Modifier = Modifier, color: Color = Kz.colors.ink, height: androidx.compose.ui.unit.Dp = 8.dp) {
     Box(modifier.fillMaxWidth().height(height).background(Kz.colors.line, RoundedCornerShape(50))) {
-        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(height).background(color, RoundedCornerShape(50)))
+        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(height).background(color))
     }
 }
 
@@ -159,56 +160,16 @@ fun TopBand(title: String, below: String? = null, trailing: (@Composable () -> U
     val c = Kz.colors
     Row(
         Modifier.fillMaxWidth().background(c.paper).statusBarsPadding()
-            .padding(start = Kz.s5, end = Kz.s4, top = Kz.s4, bottom = Kz.s3),
+            .padding(start = Kz.s5, end = Kz.s4, top = Kz.s4, bottom = Kz.s1),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Txt(title, Kz.type.headline.copy(fontSize = Kz.type.headline.fontSize * 1.15f), color = c.ink, maxLines = 1)
+            Txt(title.uppercase(), inscription(24), color = c.ink, maxLines = 1)
             if (below != null) Txt(below, Kz.type.label, color = c.inkSoft, maxLines = 1)
         }
         trailing?.invoke()
     }
 }
 
-/**
- * The signature: one decision, monumental, like a gate sign. A pictogram square, what it is, and its number at
- * gate scale. Used for the next exercise on Today, the set in the player and the rest countdown.
- */
 @Composable
-fun SignBand(
-    kicker: String,
-    title: String,
-    number: String,
-    modifier: Modifier = Modifier,
-    unit: String = "",
-    icon: Ico = Ico.STRENGTH,
-    sign: (@Composable () -> Unit)? = null,
-    onClick: (() -> Unit)? = null,
-    /** A white card instead of yellow: for a second sign on a screen that already has its yellow one. */
-    quiet: Boolean = false,
-) {
-    val c = Kz.colors
-    val shape = RoundedCornerShape(Kz.radius)
-    val ground = if (quiet) c.key else c.band
-    val ink = if (quiet) c.ink else c.onBand
-    Row(
-        modifier.fillMaxWidth().clip(shape).background(ground)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(Kz.s4),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Box(Modifier.size(64.dp).background(if (quiet) c.paper else Color.White, RoundedCornerShape(Kz.signRadius)), contentAlignment = Alignment.Center) {
-            if (sign != null) sign() else Icon(icon, tint = c.onBand, size = 32.dp)
-        }
-        // Stacked like a gate sign: what (kicker, name), then the number on its own line at full size.
-        Column(Modifier.weight(1f).padding(start = Kz.s4)) {
-            Txt(title, Kz.type.title, color = ink, maxLines = 2)
-            Gap(Kz.s1)
-            Row(verticalAlignment = Alignment.Bottom) {
-                Txt(number, Kz.type.display, color = ink, maxLines = 1)
-                if (unit.isNotEmpty()) Txt(unit, Kz.type.label, Modifier.padding(start = Kz.s2, bottom = 6.dp), color = ink.copy(alpha = 0.7f), maxLines = 1)
-            }
-            Txt(kicker, Kz.type.label, color = ink.copy(alpha = 0.7f), maxLines = 1)
-        }
-    }
-}
+private fun inkForSelection(accent: Color) = if (accent == Kz.colors.band) Kz.colors.arc else Kz.colors.ink

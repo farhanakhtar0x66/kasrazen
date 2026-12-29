@@ -21,6 +21,8 @@ import app.kasrazen.engine.model.SessionLog
 import app.kasrazen.engine.model.Slot
 import app.kasrazen.engine.model.SlotState
 import app.kasrazen.engine.progress.Progression
+import app.kasrazen.engine.rpg.DisciplineWindow
+import app.kasrazen.engine.rpg.RankGoal
 import app.kasrazen.engine.rpg.Rpg
 import app.kasrazen.engine.rpg.Status
 import app.kasrazen.engine.rpg.XpGain
@@ -219,6 +221,12 @@ class Kasrazen(val catalog: Catalog, val profile: Profile) {
     /** Level, rank and stats for the home screen. */
     fun status(state: ProgramState, day: Int): Status = Rpg.status(catalog, profile, state, day, ::progressIndex)
 
+    /** Next strength rank target and the lowest-scoring slot pulling the average down. */
+    fun rankGoal(state: ProgramState): RankGoal? = Rpg.rankGoal(state, ::progressIndex)
+
+    /** Rolling 28-day session count backing the Discipline score. */
+    fun disciplineWindow(state: ProgramState, day: Int): DisciplineWindow = Rpg.disciplineWindow(profile, state, day)
+
     fun balance(state: ProgramState, day: Int): BalanceReport = balance.report(state, day)
 
     fun progressIndex(s: SlotState): Float = ProgressIndex.of(s, catalog, elig)
@@ -275,18 +283,19 @@ class Kasrazen(val catalog: Catalog, val profile: Profile) {
     }
 
     /**
-     * "Can't do it here": what to do instead of [exerciseId] with this profile (which already leaves it out). A
-     * same-level variation first, then the step below on its ladder, then the hardest doable step in the slot no more
-     * than a level above it. Never a big jump: a setup problem isn't a reason to train harder.
+     * "Can't do it here": what to do instead of [exerciseId] with this profile (which already leaves it out). The
+     * closest move in the slot that is no harder: a listed alternative, another chain's variation or the step below.
+     * Only when nothing that easy fits, the smallest step up, at most a level. A setup problem isn't a reason to train harder.
      */
     fun swapFor(exerciseId: String): Exercise? {
         val e = catalog.ex(exerciseId)
-        elig.variationFor(e)?.takeIf { it.id != e.id }?.let { return it }
-        elig.previousStep(e.chainId, e.id)?.takeIf { it.id != e.id }?.let { return it }
-        return catalog.chainsBySlot[catalog.slotOf(e)].orEmpty()
+        val doable = catalog.chainsBySlot[catalog.slotOf(e)].orEmpty()
             .flatMap { c -> elig.ladder(c.id).map { it.second } }
-            .filter { it.id != e.id && it.level <= e.level + 1f }
-            .maxByOrNull { it.level }
+            .filter { it.id != e.id }
+        val listed = e.alternatives.mapNotNull { catalog.exercises[it] }.filter { it.id != e.id && elig.canDo(it) }
+        return listed.filter { it.level <= e.level && it.level >= e.level - 1.5f }.maxByOrNull { it.level }
+            ?: doable.filter { it.level <= e.level }.maxByOrNull { it.level }
+            ?: (listed + doable).filter { it.level <= e.level + 1f }.minByOrNull { it.level }
     }
 
     fun setExercise(state: ProgramState, slot: Slot, exerciseId: String): ProgramState {

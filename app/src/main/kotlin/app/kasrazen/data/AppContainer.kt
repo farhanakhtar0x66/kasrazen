@@ -15,6 +15,7 @@ import app.kasrazen.engine.model.Equip
 import app.kasrazen.engine.model.ProgramState
 import app.kasrazen.engine.model.Profile
 import app.kasrazen.engine.model.SessionLog
+import app.kasrazen.feature.session.SessionDraft
 import app.kasrazen.feel.Feel
 import app.kasrazen.feel.Voice
 import kotlinx.coroutines.CoroutineScope
@@ -55,6 +56,10 @@ data class Saved(
      * before had only "pull-up bar" and "rings or straps", which meant the full kind; [Store.load] upgrades them once.
      */
     val gearTypes: Int = 0,
+    /** The workout in progress, saved after every set; null between workouts. */
+    val session: SessionDraft? = null,
+    /** A finished workout already counted in [program] but maybe not yet in the history file (see [Store.settle]). */
+    val unfiled: SessionLog? = null,
 )
 
 /** Unset fields fall back to the workout profile's body details. */
@@ -128,7 +133,7 @@ class AppContainer(context: Context) {
 class Store(private val dir: File) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; coerceInputValues = true }
 
-    suspend fun load(): Saved = (read("state.json", Saved.serializer()) ?: Saved()).let(::withGearTypes)
+    suspend fun load(): Saved = (read("state.json", Saved.serializer()) ?: Saved(dark = true)).let(::withGearTypes)
 
     /** An older profile's bar and rings keep meaning what they did: a fixed bar and gymnastic rings. */
     private fun withGearTypes(s: Saved): Saved {
@@ -142,16 +147,30 @@ class Store(private val dir: File) {
     suspend fun save(s: Saved) = write("state.json", Saved.serializer(), s)
 
     suspend fun sessions(): List<SessionLog> = read("log.json", ListSerializer(SessionLog.serializer())) ?: emptyList()
-    suspend fun appendSession(log: SessionLog) = write("log.json", ListSerializer(SessionLog.serializer()), sessions() + log)
+
+    /** Files a finished workout. Safe to repeat: after a crash in between, the same workout is never listed twice. */
+    suspend fun settle(s: Saved): Saved {
+        val log = s.unfiled ?: return s
+        val all = sessions()
+        if (all.lastOrNull() != log) write("log.json", ListSerializer(SessionLog.serializer()), all + log)
+        return s.copy(unfiled = null).also { save(it) }
+    }
+
+    /** Gives every session its calendar date, before a new program starts counting days from zero. */
+    suspend fun dateHistory(startEpochDay: Long) {
+        val all = sessions()
+        if (all.any { it.epochDay == null }) write("log.json", ListSerializer(SessionLog.serializer()),
+            all.map { if (it.epochDay == null) it.copy(epochDay = startEpochDay + it.day) else it })
+    }
 
     /** Everything as one JSON document, for backup through the system file picker. */
-    suspend fun exportAll(fuel: app.kasrazen.data.fuel.FuelDump? = null): String = json.encodeToString(Backup.serializer(), Backup(load(), sessions(), fuel = fuel))
+    suspend fun exportAll(fuel: app.kasrazen.data.fuel.FuelDump? = null): String = json.encodeToString(Backup.serializer(), Backup(load().copy(session = null, unfiled = null), sessions(), fuel = fuel))
 
     /** Throws if [text] is not a Kasrazen backup; nothing is written in that case. */
     suspend fun importAll(text: String): Backup {
         val b = json.decodeFromString(Backup.serializer(), text)
         require(b.saved.onboarded && b.saved.program != null) { "not a Kasrazen backup" }
-        save(b.saved)
+        save(b.saved.copy(session = null, unfiled = null))
         write("log.json", ListSerializer(SessionLog.serializer()), b.sessions)
         return b
     }
@@ -162,7 +181,12 @@ class Store(private val dir: File) {
     private suspend fun <T> read(name: String, ser: KSerializer<T>): T? = withContext(Dispatchers.IO) {
         val f = AtomicFile(File(dir, name))
         if (!f.baseFile.exists()) return@withContext null
-        runCatching { json.decodeFromString(ser, f.readFully().decodeToString()) }.getOrNull()
+        runCatching { json.decodeFromString(ser, f.readFully().decodeToString()) }.getOrElse {
+            // Starting fresh would overwrite it on the next save: keep what's there for recovery.
+            android.util.Log.e("Store", "$name is unreadable, kept as $name.bad", it)
+            runCatching { f.baseFile.copyTo(File(dir, "$name.bad"), overwrite = true) }
+            null
+        }
     }
 
     private suspend fun <T> write(name: String, ser: KSerializer<T>, value: T) = withContext(Dispatchers.IO) {

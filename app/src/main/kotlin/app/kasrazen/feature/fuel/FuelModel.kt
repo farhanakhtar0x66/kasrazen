@@ -156,7 +156,7 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
      */
     suspend fun askGemini(current: List<Item>, correction: String? = null): FoodDb.Grounded {
         val photo = lastPhoto ?: throw CloudError("Photo gone. Take it again.")
-        if (!keys.enabled) throw CloudError("Turn on Gemini in You.")
+        if (!keys.enabled) throw CloudError("Turn on Gemini in Player.")
         val t0 = SystemClock.elapsedRealtime()
         val seen = gemini.read(photo, lastGuesses, current = current.map { "${it.food.name} ${it.grams.toInt()} g" }, correction = correction)
         readBy = Reader.GEMINI; readNote = null

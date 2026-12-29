@@ -21,6 +21,7 @@ import app.kasrazen.engine.model.Profile
 import app.kasrazen.engine.model.SessionLog
 import app.kasrazen.engine.rpg.Status
 import app.kasrazen.engine.schedule.SessionPlan
+import app.kasrazen.feature.session.SessionDraft
 import app.kasrazen.feature.session.SessionRun
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -33,7 +34,14 @@ sealed interface Ui {
     data object Onboarding : Ui
     data object Home : Ui
     class Session(val run: SessionRun) : Ui
-    class Summary(val outcome: Kasrazen.LogOutcome, val before: Status, val after: Status, val plan: SessionPlan, val minutes: Int) : Ui
+    class Summary(
+        val outcome: Kasrazen.LogOutcome,
+        val before: Status,
+        val after: Status,
+        val plan: SessionPlan,
+        val minutes: Int,
+        val results: List<ExerciseResult> = emptyList(),
+    ) : Ui
 }
 
 /** One model for the app: loads, holds and saves the user's state, and moves between screens. */
@@ -63,10 +71,10 @@ class AppModel(private val c: AppContainer) : ViewModel() {
     init {
         viewModelScope.launch {
             catalog = c.catalog.await()
-            saved = c.store.load()
+            saved = c.store.settle(c.store.load())
             dark = saved.dark
             applyFeel()
-            ui = if (saved.onboarded && saved.program != null) Ui.Home else Ui.Onboarding
+            ui = if (saved.onboarded && saved.program != null) resumed() ?: Ui.Home else Ui.Onboarding
         }
     }
 
@@ -90,26 +98,53 @@ class AppModel(private val c: AppContainer) : ViewModel() {
     fun nextPlan(): SessionPlan = engine.nextSession(program, today())
 
     fun startSession() {
-        ui = Ui.Session(SessionRun(nextPlan(), catalog, engine.profile))
+        ui = Ui.Session(newRun(nextPlan()))
+    }
+
+    private fun newRun(plan: SessionPlan, from: SessionDraft? = null) =
+        SessionRun(plan, catalog, engine.profile, from) { saved = saved.copy(session = it); persist() }
+
+    /**
+     * The workout the app was closed in the middle of, at the same set. One left for longer than [RESUME_HOURS] is
+     * over: what was logged counts for the day it was done.
+     */
+    private fun resumed(): Ui? {
+        val draft = saved.session ?: return null
+        val open = System.currentTimeMillis() - draft.savedAt < RESUME_HOURS * 3_600_000L
+        if (!draft.fits(catalog)) { saved = saved.copy(session = null); persist(); return null }
+        if (open && draft.phase != SessionRun.Phase.DONE) return Ui.Session(newRun(draft.plan, draft))
+        record(draft.results(), draft.savedAt)
+        return null
+    }
+
+    /** Applies a finished workout to the program and saves both in one write, with the draft gone. Null when nothing was logged. */
+    private fun record(results: List<ExerciseResult>, at: Long): Kasrazen.LogOutcome? {
+        if (results.isEmpty()) { saved = saved.copy(session = null); persist(); return null }
+        val date = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
+        val log = SessionLog((date - saved.startEpochDay).toInt().coerceAtLeast(0), results, date)
+        val outcome = engine.log(program, log)
+        saved = saved.copy(program = outcome.state, lastSessionAt = at, session = null, unfiled = log)
+        val s = saved
+        viewModelScope.launch {
+            saveLock.withLock { c.store.save(s); c.store.settle(s) }
+            saved = saved.copy(unfiled = null)
+        }
+        return outcome
     }
 
     fun finishSession(run: SessionRun) {
-        val results: List<ExerciseResult> = run.results()
-        if (results.isEmpty()) { ui = Ui.Home; return }
+        val results = run.results()
         val day = today()
         val before = engine.status(program, day)
-        val log = SessionLog(day, results)
-        val outcome = engine.log(program, log)
-        saved = saved.copy(program = outcome.state, lastSessionAt = System.currentTimeMillis())
+        val outcome = record(results, System.currentTimeMillis())
+        if (outcome == null) { ui = Ui.Home; return }
         val after = engine.status(outcome.state, day)
-        val s = saved
-        viewModelScope.launch { saveLock.withLock { c.store.save(s); c.store.appendSession(log) } }
         c.share.event("session", mapOf("exercises" to results.size, "sets" to results.sumOf { it.sets.size }, "minutes" to run.minutes(),
             "rank_up" to (after.rank != before.rank)))
-        ui = Ui.Summary(outcome, before, after, run.plan, run.minutes())
+        ui = Ui.Summary(outcome, before, after, run.plan, run.minutes(), results)
     }
 
-    fun abandonSession() { ui = Ui.Home }
+    fun abandonSession() { saved = saved.copy(session = null); persist(); ui = Ui.Home }
 
     /**
      * When the next quest opens: at least [RECOVERY_HOURS] after the last session and not before
@@ -136,20 +171,29 @@ class AppModel(private val c: AppContainer) : ViewModel() {
     /**
      * "Can't do it here": the exercise on screen doesn't fit this user's setup (a doorway bar, low ceiling). It's left
      * out of the plan from now on, the plan refits that slot to the nearest doable step, and the session swaps to it.
-     * Returns the new exercise's name, or null when nothing else fits (the user can still skip).
+     * Null when nothing else fits (the user can still skip).
      */
-    fun cantDoHere(run: SessionRun): String? {
+    fun cantDoHere(run: SessionRun): Swap? {
         val ex = run.exercise
         val slot = run.item.slot
         val p = engine.profile.copy(excluded = engine.profile.excluded + ex.id)
         val k = Kasrazen(catalog, p)
         val to = k.swapFor(ex.id) ?: return null
         val next = k.setExercise(program, slot, to.id)
+        val old = saved
         saved = saved.copy(profile = p, program = next)
-        persist()
-        run.swap(to.id, next.slots[slot]?.targets.orEmpty())
-        return to.name
+        val back = run.swap(to.id, next.slots[slot]?.targets.orEmpty())
+        return Swap(to.name, harder = to.level > ex.level) {
+            saved = saved.copy(profile = old.profile, program = old.program)
+            back()
+        }
     }
+
+    /** What [cantDoHere] did, and how to take it back. */
+    class Swap(val name: String, val harder: Boolean, val undo: () -> Unit)
+
+    /** Lets an exercise left out with [cantDoHere] back into the plan. */
+    fun allowAgain(id: String) = updateProfile(engine.profile.copy(excluded = engine.profile.excluded - id))
 
     fun setVoiceCoach(on: Boolean) {
         saved = saved.copy(voiceCoach = on)
@@ -219,10 +263,13 @@ class AppModel(private val c: AppContainer) : ViewModel() {
         persist()
     }
 
-    /** Wipes the program and goes back to onboarding. Session history file is kept. */
+    /** Wipes the program and goes back to onboarding. History keeps its dates, and app settings and Fuel targets stay. */
     fun startOver() {
-        saved = Saved(dark = dark)
-        persist()
+        val start = saved.startEpochDay
+        saved = saved.copy(profile = null, program = null, onboarded = false, startEpochDay = 0, lastSessionAt = 0, reminder = Reminder(), session = null)
+        val s = saved
+        viewModelScope.launch { saveLock.withLock { c.store.dateHistory(start); c.store.save(s) } }
+        Reminders.schedule(c.app, s)
         ui = Ui.Onboarding
     }
 
@@ -242,6 +289,8 @@ class AppModel(private val c: AppContainer) : ViewModel() {
 
     companion object {
         const val RECOVERY_HOURS = 14
+        /** A workout interrupted for longer than this isn't resumed. */
+        const val RESUME_HOURS = 4
 
         /**
          * When the next quest opens: at least [RECOVERY_HOURS] after the last session and not before

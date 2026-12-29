@@ -51,6 +51,18 @@ data class XpGain(
     val rankUp: Boolean get() = rankAfter > rankBefore
 }
 
+data class RankGoal(
+    val current: Rank,
+    val next: Rank,
+    val currentIndex: Float,
+    val targetIndex: Float,
+    val gap: Float,
+    val slotCount: Int,
+    val lowestSlot: Slot?,
+)
+
+data class DisciplineWindow(val done: Int, val planned: Int, val days: Int = 28)
+
 data class Status(
     val level: Int,
     val xpInto: Long,
@@ -65,7 +77,11 @@ data class Status(
     /** The hardest milestone reached so far, shown as the user's title. */
     val title: String?,
     val questsCleared: Int,
-)
+) {
+    val xpProgress: Float get() = (xpInto.toFloat() / xpNeed.coerceAtLeast(1L)).coerceIn(0f, 1f)
+    val xpToNext: Long get() = (xpNeed - xpInto).coerceAtLeast(0L)
+    val nextRankGap: Float? get() = rank.next?.let { (it.minIndex - index).coerceAtLeast(0f) }
+}
 
 object Rpg {
     const val QUEST_CLEAR = 50
@@ -84,10 +100,45 @@ object Rpg {
 
     fun setXp(level: Float): Int = (10f * (1f + level / 5f)).roundToInt()
 
+    /** Strength slots that count toward rank (excluding grip, which has its own consistency track). */
+    fun rankSlots(state: ProgramState): List<SlotState> =
+        state.slots.values.filter { it.slot.strength && it.slot != Slot.GRIP }
+
     /** Mean progress index over the enabled strength slots. */
     fun strengthIndex(state: ProgramState, index: (SlotState) -> Float): Float {
-        val s = state.slots.values.filter { it.slot.strength && it.slot != Slot.GRIP }
+        val s = rankSlots(state)
         return if (s.isEmpty()) 0f else s.map(index).average().toFloat()
+    }
+
+    /** Exact gap to the next strength rank and the lowest-scoring slot contributing to it. */
+    fun rankGoal(state: ProgramState, index: (SlotState) -> Float): RankGoal? {
+        val s = rankSlots(state)
+        if (s.isEmpty()) return null
+        val scored = s.map { it.slot to index(it) }.sortedBy { it.first.ordinal }
+        val idx = scored.map { it.second }.average().toFloat()
+        val rank = Rank.of(idx)
+        val next = rank.next ?: return null
+        val lowest = scored.minByOrNull { it.second }?.first
+        return RankGoal(
+            current = rank,
+            next = next,
+            currentIndex = idx,
+            targetIndex = next.minIndex,
+            gap = (next.minIndex - idx).coerceAtLeast(0f),
+            slotCount = scored.size,
+            lowestSlot = lowest,
+        )
+    }
+
+    /** Slots contributing to [stat], ordered consistently for display. */
+    fun slotsForStat(state: ProgramState, stat: Stat): List<SlotState> =
+        state.slots.values.filter { it.slot in stat.slots }.sortedBy { it.slot.ordinal }
+
+    /** Sessions completed in the rolling 28-day window behind [Stat.DIS]. */
+    fun disciplineWindow(profile: Profile, state: ProgramState, day: Int): DisciplineWindow {
+        val planned = (profile.daysPerWeek * 4).coerceAtLeast(1)
+        val done = state.questDays.count { it in (day - 27)..day }
+        return DisciplineWindow(done = done, planned = planned)
     }
 
     fun gain(
@@ -132,9 +183,8 @@ object Rpg {
                 if (s.isEmpty()) continue
                 put(st, (s.map(index).average() * 50).roundToInt().coerceIn(0, 999))
             }
-            val planned = profile.daysPerWeek * 4
-            val done = state.questDays.count { it in (day - 27)..day }
-            put(Stat.DIS, (done * 999 / planned.coerceAtLeast(1)).coerceIn(0, 999))
+            val dis = disciplineWindow(profile, state, day)
+            put(Stat.DIS, (dis.done * 999 / dis.planned).coerceIn(0, 999))
         }
         // Title: hardest strength milestone; disciplines (a sprint drill, a swim length) only if there is none.
         val milestones = state.achieved.mapNotNull { catalog.exercises[it] }.filter { it.milestone }

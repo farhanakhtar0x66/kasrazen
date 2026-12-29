@@ -1,20 +1,19 @@
 package app.kasrazen.feature.you
 
-import androidx.compose.runtime.collectAsState
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,16 +23,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import app.kasrazen.ui.kit.TopBand
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.kasrazen.AppModel
 import app.kasrazen.engine.model.Aggressiveness
 import app.kasrazen.engine.model.Profile
 import app.kasrazen.engine.model.SessionLog
+import app.kasrazen.feature.path.RankTile
 import app.kasrazen.feel.feel
 import app.kasrazen.ui.kit.Gap
-import app.kasrazen.ui.kit.Ico
 import app.kasrazen.ui.kit.HoldButton
 import app.kasrazen.ui.kit.KeyButton
 import app.kasrazen.ui.kit.KeyCap
@@ -41,15 +39,18 @@ import app.kasrazen.ui.kit.Label
 import app.kasrazen.ui.kit.Odometer
 import app.kasrazen.ui.kit.Page
 import app.kasrazen.ui.kit.Rule
+import app.kasrazen.ui.kit.SectionTitle
+import app.kasrazen.ui.kit.systemWindow
 import app.kasrazen.ui.kit.Sheet
 import app.kasrazen.ui.kit.TextAction
+import app.kasrazen.ui.kit.TopBand
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 /** Your settings, your history, and your data. Changes apply from the next session. */
 @Composable
@@ -91,32 +92,33 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
 
     Box {
         Page(topInset = false, band = {
-            TopBand(p.name.ifEmpty { "You" }, below = if (sessions.size == 1) "1 session" else "${sessions.size} sessions")
+            val status = remember(model.program, model.today()) { model.status() }
+            TopBand("Player", below = "${p.name} · Lv. ${status.level} · ${status.totalXp} XP") {
+                RankTile(status, 48.dp)
+            }
         }) {
-
-            Label("Your setup")
-            Gap(Kz.s1)
-            Rule()
-            SetupSummary(p)
-            KeyButton("Change setup", onEditSetup, Modifier.fillMaxWidth(), height = 48.dp, icon = Ico.PEN)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                SectionTitle("Loadout", Modifier.weight(1f))
+                TextAction("Edit setup", onEditSetup, color = Kz.colors.arc)
+            }
+            Gap(6.dp)
+            Column(Modifier.fillMaxWidth().systemWindow(Kz.colors.isDark).padding(18.dp, 12.dp)) {
+                SetupSummary(p)
+            }
             Gap(Kz.s5)
-
-            Label("Reminders")
-            Gap(Kz.s1)
-            Rule()
+            SectionTitle("Reminders")
+            Gap(Kz.s2)
             ReminderPicker(model.saved.reminder) { model.setReminder(it) }
             Gap(Kz.s5)
-
-            Label("Schedule")
-            Gap(Kz.s1)
-            Rule()
+            SectionTitle("Schedule")
+            Gap(Kz.s2)
             Setting("Days a week", p.daysPerWeek, 2..6) { set { copy(daysPerWeek = it) } }
             Setting("Minutes a session", p.minutesPerSession, 15..90, step = 5) { set { copy(minutesPerSession = it) } }
             Setting("Most exercises", p.maxExercises, 3..10) { set { copy(maxExercises = it) } }
             Setting("Sets each", p.setsPerExercise, 2..5) { set { copy(setsPerExercise = it) } }
 
             Gap(Kz.s5)
-            Label("How fast to push")
+            SectionTitle("Progression speed")
             Gap(Kz.s2)
             Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
                 listOf(Aggressiveness.CONSERVATIVE to "Slow", Aggressiveness.STANDARD to "Normal", Aggressiveness.AGGRESSIVE to "Fast").forEach { (a, name) ->
@@ -126,7 +128,7 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             }
 
             Gap(Kz.s5)
-            Label("Plan")
+            SectionTitle("Plan")
             Gap(Kz.s1)
             Rule()
             Column {
@@ -136,10 +138,18 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
                 Toggle("Supersets when short on time", p.supersets, { set { copy(supersets = !supersets) } })
                 Toggle("Rest lock", model.saved.restLock, { model.setRestLock(!model.saved.restLock) },
                     sub = "${AppModel.RECOVERY_HOURS} h between sessions")
+                // Exercises dropped with "Can't do it here", each with a way back in.
+                p.excluded.mapNotNull { model.catalog.exercises[it] }.forEach { ex ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) { Txt(ex.name, Kz.type.bodyStrong); Label("Left out of your plan") }
+                        TextAction("Allow again", { model.allowAgain(ex.id) }, color = Kz.colors.arc)
+                    }
+                    Rule()
+                }
             }
 
             Gap(Kz.s5)
-            Label("Phone")
+            SectionTitle("Phone")
             Gap(Kz.s1)
             Rule()
             Column {
@@ -150,7 +160,7 @@ fun YouPage(model: AppModel, dark: Boolean, onToggleDark: () -> Unit, onEditSetu
             }
 
             Gap(Kz.s5)
-            Label("History")
+            SectionTitle("History")
             Gap(Kz.s1)
             Rule()
             if (sessions.isEmpty()) Txt("Nothing yet.", Kz.type.body, Modifier.padding(vertical = Kz.s3), color = Kz.colors.inkSoft)
@@ -217,7 +227,6 @@ private fun SetupSummary(p: Profile) {
             Txt(v, Kz.type.body, Modifier.weight(1f), maxLines = 2)
         }
     }
-    Gap(Kz.s2)
 }
 
 /** A number setting: name on the left, − n + on small keys on the right. */
@@ -229,11 +238,11 @@ private fun Setting(title: String, value: Int, range: IntRange, step: Int = 1, s
             Txt(title, Kz.type.bodyStrong)
             if (sub != null) Label(sub)
         }
-        KeyCap({ onChange((value - step).coerceAtLeast(range.first)); f?.tick(0.4f) }, Modifier.size(44.dp), height = 44.dp, enabled = value > range.first, label = "Less $title") {
+        KeyCap({ onChange((value - step).coerceAtLeast(range.first)); f?.tick(0.4f) }, Modifier.size(48.dp), height = 48.dp, enabled = value > range.first, label = "Less $title") {
             Txt("−", Kz.type.title)
         }
         Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) { Odometer(value, Kz.type.title) }
-        KeyCap({ onChange((value + step).coerceAtMost(range.last)); f?.tick(0.6f) }, Modifier.size(44.dp), height = 44.dp, enabled = value < range.last, label = "More $title") {
+        KeyCap({ onChange((value + step).coerceAtMost(range.last)); f?.tick(0.6f) }, Modifier.size(48.dp), height = 48.dp, enabled = value < range.last, label = "More $title") {
             Txt("+", Kz.type.title)
         }
     }
@@ -242,7 +251,7 @@ private fun Setting(title: String, value: Int, range: IntRange, step: Int = 1, s
 
 @Composable
 private fun HistoryRow(model: AppModel, s: SessionLog) {
-    val date = LocalDate.ofEpochDay(model.epochOf(s.day)).format(DateTimeFormatter.ofPattern("EEE d MMM"))
+    val date = LocalDate.ofEpochDay(s.epochDay ?: model.epochOf(s.day)).format(DateTimeFormatter.ofPattern("EEE d MMM"))
     val sets = s.results.sumOf { r -> r.sets.count { it.done > 0 } }
     val names = s.results.mapNotNull { model.catalog.exercises[it.exerciseId]?.name }
     Column(Modifier.fillMaxWidth().padding(vertical = Kz.s3)) {
@@ -271,7 +280,6 @@ internal fun Toggle(title: String, on: Boolean, onClick: () -> Unit, sub: String
             Txt(title, Kz.type.bodyStrong)
             if (sub != null) Label(sub)
         }
-        // Material switch, in sign colours: black track and yellow thumb when on (yellow track at night).
         androidx.compose.material3.Switch(
             checked = on, onCheckedChange = null,
             colors = androidx.compose.material3.SwitchDefaults.colors(
