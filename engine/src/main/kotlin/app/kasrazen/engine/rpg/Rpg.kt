@@ -110,6 +110,16 @@ object Rpg {
         return if (s.isEmpty()) 0f else s.map(index).average().toFloat()
     }
 
+    /** How many strength slots stand higher than at the start of the 28-day window, and how many there are. */
+    fun risen(state: ProgramState, day: Int): Pair<Int, Int> {
+        val slots = rankSlots(state)
+        val up = slots.count { s ->
+            val h = s.history.filter { it.day in (day - 27)..day }
+            h.size >= 2 && h.last().index > h.first().index
+        }
+        return up to slots.size
+    }
+
     /** Exact gap to the next strength rank and the lowest-scoring slot contributing to it. */
     fun rankGoal(state: ProgramState, index: (SlotState) -> Float): RankGoal? {
         val s = rankSlots(state)

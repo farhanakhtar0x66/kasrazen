@@ -53,6 +53,9 @@ fun HoldButton(
     accent: Color = Kz.colors.primary,
     holdMillis: Int = 900,
     height: Dp = 64.dp,
+    shape: androidx.compose.ui.graphics.Shape = androidx.compose.foundation.shape.CutCornerShape(9.dp),
+    style: androidx.compose.ui.text.TextStyle = Kz.type.title,
+    onAccent: Color? = null,
 ) {
     val progress = remember { Animatable(0f) }
     val burst = remember { Animatable(0f) }
@@ -61,10 +64,9 @@ fun HoldButton(
     val f = feel
     val reduce = Kz.reduceMotion
     val colors = Kz.colors
-    val shape = androidx.compose.foundation.shape.CutCornerShape(9.dp)
     // The pill is the accent; holding sweeps the highlight across it, the label inverting under the sweep.
     val sweep = if (accent == colors.band) colors.sign else colors.band
-    val labelOn = when (accent) { colors.primary -> colors.onPrimary; colors.band -> colors.onBand; colors.danger -> if (colors.isDark) colors.onAccent else Color.White; else -> colors.onAccent }
+    val labelOn = onAccent ?: when (accent) { colors.primary -> colors.onPrimary; colors.band -> colors.onBand; colors.danger -> if (colors.isDark) colors.onAccent else Color.White; else -> colors.onAccent }
     val labelSwept = if (sweep == colors.band) colors.onBand else colors.onSign
 
     fun complete() {
@@ -123,7 +125,7 @@ fun HoldButton(
         ) {
             val w = maxWidth
             @Composable fun Label(color: Color) = Box(Modifier.requiredWidth(w).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                Txt(text, Kz.type.title, color = color, maxLines = 1)
+                Txt(text, style, color = color, maxLines = 1)
             }
             Label(labelOn)
             Box(Modifier.fillMaxHeight().fillMaxWidth(progress.value).clipToBounds().background(sweep), contentAlignment = Alignment.CenterStart) {

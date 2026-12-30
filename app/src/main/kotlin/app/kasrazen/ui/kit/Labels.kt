@@ -71,9 +71,9 @@ fun FamilyMark(family: Family, modifier: Modifier = Modifier) {
     Box(modifier.padding(end = 6.dp).background(Kz.colors.accent(family), RoundedCornerShape(3.dp)).padding(5.dp))
 }
 
-/** Bottom sheet: scrim + paper panel that slides up. Tap the scrim to dismiss. */
+/** Bottom sheet: scrim + paper panel that slides up. Tap the scrim to dismiss. [plain] is the look in DESIGN.md. */
 @Composable
-fun Sheet(visible: Boolean, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun Sheet(visible: Boolean, onDismiss: () -> Unit, plain: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     // Back closes the sheet, not the screen under it.
     androidx.activity.compose.BackHandler(enabled = visible, onBack = onDismiss)
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
@@ -84,7 +84,8 @@ fun Sheet(visible: Boolean, onDismiss: () -> Unit, content: @Composable ColumnSc
             // Rides above the keyboard and scrolls when it can't fit: the label sheet's Save button sat behind the keyboard.
             Column(
                 Modifier.fillMaxWidth()
-                    .background(Kz.colors.paper).systemWindow(Kz.colors.isDark)
+                    .then(if (plain) Modifier.background(app.kasrazen.ui.theme.Look.current.paper, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                        else Modifier.background(Kz.colors.paper).systemWindow(Kz.colors.isDark))
                     .clickable(remember { MutableInteractionSource() }, null) {}
                     .navigationBarsPadding()
                     .imePadding()
@@ -93,7 +94,7 @@ fun Sheet(visible: Boolean, onDismiss: () -> Unit, content: @Composable ColumnSc
             ) {
                 // Material drag handle: says "this is a sheet; swipe or tap outside to close".
                 Box(Modifier.fillMaxWidth().padding(vertical = Kz.s3), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(width = 42.dp, height = 2.dp).background(Kz.colors.arc))
+                    Box(Modifier.size(width = 42.dp, height = 2.dp).background(if (plain) app.kasrazen.ui.theme.Look.current.line else Kz.colors.arc))
                 }
                 content()
             }

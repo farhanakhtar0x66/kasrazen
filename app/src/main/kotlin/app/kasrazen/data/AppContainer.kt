@@ -15,6 +15,7 @@ import app.kasrazen.engine.model.Equip
 import app.kasrazen.engine.model.ProgramState
 import app.kasrazen.engine.model.Profile
 import app.kasrazen.engine.model.SessionLog
+import app.kasrazen.engine.schedule.Readiness
 import app.kasrazen.feature.session.SessionDraft
 import app.kasrazen.feel.Feel
 import app.kasrazen.feel.Voice
@@ -60,6 +61,13 @@ data class Saved(
     val session: SessionDraft? = null,
     /** A finished workout already counted in [program] but maybe not yet in the history file (see [Store.settle]). */
     val unfiled: SessionLog? = null,
+    /** The part of the same workout that [unfiled] takes the place of in the history. */
+    val replaces: SessionLog? = null,
+    /** The last workout's day and ring; it can be gone on with until midnight. */
+    val today: TodayWork? = null,
+    /** How the user said they feel, and the day they said it. */
+    val readiness: Readiness = Readiness.OK,
+    val readinessDay: Long = 0,
 )
 
 /** Unset fields fall back to the workout profile's body details. */
@@ -152,8 +160,9 @@ class Store(private val dir: File) {
     suspend fun settle(s: Saved): Saved {
         val log = s.unfiled ?: return s
         val all = sessions()
-        if (all.lastOrNull() != log) write("log.json", ListSerializer(SessionLog.serializer()), all + log)
-        return s.copy(unfiled = null).also { save(it) }
+        val next = all.filing(log, s.replaces)
+        if (next != all) write("log.json", ListSerializer(SessionLog.serializer()), next)
+        return s.copy(unfiled = null, replaces = null).also { save(it) }
     }
 
     /** Gives every session its calendar date, before a new program starts counting days from zero. */
@@ -164,13 +173,13 @@ class Store(private val dir: File) {
     }
 
     /** Everything as one JSON document, for backup through the system file picker. */
-    suspend fun exportAll(fuel: app.kasrazen.data.fuel.FuelDump? = null): String = json.encodeToString(Backup.serializer(), Backup(load().copy(session = null, unfiled = null), sessions(), fuel = fuel))
+    suspend fun exportAll(fuel: app.kasrazen.data.fuel.FuelDump? = null): String = json.encodeToString(Backup.serializer(), Backup(load().copy(session = null, unfiled = null, replaces = null, today = null), sessions(), fuel = fuel))
 
     /** Throws if [text] is not a Kasrazen backup; nothing is written in that case. */
     suspend fun importAll(text: String): Backup {
         val b = json.decodeFromString(Backup.serializer(), text)
         require(b.saved.onboarded && b.saved.program != null) { "not a Kasrazen backup" }
-        save(b.saved.copy(session = null, unfiled = null))
+        save(b.saved.copy(session = null, unfiled = null, replaces = null, today = null))
         write("log.json", ListSerializer(SessionLog.serializer()), b.sessions)
         return b
     }

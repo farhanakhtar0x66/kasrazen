@@ -14,6 +14,7 @@ import app.kasrazen.engine.model.Family
 import app.kasrazen.engine.model.Metric
 import app.kasrazen.engine.model.Profile
 import app.kasrazen.engine.model.SetResult
+import app.kasrazen.engine.schedule.DayRing
 import app.kasrazen.engine.schedule.Planned
 import app.kasrazen.engine.schedule.SessionPlan
 import kotlinx.serialization.Serializable
@@ -37,7 +38,20 @@ data class SessionDraft(
     /** Time spent so far, not counting time the app was closed. */
     val activeMs: Long = 0,
     val savedAt: Long = 0,
+    /** Goes on with a workout that was stopped earlier the same day. */
+    val continued: Boolean = false,
 ) {
+    /** Sets still to do, per exercise. Skipped ones have none. */
+    val left: List<Int> get() = items.indices.map { if (it in skipped) 0 else (items[it].sets - logged[it].size).coerceAtLeast(0) }
+    val pending: Boolean get() = left.any { it > 0 }
+    val ring: DayRing get() = DayRing(
+        done = items.indices.sumOf { i -> logged[i].count { it.result.done > 0 }.coerceAtMost(items[i].sets) },
+        total = items.sumOf { it.sets },
+    )
+
+    /** The same workout, open again at its next set. */
+    fun reopened() = copy(phase = SessionRun.Phase.WORK, restEndsAt = 0, continued = true)
+
     /** False when an app update changed the catalog under it, or it can't be a real run. */
     fun fits(catalog: Catalog): Boolean = items.isNotEmpty() && logged.size == items.size && items.size == plan.items.size &&
         index in SessionRun.buildSteps(items).indices && warmIndex <= plan.warmup.size &&
@@ -90,6 +104,8 @@ class SessionRun(
     val muscleNames = catalog.data.muscles.associate { it.id to it.name }
 
     private val logged: List<MutableList<LoggedSet>> = items.indices.map { from?.logged?.get(it).orEmpty().toMutableList() }
+    /** True when this goes on with a workout stopped earlier today. */
+    val continued: Boolean = from?.continued ?: false
     private val skipped = from?.skipped.orEmpty().toMutableSet()
     /** On the [elapsed] clock, moved back by the time already spent before a restart. */
     private val started = elapsed() - (from?.activeMs ?: 0L)
@@ -105,7 +121,7 @@ class SessionRun(
     fun draft() = SessionDraft(
         plan, items.toList(), phase, index, logged.map { it.toList() }, skipped.toSet(), warmIndex,
         restEndsAt = if (phase == Phase.REST) wall() + restEnd - elapsed() else 0L, restTotal = restTotal,
-        activeMs = elapsed() - started, savedAt = wall(),
+        activeMs = elapsed() - started, savedAt = wall(), continued = continued,
     )
 
     private fun changed() = onChange(draft())

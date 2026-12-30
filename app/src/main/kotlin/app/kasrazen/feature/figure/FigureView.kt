@@ -90,7 +90,7 @@ import kotlin.math.roundToInt
 val LocalBody = staticCompositionLocalOf { Body() }
 
 /** The studio's backdrop, as AthleteRenderer draws it. Shown until the athlete is ready and while a demo fades to start over. */
-private val studioBackdrop = Brush.verticalGradient(
+internal val studioBackdrop = Brush.verticalGradient(
     0f to Color(0xFF122540), 0.56f to Color(0xFF132946), 0.8f to Color(0xFF1F3E60), 1f to Color(0xFF2F557B),
 )
 
@@ -121,6 +121,37 @@ fun AthletePreview(body: Body, modifier: Modifier = Modifier) {
         onRelease = { it.dispose() },
         update = { it.show(StudioFrame(m, time.floatValue, yaw, fit, who)) },
     )
+}
+
+/**
+ * [ex] on a loop with nothing to tap, for the card on Home. Fills its space. The drawing stops while not [playing].
+ * Phones that can't draw the athlete get the still.
+ */
+@Composable
+fun AthleteLoop(ex: Exercise, playing: Boolean, modifier: Modifier = Modifier) {
+    var failed by remember { mutableStateOf(false) }
+    if (failed || ex.id !in StudioReady) { FigureStill(ex, modifier); return }
+    val you = LocalBody.current
+    val who = remember(you) { Physique.of(you) }
+    val m = remember(ex.id) { Demos.of(ex).motion }
+    val fit = remember(ex.id) { Fit.of(m, Camera(m.view, m.tilt)) }
+    val time = remember(ex.id) { mutableFloatStateOf(0f) }
+    val run = playing && !Kz.reduceMotion
+    LaunchedEffect(ex.id, run) {
+        var last = -1L
+        while (run) withFrameNanos { now ->
+            if (last > 0) time.floatValue = (time.floatValue + (now - last).coerceAtMost(100_000_000L) / 1e9f) % m.period
+            last = now
+        }
+    }
+    Box(modifier.background(studioBackdrop)) {
+        AndroidView(
+            factory = { StudioView(it) { failed = true } },
+            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = m.fadeAt(time.floatValue) },
+            onRelease = { it.dispose() },
+            update = { it.show(StudioFrame(m, time.floatValue, m.view, fit, who)) },
+        )
+    }
 }
 
 private enum class DemoView { FORM, TURN, ATLAS, DIAGRAM }

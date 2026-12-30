@@ -21,7 +21,7 @@ import app.kasrazen.feel.feel
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
 
-private val destinations = listOf("Quests", "Fuel", "Status", "Player")
+private val destinations = listOf("Home", "Fuel", "Status", "Player")
 
 @Composable
 internal fun NavBar(current: Int, onTab: (Int) -> Unit) {
@@ -55,7 +55,7 @@ internal fun NavBar(current: Int, onTab: (Int) -> Unit) {
     }
 }
 
-/** A blade, a flask, a stat crystal and a player silhouette on the same 24-unit grid. */
+/** A house, a flask, a stat crystal and a player silhouette on the same 24-unit grid. */
 @Composable
 private fun Sigil(index: Int, color: Color) {
     Canvas(Modifier.size(24.dp)) {
@@ -71,10 +71,8 @@ private fun Sigil(index: Int, color: Color) {
             }
             when (index) {
                 0 -> {
-                    trace(8,13,18,3,22,2,21,7,11,17)
-                    trace(5,11,13,19)
-                    trace(9,15,3,21)
-                    trace(2,20,4,22)
+                    trace(2,12,12,3,22,12)
+                    trace(5,10,5,21,19,21,19,10)
                 }
                 1 -> {
                     trace(8,3,16,3)

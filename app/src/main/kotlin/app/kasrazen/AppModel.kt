@@ -10,6 +10,9 @@ import app.kasrazen.data.AppContainer
 import app.kasrazen.data.Reminder
 import app.kasrazen.data.Reminders
 import app.kasrazen.data.Saved
+import app.kasrazen.data.TodayWork
+import app.kasrazen.data.edited
+import app.kasrazen.data.filed
 import app.kasrazen.engine.DisciplineStart
 import app.kasrazen.engine.model.Change
 import app.kasrazen.engine.model.Slot
@@ -20,6 +23,7 @@ import app.kasrazen.engine.model.ProgramState
 import app.kasrazen.engine.model.Profile
 import app.kasrazen.engine.model.SessionLog
 import app.kasrazen.engine.rpg.Status
+import app.kasrazen.engine.schedule.Readiness
 import app.kasrazen.engine.schedule.SessionPlan
 import app.kasrazen.feature.session.SessionDraft
 import app.kasrazen.feature.session.SessionRun
@@ -95,10 +99,20 @@ class AppModel(private val c: AppContainer) : ViewModel() {
 
     fun status(): Status = engine.status(program, today())
 
-    fun nextPlan(): SessionPlan = engine.nextSession(program, today())
+    fun nextPlan(): SessionPlan = engine.nextSession(program, today(), readiness)
 
+    /** How the user feels today. Back to OK every morning. */
+    val readiness: Readiness get() = if (saved.readinessDay == LocalDate.now().toEpochDay()) saved.readiness else Readiness.OK
+
+    fun setReadiness(r: Readiness) { saved = saved.copy(readiness = r, readinessDay = LocalDate.now().toEpochDay()); persist() }
+
+    /** Today's workout once some of it is done. */
+    val todayWork: TodayWork? get() = saved.today?.takeIf { it.epochDay == LocalDate.now().toEpochDay() && it.draft.fits(catalog) }
+
+    /** Goes on with today's workout if sets are left, else starts the next one. */
     fun startSession() {
-        ui = Ui.Session(newRun(nextPlan()))
+        val open = todayWork?.takeIf { it.base != null }?.draft?.reopened()
+        ui = Ui.Session(if (open != null) newRun(open.plan, open) else newRun(nextPlan()))
     }
 
     private fun newRun(plan: SessionPlan, from: SessionDraft? = null) =
@@ -113,21 +127,19 @@ class AppModel(private val c: AppContainer) : ViewModel() {
         val open = System.currentTimeMillis() - draft.savedAt < RESUME_HOURS * 3_600_000L
         if (!draft.fits(catalog)) { saved = saved.copy(session = null); persist(); return null }
         if (open && draft.phase != SessionRun.Phase.DONE) return Ui.Session(newRun(draft.plan, draft))
-        record(draft.results(), draft.savedAt)
+        record(draft, draft.savedAt)
         return null
     }
 
     /** Applies a finished workout to the program and saves both in one write, with the draft gone. Null when nothing was logged. */
-    private fun record(results: List<ExerciseResult>, at: Long): Kasrazen.LogOutcome? {
-        if (results.isEmpty()) { saved = saved.copy(session = null); persist(); return null }
+    private fun record(draft: SessionDraft, at: Long): Kasrazen.LogOutcome? {
         val date = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
-        val log = SessionLog((date - saved.startEpochDay).toInt().coerceAtLeast(0), results, date)
-        val outcome = engine.log(program, log)
-        saved = saved.copy(program = outcome.state, lastSessionAt = at, session = null, unfiled = log)
+        val (next, outcome) = saved.filed(engine, draft, at, date) ?: run { saved = saved.copy(session = null); persist(); return null }
+        saved = next
         val s = saved
         viewModelScope.launch {
             saveLock.withLock { c.store.save(s); c.store.settle(s) }
-            saved = saved.copy(unfiled = null)
+            saved = saved.copy(unfiled = null, replaces = null)
         }
         return outcome
     }
@@ -135,11 +147,12 @@ class AppModel(private val c: AppContainer) : ViewModel() {
     fun finishSession(run: SessionRun) {
         val results = run.results()
         val day = today()
-        val before = engine.status(program, day)
-        val outcome = record(results, System.currentTimeMillis())
+        // Going on with today's workout: the summary covers all of it, so it compares with before the first part.
+        val before = engine.status(saved.today?.base?.takeIf { run.continued } ?: program, day)
+        val outcome = record(run.draft(), System.currentTimeMillis())
         if (outcome == null) { ui = Ui.Home; return }
         val after = engine.status(outcome.state, day)
-        c.share.event("session", mapOf("exercises" to results.size, "sets" to results.sumOf { it.sets.size }, "minutes" to run.minutes(),
+        if (!run.continued) c.share.event("session", mapOf("exercises" to results.size, "sets" to results.sumOf { it.sets.size }, "minutes" to run.minutes(),
             "rank_up" to (after.rank != before.rank)))
         ui = Ui.Summary(outcome, before, after, run.plan, run.minutes(), results)
     }
@@ -162,8 +175,9 @@ class AppModel(private val c: AppContainer) : ViewModel() {
      * without starting over. Returns what moved, in plain words.
      */
     fun applySetup(p: Profile, starts: Map<Slot, DisciplineStart>): List<Change> {
-        val (next, changes) = Kasrazen(catalog, p).reconcile(program, starts)
-        saved = saved.copy(profile = p, program = next)
+        val k = Kasrazen(catalog, p)
+        val changes = k.reconcile(program, starts).second
+        saved = saved.edited { k.reconcile(it, starts).first }.copy(profile = p)
         persist()
         return changes
     }
@@ -179,12 +193,11 @@ class AppModel(private val c: AppContainer) : ViewModel() {
         val p = engine.profile.copy(excluded = engine.profile.excluded + ex.id)
         val k = Kasrazen(catalog, p)
         val to = k.swapFor(ex.id) ?: return null
-        val next = k.setExercise(program, slot, to.id)
         val old = saved
-        saved = saved.copy(profile = p, program = next)
-        val back = run.swap(to.id, next.slots[slot]?.targets.orEmpty())
+        saved = saved.edited { k.setExercise(it, slot, to.id) }.copy(profile = p)
+        val back = run.swap(to.id, program.slots[slot]?.targets.orEmpty())
         return Swap(to.name, harder = to.level > ex.level) {
-            saved = saved.copy(profile = old.profile, program = old.program)
+            saved = saved.copy(profile = old.profile, program = old.program, today = old.today)
             back()
         }
     }
@@ -228,7 +241,7 @@ class AppModel(private val c: AppContainer) : ViewModel() {
 
     /** Swaps a slot's exercise (pick from the path, step up or down). */
     fun changeProgram(f: (Kasrazen, ProgramState) -> ProgramState) {
-        saved = saved.copy(program = f(engine, program))
+        saved = saved.edited { f(engine, it) }
         persist()
     }
 
@@ -266,7 +279,7 @@ class AppModel(private val c: AppContainer) : ViewModel() {
     /** Wipes the program and goes back to onboarding. History keeps its dates, and app settings and Fuel targets stay. */
     fun startOver() {
         val start = saved.startEpochDay
-        saved = saved.copy(profile = null, program = null, onboarded = false, startEpochDay = 0, lastSessionAt = 0, reminder = Reminder(), session = null)
+        saved = saved.copy(profile = null, program = null, onboarded = false, startEpochDay = 0, lastSessionAt = 0, reminder = Reminder(), session = null, today = null, readinessDay = 0)
         val s = saved
         viewModelScope.launch { saveLock.withLock { c.store.dateHistory(start); c.store.save(s) } }
         Reminders.schedule(c.app, s)

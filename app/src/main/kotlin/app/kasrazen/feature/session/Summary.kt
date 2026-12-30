@@ -68,7 +68,7 @@ fun Summary(model: AppModel, s: Ui.Summary) {
     }
     val trained = s.outcome.state.slots.values.filter { st -> s.plan.items.any { it.slot == st.slot } }
 
-    Page(bottom = { KeyButton("Return to quests", { model.home() }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 64.dp, icon = Ico.HOME) }) {
+    Page(bottom = { KeyButton("Back to Home", { model.home() }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 64.dp, icon = Ico.HOME) }) {
         SealTitle(if (partial) "Progress saved" else "Quest clear")
         Gap(Kz.s4)
         Reveal { Row(Modifier.fillMaxWidth().rankField()

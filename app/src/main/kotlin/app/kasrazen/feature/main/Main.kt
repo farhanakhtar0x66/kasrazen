@@ -61,7 +61,7 @@ import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
 
 /**
- * The app between sessions: four persistent system destinations, and an exercise page that opens over them. Back closes the exercise page, then returns to Quests.
+ * The app between sessions: four persistent system destinations, and an exercise page that opens over them. Back closes the exercise page, then returns to Home.
  */
 @Composable
 fun Main(model: AppModel, dark: Boolean, onToggleDark: () -> Unit) {
@@ -77,19 +77,19 @@ fun Main(model: AppModel, dark: Boolean, onToggleDark: () -> Unit) {
 
     Box(Modifier.fillMaxSize().background(Kz.colors.paper)) {
         Column(Modifier.fillMaxSize()) {
-            // The bar below owns the navigation-bar inset, so pages pad for the status bar only.
-            Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(WindowInsets.navigationBars)) {
+            // Home has its own way to the other pages. Elsewhere the bar below owns the navigation-bar inset, so pages pad for the status bar only.
+            Box(Modifier.weight(1f).fillMaxWidth().then(if (tab == 0) Modifier else Modifier.consumeWindowInsets(WindowInsets.navigationBars))) {
                 // Material fade-through between destinations.
                 AnimatedContent(tab, transitionSpec = { fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(90)) }, label = "tab") { page ->
                     when (page) {
-                        0 -> Home(model, open, onFuel = { tab = 1 })
+                        0 -> Home(model, open, onFuel = { tab = 1 }, onStatus = { tab = 2 }, onYou = { tab = 3 })
                         1 -> FuelPage(model) { logging = it }
                         2 -> PathPage(model, open)
                         else -> YouPage(model, dark, onToggleDark) { setup = true }
                     }
                 }
             }
-            NavBar(tab) { tab = it }
+            if (tab != 0) NavBar(tab) { tab = it }
         }
         AnimatedContent(
             stack.lastOrNull(),

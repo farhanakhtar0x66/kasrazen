@@ -92,7 +92,7 @@ Tests: `./gradlew :engine:test :fuel:test` and, in `ml-pipeline/`, `.venv/bin/py
 - [Food Portion Benchmark](https://huggingface.co/datasets/issai/Food_Portion_Benchmark) (ISSAI): CC BY-NC 4.0.
 - Wikimedia Commons photos: CC BY / BY-SA / CC0, with per-photo attribution in `ml-pipeline/data/raw/dish/SOURCES.csv`.
 
-**Font:** Geist (SIL Open Font License).
+**Fonts:** Anek Latin (the new look, Home so far) and Geist, Cinzel and Rajdhani (all SIL Open Font License).
 
 ## Licence
 

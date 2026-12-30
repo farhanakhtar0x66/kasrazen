@@ -28,8 +28,10 @@ import app.kasrazen.engine.rpg.Status
 import app.kasrazen.engine.rpg.XpGain
 import app.kasrazen.engine.progress.ProgressIndex
 import app.kasrazen.engine.progress.Ranges
+import app.kasrazen.engine.schedule.Readiness
 import app.kasrazen.engine.schedule.Scheduler
 import app.kasrazen.engine.schedule.SessionPlan
+import app.kasrazen.engine.schedule.at
 import kotlinx.serialization.Serializable
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -193,8 +195,10 @@ class Kasrazen(val catalog: Catalog, val profile: Profile) {
         return s.copy(lo = r.lo, hi = r.hi, targets = s.targets.map { it.coerceIn(r.lo, r.hi) })
     }
 
-    fun nextSession(state: ProgramState, day: Int): SessionPlan =
+    /** The next workout, sized to how the user feels today. */
+    fun nextSession(state: ProgramState, day: Int, readiness: Readiness = Readiness.OK): SessionPlan =
         scheduler.next(state, day, balance.report(state, day).focus)
+            .at(readiness, lighter = state.slots.values.filter { it.phase == Phase.DELOAD }.map { it.slot }.toSet())
 
     /** Today's prescription for one slot, regardless of whether the scheduler would pick it. */
     fun prescribe(state: ProgramState, slot: Slot, day: Int) =
@@ -226,6 +230,9 @@ class Kasrazen(val catalog: Catalog, val profile: Profile) {
 
     /** Rolling 28-day session count backing the Discipline score. */
     fun disciplineWindow(state: ProgramState, day: Int): DisciplineWindow = Rpg.disciplineWindow(profile, state, day)
+
+    /** Strength moves that got harder in the last 28 days, out of all that count toward rank. */
+    fun risen(state: ProgramState, day: Int): Pair<Int, Int> = Rpg.risen(state, day)
 
     fun balance(state: ProgramState, day: Int): BalanceReport = balance.report(state, day)
 

@@ -1,34 +1,52 @@
 ---
 name: Kasrazen
-description: A native Android training system built around individual exercise progress, quest windows and an offline skill archive.
+description: A home training and Indian food app where one ring shows today's work, and the athlete on the card is shaped like you.
 colors:
-  midnight: "#020814"
-  panel: "#091C34"
-  edge: "#23517A"
-  ice: "#80E6FF"
-  ink: "#F0F9FF"
-  secondary: "#A8C4DE"
-  danger: "#FFB4AB"
-  day: "#EDF6FF"
-  day-ink: "#07172D"
-  day-accent: "#005C97"
+  ink: "#0D1D33"
+  soft: "#55606F"
+  paper: "#FFFFFF"
+  fill: "#F2F0ED"
+  line: "#DEDAD4"
+  red: "#D23110"
+  red-text: "#C22C0D"
+  card: "#16304D"
+  card-deep: "#0E213A"
+  ring-goal: "#FF8F70"
+  ring-push: "#7FD6CB"
+  fuel: "#C98A1B"
+  discipline: "#2F86B0"
+  night-paper: "#070F1B"
+  night-ink: "#F3F1EE"
+  night-soft: "#A9B6C6"
+  night-fill: "#182739"
+  night-line: "#2C3F57"
+  night-red-text: "#FF9478"
 typography:
-  window:
-    fontFamily: Cinzel
-    fontWeight: 610
-    fontSize: 20sp
-  target:
-    fontFamily: Rajdhani
-    fontWeight: 700
-    fontSize: 62sp
+  number:
+    fontFamily: Anek Latin
+    fontWeight: 750
+    fontStretch: 118%
+  title:
+    fontFamily: Anek Latin
+    fontWeight: 720
+    fontStretch: 112%
+    fontSize: 26sp
   body:
-    fontFamily: Geist
-    fontSize: 15sp
-    lineHeight: 22sp
+    fontFamily: Anek Latin
+    fontWeight: 400
+    fontSize: 16sp
+    lineHeight: 23sp
   label:
-    fontFamily: Geist
+    fontFamily: Anek Latin
+    fontWeight: 620
     fontSize: 13sp
-    lineHeight: 18sp
+    lineHeight: 16sp
+rounded:
+  card: 32dp
+  panel: 28dp
+  corner-button: 20dp
+  badge: 16dp
+  control: 999dp
 spacing:
   s1: 4dp
   s2: 8dp
@@ -36,32 +54,69 @@ spacing:
   s4: 16dp
   s5: 20dp
   s6: 32dp
-  s7: 48dp
 ---
 
 # Kasrazen
 
-## Visual language
+The owner approved this look on 2026-12-30. The clickable reference is [docs/ui-prototype/final.html](docs/ui-prototype/final.html); open it before building a screen.
 
-One luminous window carries the current decision. The atmospheric backdrop, thin double frames, diamond rules and notification ring are drawn in Compose. Reserve large lettering for the active target. Keep instructions, names and units in sentence case. Do not place character art behind text.
+## Status
 
-A new player enters through a short invitation. The first rank is an estimate until a session is logged. New profiles default to the midnight palette. The Player tab offers system, light and dark modes, and saved preferences take precedence. Use high-contrast red only for pain and destructive actions. Yellow and blue in the squat atlas have their own legend.
+| Screen | Look |
+|---|---|
+| Home, ring button | **This document** |
+| Choose, Workout, Run, Food, You | Designed in the reference, not built yet. They still use the earlier "System" look: `Kz.colors`, `SystemWindow.kt`, Cinzel, Rajdhani and Geist |
 
-## Navigation
+Move one screen at a time. When the last one moves, delete the System components and their fonts. Never mix the two on one screen.
 
-- **Quests** shows the current player, separate strength rank and XP, today’s ordered exercise targets, estimated base reward and weekly objective. The estimate assumes every planned set and the session bonus. The result screen shows the actual award, including advances and milestones.
-- **Fuel** opens the meal log, showing logged nutrients or remaining targets. Quick add opens an editable portion. Calories and body shape never affect rank.
-- **Status** shows the rank thresholds from the engine. Previewing another letter leaves the program unchanged. Tapping an active attribute reveals its component exercises. The 3D skill archive links directly to exercise details, including moves outside the current plan.
-- **Player** groups the profile, loadout, reminders, schedule, app settings and history.
+## Principles
 
-## Training flow
+- **Few words.** If an icon, a number or the ring already says it, leave the sentence out. Screen readers still get the full sentence.
+- **One red thing.** Red is the action to take next. It never decorates.
+- **One thumb.** What you use most sits at the bottom of the screen.
+- **Say only what the app knows.** Future days are "Likely". Rank is "?" until the first workout.
+- **No penalties.** Rank follows strength and can go either way. A missed or easy day never lowers it.
 
-Begin a quest with one tap. The objective title opens the quest log during a working set. The log distinguishes pending, active, logged and skipped exercises. Log a set through the set report. Recovery counts down to the next movement. The result window distinguishes a full clear from saved partial progress. Training through a recovery lock requires confirmation.
+## The ring
 
-The active exercise shows the live 3D athlete, shaped by the user's body details, and can link to a video. A Blender loop or a rotatable diagram takes over on phones that cannot draw it. Each clip has a dedicated exercise ID. The full squat also offers two athlete presets, 32 views of the bottom pose and an independent muscle reference. See [motion tooling](tools/motion/README.md).
+The pill-shaped ring around the Start button is the signature. It runs clockwise from the top centre and shows sets done today.
 
-## Implementation
+- A wedge marks **today's goal**, the first whole set at or past 80%.
+- Up to the wedge the ring fills in `ring-goal`. Past it, in `ring-push`: a little push to 100%.
+- At 100% the button says Done and the advice is to rest.
+- The button itself holds only a play sign and the minutes left.
+- Sore, OK and Fresh change how much 100% is: about half the sets, the plan as it is, or one more set each. The answer lasts for the day and locks once training starts.
+- Stopping early keeps the ring. Starting again the same day carries on at the next set, and the day counts as one workout.
 
-[SystemWindow.kt](app/src/main/kotlin/app/kasrazen/ui/kit/SystemWindow.kt) draws reusable frames and the background. [Crest.kt](app/src/main/kotlin/app/kasrazen/ui/kit/Crest.kt) contains the six original vector badges. [SystemNavigation.kt](app/src/main/kotlin/app/kasrazen/feature/main/SystemNavigation.kt) owns the blade, flask, crystal and player symbols.
+Use the same ring wherever a session's progress shows. Don't use it for anything else. The three small rings on Home are plain circles.
 
-Use 20 dp page gutters, a 4 dp spacing grid, 48 dp interaction targets and system insets. Keep the active action reachable below scrolling content. Honor reduced motion and keep diagrams and videos pausable. At small widths or larger font scales, provide an accessible list below the stats chart.
+## Home
+
+Top to bottom:
+
+1. **Rank panel:** the rank letter, a bar from the rank below to the rank above, and rings for Strength (moves that went up in 28 days), Fuel (today's kcal) and Discipline (days trained in 28 days against the plan).
+2. **Day cards:** a pile, today in front, with plain blurred edges of up to two days above and below. Flicking up slides the next day in from below, exactly with the finger, over a card that shrinks, blurs and fades into the pile. Flicking down is the same in reverse. Later days always lie on top, so cards never cross or show through each other. Below Android 12 there is no blur.
+3. **Corners:** You on the left, Food on the right. Home has no tab bar.
+
+Today's card holds the user's own athlete doing the next move, the workout's name (tap for the moves), the feel question and the ring.
+
+## Colour and type
+
+Navy cards on plain white, or on near-black at night. Warm greys for fills, never blue-grey. `red` is for fills with white text; use `red-text` for words.
+
+Anek Latin everywhere, including Indian dish names. Numbers are wide, heavy and tabular. Sentence case, no tracked capitals.
+
+## Motion
+
+Cards follow the finger one to one and settle on a spring with no bounce. The ring fills once when Home opens. With reduced motion, everything jumps to its end state.
+
+## Build rules
+
+- **One grid on Home:** 16 dp gutter for every block, 20 dp inset inside the card, 12 dp between rows and between blocks. The feel question and the ring are both full-width pills. Every day card has the same split between picture and words, so nothing jumps from day to day.
+- **Icons:** 24 dp, or 20 dp inside a small ring.
+- 48 dp touch targets and system insets.
+- Home fits one screen. On short screens or with large text it scrolls instead of shrinking controls.
+- Text contrast is at least 4.5:1.
+- Colours and type for this look live in [Look.kt](app/src/main/kotlin/app/kasrazen/ui/theme/Look.kt), the ring in [Ring.kt](app/src/main/kotlin/app/kasrazen/ui/kit/Ring.kt), the cards in [DayStack.kt](app/src/main/kotlin/app/kasrazen/feature/home/DayStack.kt).
+
+The live 3D athlete, its fallbacks and the squat atlas work as described in [motion tooling](tools/motion/README.md).

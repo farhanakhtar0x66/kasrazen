@@ -77,6 +77,7 @@ class Progression(private val catalog: Catalog, private val profile: Profile) {
         return when (s.phase) {
             Phase.CALIBRATE -> calibrate(st, ex, done, sets, achieved, out, unit)
             Phase.TRANSITION -> {
+                if (cutShort(done, s.targets)) return held(s, ex, out)
                 // A transition that never improves would otherwise go on forever: after 4 sessions
                 // without a new best, build base on the easier exercise for a while, then come back.
                 val total = done.sum()
@@ -123,12 +124,15 @@ class Progression(private val catalog: Catalog, private val profile: Profile) {
                 return s.copy(phase = Phase.TRANSITION, easierId = easier.id, targets = hard.sortedDescending())
             }
         }
-        val t = done.map { it.coerceIn(1, s.hi) }.sortedDescending()
+        // One target per usual set, whether today had fewer (sore) or more (fresh).
+        val best = done.map { it.coerceIn(1, s.hi) }.sortedDescending()
+        val t = List(s.targets.size.coerceAtLeast(1)) { best.getOrElse(it) { best.last() } }
         out += Change(s.slot, ChangeKind.CALIBRATED, "${ex.name}: targets set from today, ${t.joinToString("/")}$unit.")
         return s.copy(phase = Phase.BUILD, targets = t, bestTotal = done.sum(), sessionsSinceBest = 0, easierId = null)
     }
 
     private fun build(s: SlotState, ex: Exercise, done: List<Int>, sets: List<SetResult>, achieved: Set<String>, out: MutableList<Change>, unit: String, hold: Boolean): SlotState {
+        if (cutShort(done, s.targets)) return held(s, ex, out)
         val total = done.sum()
         var st = if (total > s.bestTotal) s.copy(bestTotal = total, sessionsSinceBest = 0, plateauStep = if (s.bestTotal > 0) 0 else s.plateauStep)
         else s.copy(sessionsSinceBest = s.sessionsSinceBest + 1)
@@ -167,6 +171,17 @@ class Progression(private val catalog: Catalog, private val profile: Profile) {
         }
         if (st.sessionsSinceBest >= 3) st = plateau(st, ex, out)
         return st
+    }
+
+    /**
+     * Fewer sets than usual, each one on target: a sore day, or a workout stopped at the day's goal. It says nothing
+     * about strength, so it's neither a hit nor a miss.
+     */
+    private fun cutShort(done: List<Int>, targets: List<Int>) = done.size < targets.size && done.indices.all { done[it] >= targets[it] }
+
+    private fun held(s: SlotState, ex: Exercise, out: MutableList<Change>): SlotState {
+        out += Change(s.slot, ChangeKind.TARGET_REPEAT, "${ex.name}: a shorter day. Same targets next time.")
+        return s
     }
 
     private fun missed(s: SlotState, ex: Exercise, out: MutableList<Change>, unit: String, floor: Int): SlotState {
@@ -237,6 +252,7 @@ class Progression(private val catalog: Catalog, private val profile: Profile) {
         val done = sets.map { it.done }
         val hit = hitAll(done, s.targets) && sets.none { it.effort == Effort.MAX }
         val st = s.copy(phase = Phase.BUILD)
+        if (cutShort(done, s.targets)) return held(st, ex, out)
         if (!hit) return missed(st, ex, out, "s", floor = 30).let { if (it.targets.size > 2 && it.missStreak == 0) it.copy(targets = it.targets.dropLast(1)) else it }
         val per = st.targets.max()
         return when {
@@ -256,6 +272,7 @@ class Progression(private val catalog: Catalog, private val profile: Profile) {
             out += Change(s.slot, ChangeKind.CALIBRATED, "${ex.name}: starting from ${fmt(c, swim)} bouts, ${fmt(v, swim)} total.")
             return s.copy(phase = Phase.BUILD, capacity = c, volume = v, targets = bouts(c, v, unitStep))
         }
+        if (cutShort(done, s.targets)) return held(s, ex, out)
         val hit = hitAll(done, s.targets) && sets.none { it.effort == Effort.MAX }
         if (!hit) {
             val miss = s.missStreak + 1

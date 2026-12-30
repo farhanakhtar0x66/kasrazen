@@ -13,6 +13,10 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bed
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.RiceBowl
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -63,6 +67,7 @@ enum class Ico(val vector: ImageVector) {
     TODAY(Icons.Rounded.Today), FUEL(Icons.Rounded.Restaurant), PATH(Icons.Rounded.Route), YOU(Icons.Rounded.Person),
     CAMERA(Icons.Rounded.PhotoCamera), SCAN(Icons.Rounded.QrCodeScanner), SEARCH(Icons.Rounded.Search),
     SWAP(Icons.Rounded.SwapHoriz), TIMER(Icons.Rounded.Timer), STRENGTH(Icons.Rounded.FitnessCenter), DELETE(Icons.Rounded.DeleteOutline),
+    BOWL(Icons.Rounded.RiceBowl), FLAME(Icons.Rounded.LocalFireDepartment), BED(Icons.Rounded.Bed), DOWN(Icons.Rounded.KeyboardArrowDown),
 }
 
 @Composable
