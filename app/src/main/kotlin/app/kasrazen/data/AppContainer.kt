@@ -68,7 +68,13 @@ data class Saved(
     /** How the user said they feel, and the day they said it. */
     val readiness: Readiness = Readiness.OK,
     val readinessDay: Long = 0,
+    /** What the user chose to do instead of the planned workout, and the day they chose it. */
+    val pick: Pick? = null,
+    val pickDay: Long = 0,
 )
+
+@Serializable
+enum class Pick { RUN, SWIM, REST }
 
 /** Unset fields fall back to the workout profile's body details. */
 @Serializable

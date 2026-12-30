@@ -1,5 +1,11 @@
 package app.kasrazen.feature.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,14 +58,17 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import app.kasrazen.AppModel
+import app.kasrazen.data.Pick
 import app.kasrazen.engine.model.Exercise
 import app.kasrazen.engine.model.Slot
 import app.kasrazen.engine.rpg.Rank
 import app.kasrazen.engine.rpg.Status
+import app.kasrazen.engine.schedule.Area
 import app.kasrazen.engine.schedule.DayRing
 import app.kasrazen.engine.schedule.Readiness
 import app.kasrazen.engine.schedule.SessionPlan
@@ -88,7 +98,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 /** Home's grid: one gutter for every block, one inset inside the card, one gap between its rows. */
-private val GUTTER = 16.dp
+internal val GUTTER = 16.dp
 private val INNER = 20.dp
 private val ROWS = 12.dp
 /** Every card has the same split between picture and words, so nothing jumps from day to day. */
@@ -116,8 +126,10 @@ fun Home(model: AppModel, onOpen: (String) -> Unit, onFuel: () -> Unit, onStatus
     val program = model.program
     val status = remember(program, day, engine) { model.status() }
     val work = remember(model.saved.today, day) { model.todayWork }
-    val planned = remember(program, day, engine, model.readiness) { model.nextPlan() }
-    val plan = work?.draft?.let { it.plan.copy(items = it.items) } ?: planned
+    val pick = model.pick.takeIf { work == null }
+    val planned = remember(program, day, engine, model.readiness) { model.planned() }
+    val plan = work?.draft?.let { it.plan.copy(items = it.items) }
+        ?: remember(program, day, engine, model.readiness, pick) { pick?.let(model::planFor) } ?: planned
     val ring = work?.draft?.ring ?: DayRing(0, plan.items.sumOf { it.sets })
     val minutes = if (work != null) plan.minutesLeft(work.draft.left) else plan.estMinutes
     val opens = model.unlockAt(now)
@@ -133,34 +145,60 @@ fun Home(model: AppModel, onOpen: (String) -> Unit, onFuel: () -> Unit, onStatus
 
     var explain by remember { mutableStateOf(false) }
     var moves by remember { mutableStateOf(false) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    // Once today's workout has started, there's nothing left to choose.
+    if (work != null && choosing) choosing = false
     var rest by remember { mutableStateOf(false) }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(look.paper)) {
         val scale = LocalDensity.current.fontScale
         // On a short screen or with large text the page scrolls and the card keeps the room its controls need.
         val tight = maxHeight < 600.dp || scale > 1.3f
-        Column(Modifier.fillMaxSize().then(if (tight) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
+        Column(Modifier.fillMaxSize().then(if (tight) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+            .then(if (choosing) Modifier.clearAndSetSemantics {} else Modifier)) {
             RankPanel(model, status, day, isNew = program.questDays.isEmpty(), onRank = { explain = true }, onFuel, onStatus)
             val past = (day).coerceAtMost(3)
             DayStack(-past, 3, (if (tight) Modifier.height((420 + 130 * (scale - 1f).coerceAtLeast(0f)).dp) else Modifier.weight(1f)).fillMaxWidth().padding(horizontal = GUTTER)) { page, front ->
-                if (page == 0) DayCard("Today", { m -> if (showing != null) AthleteLoop(showing, playing = front, m) }) {
-                    Title(if (plan.items.isEmpty()) "No workout" else workoutName(plan.items.map { it.slot })) { moves = true }
+                if (page == 0 && pick == Pick.REST) DayCard("Today", { m -> Resting(m) }) {
+                    Title("Rest", Ico.CHOOSE, "Pick something else") { choosing = true }
+                    TrainAfterAll { model.choose(null) }
+                } else if (page == 0) DayCard("Today", { m -> if (showing != null) AthleteLoop(showing, playing = front && !choosing, m) }) {
+                    val name = if (plan.items.isEmpty()) "No workout" else workoutName(plan.items.map { it.slot })
+                    if (work != null) Title(name, Ico.DOWN, "Show the moves") { moves = true }
+                    else Title(name, Ico.CHOOSE, "Pick something else") { choosing = true }
                     FeelRow(model.readiness, locked = work != null) { model.setReadiness(it) }
                     Start(next, ring, minutes) { if (next == Next.Start) model.startSession() else rest = true }
                 } else OtherDay(model, page, day, planned)
             }
             Corners(onYou, onFuel)
         }
+        val close = { choosing = false }
+        AnimatedVisibility(choosing,
+            enter = if (Kz.reduceMotion) EnterTransition.None else slideInVertically(spring(1f, 260f)) { it },
+            exit = if (Kz.reduceMotion) ExitTransition.None else slideOutVertically(spring(1f, 320f)) { it }) {
+            val others = remember(program, day, engine, model.readiness) {
+                Pick.entries.mapNotNull { p -> if (p == Pick.REST) Other(p, null) else model.planFor(p)?.let { Other(p, it.estMinutes) } }
+            }
+            val why = remember(program, day, engine, planned) {
+                val monday = LocalDate.now().toEpochDay().let { it - (LocalDate.now().dayOfWeek.value - 1) }
+                reason(engine.behind(program, day), Area.entries.filter { a -> planned.items.any { it.slot in a.slots } }.toSet(),
+                    program.questDays.isEmpty(), program.questDays.count { model.epochOf(it) >= monday }, engine.profile.daysPerWeek)
+            }
+            Choose(planned, planned.items.firstOrNull()?.let { model.catalog.ex(it.exerciseId) }, why, others, pick, start = {
+                Start(if (opens != null) Next.Rest(opens) else if (planned.items.isEmpty()) Next.Nothing else Next.Start,
+                    DayRing(0, planned.items.sumOf { it.sets }), planned.estMinutes) { if (opens == null) { model.choose(null); model.startSession() } else rest = true }
+            }, onMoves = { moves = true }, onPick = { model.choose(it); close() }, onClose = close)
+        }
         // Scrolled content never collides with the clock.
-        if (tight) Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(look.paper))
+        if (tight && !choosing) Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(look.paper))
         Sheet(rest, { rest = false }, plain = true) {
             val done = next == Next.Done
             Txt(if (done) (if (ring.full) "Full. Rest now." else "Done for today.") else "Train before you've rested?", Anek.title, color = look.ink)
             Gap(Kz.s5)
-            HoldButton("Hold to train anyway", { rest = false; model.trainAnyway() }, accent = look.red,
+            HoldButton("Hold to train anyway", { rest = false; if (choosing) model.choose(null); model.trainAnyway() }, accent = look.red,
                 shape = RoundedCornerShape(20.dp), style = Anek.action.copy(fontSize = 19.sp), onAccent = Color.White)
         }
-        Moves(moves, { moves = false }, model, plan) { moves = false; onOpen(it) }
+        Moves(moves, { moves = false }, model, if (choosing) planned else plan) { moves = false; onOpen(it) }
         RankSheet(explain, status, rankGoal = remember(program, engine) { engine.rankGoal(program) }, isEstimate = program.questDays.isEmpty(),
             discipline = remember(program, day, engine) { engine.disciplineWindow(program, day) }) { explain = false }
     }
@@ -233,26 +271,26 @@ private fun Reading(name: String, icon: Ico, color: Color, progress: Float, says
 // ------------------------------------------------------------ cards
 
 @Composable
-private fun DayCard(name: String, picture: @Composable (Modifier) -> Unit, body: @Composable () -> Unit) {
+internal fun DayCard(name: String?, picture: @Composable (Modifier) -> Unit, words: Dp = WORDS, body: @Composable () -> Unit) {
     val look = Look.current
     Column(Modifier.fillMaxSize().background(look.card)) {
         Box(Modifier.weight(1f).fillMaxWidth().background(studioBackdrop)) {
             picture(Modifier.fillMaxSize())
-            Txt(name, Anek.strongBody, Modifier.padding(start = INNER, top = 16.dp), color = Color.White)
+            if (name != null) Txt(name, Anek.strongBody, Modifier.padding(start = INNER, top = 16.dp), color = Color.White)
         }
-        Column(Modifier.fillMaxWidth().heightIn(min = WORDS).padding(start = INNER, end = INNER, top = 12.dp, bottom = INNER), verticalArrangement = Arrangement.spacedBy(ROWS)) { body() }
+        Column(Modifier.fillMaxWidth().heightIn(min = words).padding(start = INNER, end = INNER, top = 12.dp, bottom = INNER), verticalArrangement = Arrangement.spacedBy(ROWS)) { body() }
     }
 }
 
 @Composable
-private fun Title(text: String, onClick: (() -> Unit)? = null) {
+internal fun Title(text: String, icon: Ico = Ico.DOWN, says: String = "", onClick: (() -> Unit)? = null) {
     Row(
         Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClickLabel = "Show the moves", onClick = onClick) else Modifier),
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClickLabel = says, onClick = onClick) else Modifier),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Txt(text, Anek.title, Modifier.weight(1f, fill = false), color = Color.White, maxLines = 1)
-        if (onClick != null) Icon(Ico.DOWN, Modifier.padding(start = 4.dp, end = 8.dp), Color.White)
+        if (onClick != null) Icon(icon, Modifier.padding(start = 4.dp, end = 8.dp), Color.White)
     }
 }
 
@@ -289,6 +327,16 @@ private fun Start(next: Next, ring: DayRing, minutes: Int, onClick: () -> Unit) 
     }
 }
 
+/** The picture on a day without training. */
+@Composable
+private fun Resting(modifier: Modifier) = Box(modifier, contentAlignment = Alignment.Center) { Icon(Ico.BED, tint = Color.White, size = 72.dp) }
+
+@Composable
+private fun TrainAfterAll(onClick: () -> Unit) = Box(
+    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .12f)).clickable(role = Role.Button, onClick = onClick),
+    contentAlignment = Alignment.Center,
+) { Txt("Train after all", Anek.strongBody, color = Color.White) }
+
 /** A day before or after today: what was done, or what's likely. */
 @Composable
 private fun OtherDay(model: AppModel, page: Int, day: Int, next: SessionPlan) {
@@ -300,7 +348,7 @@ private fun OtherDay(model: AppModel, page: Int, day: Int, next: SessionPlan) {
     val ex: Exercise? = if (!trains) null else (if (page < 0) done.firstOrNull()?.exerciseId else next.items.getOrNull(page - 1)?.exerciseId)?.let { model.catalog.exercises[it] }
     DayCard(name, { m ->
         if (ex != null) FigureStill(ex, m)
-        else Box(m, contentAlignment = Alignment.Center) { Icon(Ico.BED, tint = Color.White, size = 72.dp) }
+        else Resting(m)
     }) {
         Title(if (trains) workoutName(slots) else "Rest")
         val quiet = Color.White.copy(alpha = .78f)
@@ -320,10 +368,13 @@ private fun OtherDay(model: AppModel, page: Int, day: Int, next: SessionPlan) {
 
 /** Reminder days when they're on, else training days spread evenly from today. */
 private fun likely(model: AppModel, ahead: Int, date: LocalDate): Boolean {
+    // Something else today moves the planned workout to tomorrow.
+    val moved = if (model.pick != null) 1 else 0
+    if (moved == ahead) return true
     val r = model.saved.reminder
     if (r.on) return date.dayOfWeek.value in r.days
     val gap = (7f / model.engine.profile.daysPerWeek.coerceIn(1, 7)).roundToInt().coerceAtLeast(1)
-    return ahead % gap == 0
+    return (ahead - moved) % gap == 0
 }
 
 /** The plain name of a workout, from what it trains. */

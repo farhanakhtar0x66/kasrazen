@@ -10,7 +10,7 @@ State as of 2026-12-30. This replaces the handoff of 2026-12-19, which is kept i
   2. Fixes to the workout logic, and the live 3D athlete for every exercise and body.
 - **Version not bumped:** `app/build.gradle.kts` still says 0.5.1 (15). Bump it before releasing.
 - **Test build:** `build-apk/kasrazen-test-fixes.apk` (git-ignored, about 27 MB) is this branch's release build. `build-apk/kasrazen-test.apk` is the old v0.5.1.
-- **New look, approved 2026-12-30:** [DESIGN.md](DESIGN.md) describes it and `docs/ui-prototype/final.html` shows every screen. Home and the ring button are built; Choose, Workout, Run, Food and You are not. Until they move, those screens keep the System look.
+- **New look, approved 2026-12-30:** [DESIGN.md](DESIGN.md) describes it and `docs/ui-prototype/final.html` shows every screen. Home, Choose and the ring button are built; Workout, Run, Food and You are not. A picked run or swim still uses the old workout screens. Until they move, those screens keep the System look.
 - **One day is one workout:** stopping early keeps the ring, and starting again the same day carries on at the next set (`data/TodayWork.kt`). Sore, OK and Fresh change the number of sets (`engine/schedule/Readiness.kt`). Fewer sets than usual, all on target, is neither a hit nor a miss.
 - **SDK path:** if `sdk.dir` in `local.properties` doesn't exist, set `ANDROID_HOME=$PWD/build/android-toolchain`.
 

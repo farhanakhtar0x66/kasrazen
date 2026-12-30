@@ -43,6 +43,11 @@ data class SessionPlan(
     val notes: List<Change>,
 )
 
+/** The body in three parts, as a person would name them. */
+enum class Area(val slots: Set<Slot>) {
+    UPPER(setOf(Slot.H_PUSH, Slot.V_PUSH, Slot.DIP, Slot.H_PULL, Slot.V_PULL)), LEGS(setOf(Slot.SQUAT, Slot.HINGE)), CORE(setOf(Slot.CORE, Slot.CORE_LATERAL, Slot.BACK)),
+}
+
 /**
  * Builds the next workout on demand: slots furthest behind their weekly set target first,
  * lagging slots first of all, fitted to the user's time and exercise limits. There is no fixed
@@ -116,6 +121,26 @@ class Scheduler(private val catalog: Catalog, private val profile: Profile) {
         val usedWarm = if (!profile.warmup) 0 else WARMUP_SEC + items.map { it.slot }.distinct().sumOf { DISCIPLINE_WARMUP_SEC[it] ?: 0 }
         val total = used + usedWarm
         return SessionPlan(day, warmup, items, (total + 59) / 60, notes.distinct())
+    }
+
+    /** A workout of [slot] and nothing else, with its own warm-up. */
+    fun only(slot: Slot, state: ProgramState, day: Int): SessionPlan? {
+        val item = plan(state.slots[slot] ?: return null, day, isFocus = false) ?: return null
+        val warm = if (!profile.warmup) 0 else WARMUP_SEC + (DISCIPLINE_WARMUP_SEC[slot] ?: 0)
+        return SessionPlan(day, if (profile.warmup) warmupFor(listOf(item), state) else emptyList(), listOf(item), (item.estSec + warm + 59) / 60, emptyList())
+    }
+
+    /**
+     * The part of the body furthest from its weekly sets, when one clearly is: at least a fifth behind another.
+     * Null before any training this week, since then nothing is behind yet.
+     */
+    fun behind(state: ProgramState, day: Int): Area? {
+        val share = Area.entries.mapNotNull { a ->
+            val slots = state.slots.keys.filter { it in a.slots && it in profile.enabledSlots() }
+            if (slots.isEmpty()) null else a to slots.sumOf { doneThisWeek(state, it, day).coerceAtMost(weeklyTarget(it)) }.toFloat() / slots.sumOf { weeklyTarget(it) }
+        }
+        val low = share.minByOrNull { it.second } ?: return null
+        return low.first.takeIf { share.maxOf { it.second } - low.second >= .2f }
     }
 
     /**

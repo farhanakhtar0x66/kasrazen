@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import app.kasrazen.data.AppContainer
+import app.kasrazen.data.Pick
 import app.kasrazen.data.Reminder
 import app.kasrazen.data.Reminders
 import app.kasrazen.data.Saved
@@ -99,7 +100,23 @@ class AppModel(private val c: AppContainer) : ViewModel() {
 
     fun status(): Status = engine.status(program, today())
 
-    fun nextPlan(): SessionPlan = engine.nextSession(program, today(), readiness)
+    /** What the button on Home starts: the run or swim picked for today, else the planned workout. */
+    fun nextPlan(): SessionPlan = pick?.let(::planFor) ?: planned()
+
+    /** The workout the engine would choose, whatever the user picked. */
+    fun planned(): SessionPlan = engine.nextSession(program, today(), readiness)
+
+    /** A run or a swim alone. Null for a rest, or when the user can't do it. */
+    fun planFor(p: Pick): SessionPlan? = when (p) {
+        Pick.RUN -> engine.only(program, Slot.RUN, today(), readiness)
+        Pick.SWIM -> engine.only(program, Slot.SWIM, today(), readiness)
+        Pick.REST -> null
+    }
+
+    /** Today's choice, until it's done or the day ends. */
+    val pick: Pick? get() = saved.pick.takeIf { saved.pickDay == LocalDate.now().toEpochDay() }
+
+    fun choose(p: Pick?) { saved = saved.copy(pick = p, pickDay = LocalDate.now().toEpochDay()); persist() }
 
     /** How the user feels today. Back to OK every morning. */
     val readiness: Readiness get() = if (saved.readinessDay == LocalDate.now().toEpochDay()) saved.readiness else Readiness.OK
@@ -135,7 +152,7 @@ class AppModel(private val c: AppContainer) : ViewModel() {
     private fun record(draft: SessionDraft, at: Long): Kasrazen.LogOutcome? {
         val date = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
         val (next, outcome) = saved.filed(engine, draft, at, date) ?: run { saved = saved.copy(session = null); persist(); return null }
-        saved = next
+        saved = next.copy(pick = null)
         val s = saved
         viewModelScope.launch {
             saveLock.withLock { c.store.save(s); c.store.settle(s) }
@@ -279,7 +296,7 @@ class AppModel(private val c: AppContainer) : ViewModel() {
     /** Wipes the program and goes back to onboarding. History keeps its dates, and app settings and Fuel targets stay. */
     fun startOver() {
         val start = saved.startEpochDay
-        saved = saved.copy(profile = null, program = null, onboarded = false, startEpochDay = 0, lastSessionAt = 0, reminder = Reminder(), session = null, today = null, readinessDay = 0)
+        saved = saved.copy(profile = null, program = null, onboarded = false, startEpochDay = 0, lastSessionAt = 0, reminder = Reminder(), session = null, today = null, readinessDay = 0, pick = null)
         val s = saved
         viewModelScope.launch { saveLock.withLock { c.store.dateHistory(start); c.store.save(s) } }
         Reminders.schedule(c.app, s)

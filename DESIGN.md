@@ -64,8 +64,8 @@ The owner approved this look on 2026-12-30. The clickable reference is [docs/ui-
 
 | Screen | Look |
 |---|---|
-| Home, ring button | **This document** |
-| Choose, Workout, Run, Food, You | Designed in the reference, not built yet. They still use the earlier "System" look: `Kz.colors`, `SystemWindow.kt`, Cinzel, Rajdhani and Geist |
+| Home, Choose, ring button | **This document** |
+| Workout, Run, Food, You | Designed in the reference, not built yet. They still use the earlier "System" look: `Kz.colors`, `SystemWindow.kt`, Cinzel, Rajdhani and Geist |
 
 Move one screen at a time. When the last one moves, delete the System components and their fonts. Never mix the two on one screen.
 
@@ -99,6 +99,15 @@ Top to bottom:
 3. **Corners:** You on the left, Food on the right. Home has no tab bar.
 
 Today's card holds the user's own athlete doing the next move, the workout's name (tap for the moves), the feel question and the ring.
+
+## Choose
+
+Opens from the workout's name on Home and slides up from below, like a later day.
+
+- The planned workout on top, with one short reason ("Legs are behind this week") and its own ring button. Tapping its name shows the moves.
+- Below it Run, Swim and Rest, with their minutes. Picking one puts it on Home, ready to start; it doesn't start by itself. The planned workout moves to tomorrow.
+- A move the user can't do because of a sore spot isn't offered. Rest costs nothing and can be undone with "Train after all".
+- Once today's workout has started there is nothing left to choose, so the name opens the moves instead.
 
 ## Colour and type
 

@@ -71,6 +71,8 @@ object Anek {
     val title = TextStyle(fontFamily = titles, fontWeight = FontWeight(720), fontSize = 26.sp, lineHeight = 32.sp, lineHeightStyle = centred)
     val action = TextStyle(fontFamily = titles, fontWeight = FontWeight(720), fontSize = 22.sp, lineHeight = 28.sp, lineHeightStyle = centred, fontFeatureSettings = "tnum")
     val strongBody = TextStyle(fontFamily = strong, fontWeight = FontWeight(650), fontSize = 16.sp, lineHeight = 22.sp, lineHeightStyle = centred)
+    /** A row you pick from a list. */
+    val row = TextStyle(fontFamily = strong, fontWeight = FontWeight(650), fontSize = 19.sp, lineHeight = 26.sp, lineHeightStyle = centred)
     val body = TextStyle(fontFamily = text, fontSize = 16.sp, lineHeight = 23.sp, lineHeightStyle = centred)
     val label = TextStyle(fontFamily = strong, fontWeight = FontWeight(650), fontSize = 13.sp, lineHeight = 16.sp, lineHeightStyle = centred)
 }

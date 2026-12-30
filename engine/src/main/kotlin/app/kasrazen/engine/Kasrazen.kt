@@ -12,6 +12,7 @@ import app.kasrazen.engine.personal.Rating
 import app.kasrazen.engine.personal.Standards
 import app.kasrazen.engine.model.Change
 import app.kasrazen.engine.model.ChangeKind
+import app.kasrazen.engine.model.Equip
 import app.kasrazen.engine.model.Exercise
 import app.kasrazen.engine.model.Metric
 import app.kasrazen.engine.model.Phase
@@ -28,6 +29,7 @@ import app.kasrazen.engine.rpg.Status
 import app.kasrazen.engine.rpg.XpGain
 import app.kasrazen.engine.progress.ProgressIndex
 import app.kasrazen.engine.progress.Ranges
+import app.kasrazen.engine.schedule.Area
 import app.kasrazen.engine.schedule.Readiness
 import app.kasrazen.engine.schedule.Scheduler
 import app.kasrazen.engine.schedule.SessionPlan
@@ -200,6 +202,30 @@ class Kasrazen(val catalog: Catalog, val profile: Profile) {
         scheduler.next(state, day, balance.report(state, day).focus)
             .at(readiness, lighter = state.slots.values.filter { it.phase == Phase.DELOAD }.map { it.slot }.toSet())
 
+    /**
+     * A workout of only [slot], for a day the user would rather run or swim. It works without that path being on: the
+     * slot then waits in [ProgramState.parked], so it progresses but is never planned by itself. Null when the user can't do it.
+     */
+    fun only(state: ProgramState, slot: Slot, day: Int, readiness: Readiness = Readiness.OK): SessionPlan? {
+        val k = host(slot)
+        val s = k.side(state, slot) ?: return null
+        return k.scheduler.only(slot, state.withSlot(s), day)?.at(readiness)
+    }
+
+    /** Someone who picks a swim has a pool today, whether or not they listed one as their gear. */
+    private fun host(slot: Slot): Kasrazen = if (slot == Slot.SWIM && !profile.has(Equip.POOL)) poolside else this
+    private val poolside by lazy { Kasrazen(catalog, profile.copy(equipment = profile.equipment + Equip.POOL)) }
+
+    /** [slot] as it stands, on or parked, or a fresh start on its first step. */
+    private fun side(state: ProgramState, slot: Slot): SlotState? {
+        (state.slots[slot] ?: state.parked[slot])?.takeIf { s -> catalog.exercises[s.activeId]?.let(elig::canDo) == true }?.let { return it }
+        val chain = placement.chainFor(slot) ?: return null
+        return elig.ladder(chain).firstOrNull()?.let { newSlot(slot, chain, it.second, null, null) }
+    }
+
+    /** What's furthest behind this week, if anything clearly is. */
+    fun behind(state: ProgramState, day: Int): Area? = scheduler.behind(state, day)
+
     /** Today's prescription for one slot, regardless of whether the scheduler would pick it. */
     fun prescribe(state: ProgramState, slot: Slot, day: Int) =
         state.slots[slot]?.let { scheduler.plan(it, day, isFocus = false) }
@@ -210,8 +236,12 @@ class Kasrazen(val catalog: Catalog, val profile: Profile) {
         var s = state
         val changes = mutableListOf<Change>()
         for (r in session.results) {
-            val o = progression.apply(s, r, session.day)
+            // A run or swim done with that path off counts for its parked slot.
+            val away = r.slot !in s.slots && !r.slot.strength
+            val k = if (away) host(r.slot) else this
+            val o = k.progression.apply(if (away) k.side(s, r.slot)?.let(s::withSlot) ?: s else s, r, session.day)
             s = o.state; changes += o.changes
+            if (away) s.slots[r.slot]?.let { s = s.copy(slots = s.slots - r.slot, parked = s.parked + (r.slot to it)) }
         }
         val gain = Rpg.gain(catalog, state, s, session, changes, ::progressIndex)
         val cleared = session.results.any { r -> r.sets.any { it.done > 0 } }
