@@ -56,8 +56,8 @@ class PropMesh {
         }
     }
 
-    private fun ring(centre: V, radius: Float, tint: Float) {
-        fun at(i: Int) = (i * 2f * Math.PI.toFloat() / 20).let { centre + V(sin(it) * radius, -cos(it) * radius, 0f) }
+    private fun ring(centre: V, radius: Float, tint: Float, across: V = V.X, up: V = V.Y) {
+        fun at(i: Int) = (i * 2f * Math.PI.toFloat() / 20).let { centre + across * (sin(it) * radius) - up * (cos(it) * radius) }
         for (i in 0 until 20) tube(at(i), at(i + 1), .014f, tint, caps = false)
     }
 
@@ -96,7 +96,7 @@ class PropMesh {
                 tube(v(p.x - .13, p.y, z), v(p.x + .13, p.y, z), Skin.BAR, 0f)
                 for (x in floatArrayOf(p.x - .11f, p.x + .11f)) tube(v(x, 0, z), v(x, p.y, z), .013f, 0f)
             }
-            is Prop.Rings -> for (g in grips) {
+            is Prop.Rings -> for (g in if (p.one) listOf(grips.minBy { it.y }) else grips.toList()) {
                 val centre = g + V.Y * .10f
                 ring(centre, .10f, 0f)
                 tube(centre + V.Y * .10f, V(p.x, p.top, g.z), .007f, 2f)
@@ -106,7 +106,12 @@ class PropMesh {
                 for (x in floatArrayOf(p.x0 + .05f, p.x1 - .05f)) for (z in floatArrayOf(p.z0 + .05f, p.z1 - .05f)) tube(v(x, 0, z), v(x, p.y - .045f, z), .02f, 0f)
             } else box(V(p.x0, 0f, p.z0), V(p.x1, p.y, p.z1), 1f) }
             is Prop.Bag -> { tube(v(p.x, .75, 0), v(p.x, 1.6, 0), .17f, 1f); tube(v(p.x, 1.6, 0), v(p.x, 2.5, 0), .008f, 2f) }
-            is Prop.Strap -> for (g in grips) tube(p.from, g + (g - p.from).norm() * .05f, .009f, 2f)
+            is Prop.Strap -> if (p.ring) {
+                val held = (grips[0] + grips[1]) * .5f; val up = (p.from - held).norm()
+                val centre = held + up * .10f
+                ring(centre, .10f, 0f, (V.X - up * (V.X dot up)).norm(), up)
+                tube(centre + up * .10f, p.from, .009f, 2f)
+            } else for (g in grips) tube(p.from, g + (g - p.from).norm() * .05f, .009f, 2f)
             is Prop.Slope -> {
                 val top = 1.3f; val y = p.at(top); val w = .5f; val lo = Prop.Slope.FOOT
                 val n = V(-p.grade, 1f, 0f).norm()
@@ -128,7 +133,7 @@ class PropMesh {
                 for (x in floatArrayOf(-.018f, .018f)) tube(V(x, p.y + .015f, g.z), g + V(x * .3f, -.02f, 0f), .013f, 2f)
                 tube(g + V.Y * .03f, g - V.Y * .13f, .020f, 2f)
             }
-            is Prop.Gear -> gear(p.kit, skin, phase)
+            is Prop.Gear -> gear(p.kit, skin, (phase * p.turns) % 1f)
             is Prop.Pole -> if (p.rope) tube(v(p.x, .12, 0), v(p.x, 3.2, 0), .016f, 2f) else tube(v(p.x, 0, p.z), v(p.x, 2.4, p.z), .022f, 0f)
         }
         buffer.flip()

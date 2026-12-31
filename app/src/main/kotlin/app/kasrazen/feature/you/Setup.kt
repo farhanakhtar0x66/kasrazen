@@ -1,5 +1,12 @@
 package app.kasrazen.feature.you
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import app.kasrazen.ui.kit.TopBand
+import app.kasrazen.ui.kit.Segmented
+import app.kasrazen.ui.kit.NumberSlider
+import app.kasrazen.ui.kit.Heading
+import app.kasrazen.feature.fuel.Field
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +52,7 @@ import app.kasrazen.ui.kit.Rule
 import app.kasrazen.ui.kit.Stepper
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
+import kotlin.math.roundToInt
 
 /**
  * Everything onboarding asked, editable later: gear, sore spots, extra paths, goal, body, name.
@@ -62,7 +70,7 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
     var age by remember { mutableIntStateOf(start.body.age ?: 25) }
     var sex by remember { mutableStateOf(start.body.sex) }
     var height by remember { mutableIntStateOf(start.body.heightCm?.toInt() ?: 170) }
-    var weight by remember { mutableIntStateOf(start.body.weightKg?.toInt() ?: 70) }
+    var weight by remember { mutableIntStateOf(start.body.weightKg?.roundToInt() ?: 70) }
     var fatKnown by remember { mutableStateOf(start.body.bodyFatPct != null) }
     var fat by remember { mutableIntStateOf((start.body.bodyFatPct ?: start.body.bodyFat ?: 20f).toInt()) }
     var muscle by remember { mutableStateOf(start.body.muscle) }
@@ -75,7 +83,7 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
         equipment = gear.toSet(),
         limitations = sore.toSet(),
         tracks = setOf(Track.STRENGTH) + tracks,
-        body = if (bodyOn) start.body.copy(age = age, sex = sex, heightCm = height.toFloat(), weightKg = weight.toFloat(),
+        body = if (bodyOn) start.body.copy(age = age, sex = sex, heightCm = height.toFloat(), weightKg = start.body.weightKg?.takeIf { it.roundToInt() == weight } ?: weight.toFloat(),
             bodyFatPct = if (fatKnown) fat.toFloat() else null, muscle = muscle) else Body(),
     )
     val p = draft()
@@ -89,31 +97,14 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
     BackHandler { onClose() }
     result?.let { changes -> Done(changes, onClose); return }
 
-    Page(bottom = {
+    Page(topInset = false, band = { TopBand("Your setup", onClose) }, bottom = {
         KeyButton("Save changes", {
             result = model.applySetup(draft(), fresh.keys.associateWith { DisciplineStart(levels[it] ?: 0) })
-        }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, enabled = p != start, icon = Ico.CHECK)
+        }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, enabled = p != start, height = 60.dp)
     }) {
-        Row {
-            Column(Modifier.weight(1f)) {
-                Label("Your setup")
-                Txt("Change anything", Kz.type.headline)
-            }
-            IconAction(Ico.CLOSE, "Close without saving", onClose)
-        }
+        Field("What should we call you?", name, { name = it }, number = false, max = 24)
 
-        Section("Name")
-        BasicTextField(
-            name, { name = it.take(24) },
-            textStyle = Kz.type.title.copy(color = Kz.colors.ink),
-            cursorBrush = SolidColor(Kz.colors.ink),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-            modifier = Modifier.fillMaxWidth().padding(vertical = Kz.s2),
-        )
-        Rule()
-
-        Section("Extra paths", "Strength is always in")
+        Section("Also train", "Strength is always in")
         Picks {
             Words.pickableTracks.forEach { t ->
                 val (title, s) = Words.track(t)
@@ -136,7 +127,7 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
         EquipmentPicks(gear) { gear = it }
 
         Section("Sore spots", "Moves that load these are left out")
-        Picks { Limitation.entries.forEach { l -> Choice(Words.limitation(l), l in sore, { sore.toggle(l) }, accent = Kz.colors.danger) } }
+        Picks { Limitation.entries.forEach { l -> Choice(Words.limitation(l), l in sore, { sore.toggle(l) }) } }
 
         Section("Goal", "Changes the rep ranges")
         Picks {
@@ -150,23 +141,15 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
         Picks {
             Choice("Use my body details", bodyOn, { bodyOn = !bodyOn })
             if (bodyOn) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
-                    listOf(Sex.FEMALE to "Female", Sex.MALE to "Male", Sex.UNSPECIFIED to "Skip").forEach { (s, t) ->
-                        Box(Modifier.weight(1f)) { Choice(t, sex == s, { sex = s }) }
-                    }
-                }
-                Label("Age"); Stepper(age, { age = it }, range = 10..95, unit = "yrs", width = 150.dp)
-                Label("Height"); Stepper(height, { height = it; weight = weight.coerceIn(Body.weights(it)) }, range = 120..220, unit = "cm", width = 150.dp)
-                Label("Weight"); Stepper(weight, { weight = it }, range = Body.weights(height), unit = "kg", width = 150.dp)
-                Label("Muscle")
-                Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
-                    listOf("Slight" to -1f, "Average" to null, "Strong" to 1f).forEach { (t, m) ->
-                        KeyButton(t, { muscle = m }, Modifier.weight(1f), height = 48.dp, accent = if (muscle == m) Kz.colors.band else null)
-                    }
-                }
+                AthletePreview(p.body, Modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(28.dp)))
+                Segmented(listOf(Sex.FEMALE to "Female", Sex.MALE to "Male", Sex.UNSPECIFIED to "Not saying"), sex, { sex = it }, says = "Sex")
+                NumberSlider("Age", age, 13..95, "years") { age = it }
+                NumberSlider("Height", height, 120..220, "cm") { height = it; weight = weight.coerceIn(Body.weights(it)) }
+                NumberSlider("Weight", weight, Body.weights(height), "kg") { weight = it }
+                Txt("Muscle", Kz.type.bodyStrong)
+                Segmented(listOf("-" to "Slight", "" to "Average", "+" to "Strong"), when (muscle) { -1f -> "-"; 1f -> "+"; else -> "" }, { muscle = when (it) { "-" -> -1f; "+" -> 1f; else -> null } }, says = "Muscle")
                 Choice("I know my body fat", fatKnown, { fatKnown = !fatKnown })
-                if (fatKnown) Stepper(fat, { fat = it }, range = 4..60, unit = "%", width = 150.dp)
-                AthletePreview(p.body, Modifier.fillMaxWidth().height(320.dp))
+                if (fatKnown) NumberSlider("Body fat", fat, 4..60, "%") { fat = it }
             }
         }
         Gap(Kz.s5)
@@ -176,32 +159,30 @@ fun Setup(model: AppModel, onClose: () -> Unit) {
 /** After saving: what moved, so nothing changes behind the user's back. */
 @Composable
 private fun Done(changes: List<Change>, onClose: () -> Unit) {
-    Page(bottom = { KeyButton("Done", onClose, Modifier.fillMaxWidth(), accent = Kz.colors.primary, icon = Ico.CHECK) }) {
-        Label("Saved")
-        Gap(Kz.s2)
-        Txt(if (changes.isEmpty()) "Nothing in your plan had to move." else "Here's what moved", Kz.type.headline)
+    Page(bottom = { KeyButton("Done", onClose, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 60.dp) }) {
         Gap(Kz.s4)
-        Rule()
-        changes.forEach { c ->
+        Txt("Saved", Kz.type.headline)
+        Txt(if (changes.isEmpty()) "Nothing in your plan had to change." else "Here's what changed in your plan.", Kz.type.body, color = Kz.colors.inkSoft)
+        Gap(Kz.s4)
+        changes.forEachIndexed { i, c ->
+            if (i > 0) Rule()
             Column(Modifier.fillMaxWidth().padding(vertical = Kz.s3)) {
-                Label(Words.slot(c.slot))
-                Txt(c.message, Kz.type.body)
+                Txt(Words.slot(c.slot), Kz.type.bodyStrong)
+                Txt(c.message, Kz.type.body, color = Kz.colors.inkSoft)
             }
-            Rule()
         }
     }
 }
 
 @Composable
 private fun Section(title: String, sub: String? = null) {
-    Gap(Kz.s6)
-    Label(title)
-    if (sub != null) Txt(sub, Kz.type.label, color = Kz.colors.inkSoft)
-    Gap(Kz.s2)
+    Gap(Kz.s3)
+    Heading(title)
+    if (sub != null) { Txt(sub, Kz.type.body, color = Kz.colors.inkSoft); Gap(Kz.s2) }
 }
 
 @Composable
-private fun Picks(content: @Composable () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(Kz.s3)) { content() }
+private fun Picks(content: @Composable () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(Kz.s2)) { content() }
 
 private fun slotTrack(s: Slot): Track? = when (s) {
     Slot.RUN -> Track.RUN

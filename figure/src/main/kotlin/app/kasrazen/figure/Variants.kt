@@ -40,7 +40,10 @@ internal object Variants {
     private fun Motion.with(props: List<Prop> = this.props, steps: List<String> = this.steps, sides: Boolean = alternate, f: Pose.() -> Pose) =
         Motion(keys.map { it.copy(pose = it.pose.f()) }, props, steps, view, tilt, sides)
 
-    fun of(e: Exercise): Motion? = when (e.id) {
+    fun of(e: Exercise): Motion? = Fixes.of(e) ?: base(e)
+
+    /** Before [Fixes]. */
+    fun base(e: Exercise): Motion? = when (e.id) {
         "reverse_hyperextension" -> reverseHyper()
         "hyperextension" -> hyper(angled = false)
         "angled_hyperextension" -> hyper(angled = true)
@@ -99,7 +102,7 @@ internal object Variants {
         "angled_bridge" -> angledBridge()
         "tuck_up_crunch" -> tuckUpCrunch()
         "straight_leg_ab_wheel_ramp" -> rampRollout()
-        "ring_pallof_press" -> Demos.chain(e).let { m -> m.with(listOf(Prop.Floor, Prop.Strap(v(0.1, 2.7, 0.95))), listOf("Stand side-on to a hanging ring and hold it at your chest with the strap tight.", "Press your hands straight out in front and don't let it twist you.", "Hold two seconds, bring it back in. Do both sides.")) { this } }
+        "ring_pallof_press" -> Demos.chain(e).let { m -> m.with(listOf(Prop.Floor, Prop.Strap(v(0.1, 2.7, 0.95), ring = true)), listOf("Stand side-on to a hanging ring and hold it at your chest with the strap tight.", "Press your hands straight out in front and don't let it twist you.", "Hold two seconds, bring it back in. Do both sides.")) { this } }
         "sprint" -> Sport.run(Sport.Gait.SPRINT).let { m -> m.with(steps = listOf("Lean forward from the ankles, your whole body in one line.", "Push hard, long and low for the first steps.", "Rise a little with every step until you run tall.")) { copy(pitch = pitch + 14f) } }
         "strides", "build_up_runs" -> Sport.run(Sport.Gait.RUN).let { m -> Motion(m.keys.map { it.copy(move = it.move * 0.8f) }, m.props, if (e.id == "strides") listOf("Run fast but relaxed, about three quarters of your best.", "Stay tall with quick, light steps.", "Walk back between runs.") else listOf("Start at a jog.", "Build smoothly until you are at about 80%.", "Walk back to recover."), m.view, m.tilt) }
         "speed_bounds" -> Demos.chain(e).let { m -> Motion(m.keys.map { it.copy(move = it.move * 0.75f) }, m.props, listOf("Bound from leg to leg at speed.", "Long strides, but quick off the ground.", "Count your contacts and try to use one fewer."), m.view, m.tilt) }
@@ -290,7 +293,7 @@ internal object Variants {
     }
 
     private fun headBridge(oneArm: Boolean): Motion {
-        val p = torso(v(-0.08, 0.60), v(0.32, 0.36), faceUp = true).copy(arch = 0.9f, elbowPole = v(0.2, 1, 0.3), nod = -62f).handsAt(0.42f, FW, 0.30f).feetAt(-0.5f, ANKLE, 0.15f)
+        val p = torso(v(-0.08, 0.60), v(0.32, 0.36), faceUp = true).copy(arch = 0.9f, elbowPole = v(0.2, 1, 0.3), nod = -62f).handsAt(0.42f, FW, 0.27f).feetAt(-0.5f, ANKLE, 0.15f)
             .let { if (oneArm) it.copy(handL = it.local(v(0.30, 0.12, -0.14)), elbowPoleL = v(0, 0, 1)) else it }
         return Motion(hold(p, "Hips high. Breathe.", 0.006f), floor, listOf("Lie on your back, feet flat, hands by your ears.", "Push your hips up and roll onto the top of your head, sharing the weight with your hands.",
             if (oneArm) "Lift one hand off the floor and hold, then switch." else "Push your chest out and hold."), view = -30f, alternate = oneArm)
@@ -676,8 +679,8 @@ internal object Variants {
         val over = Upper.pullUp(Upper.PullKind.CHEST); val hang = over.keys[0].pose; val top = over.keys[1].pose.up(-0.06f)
         fun Pose.under() = copy(underhand = true, elbowPole = v(0.6, -1, 0.5)).arms { s -> hand(s).copy(z = sideZ(s) * 0.24f) }
         fun Pose.off() = shift(v(-0.08, 0.06)).let { p -> p.arms { s -> local(v(0.42, 0.48, 0.24f * s)) } }.copy(elbowPole = v(0.1, -1, 0.7))
-        return Motion(listOf(key(hang, "Pull up fast", 0.4f, 0.6f, Ease.OUT), key(top, "Let go and turn your hands", 0f, 0.24f), key(top.off(), "Catch it underhand", 0.04f, 0.24f), key(top.under(), "Lower slowly", 0.05f, 1.6f),
-            key(hang.under(), "Pull up fast", 0.4f, 0.6f, Ease.OUT), key(top.under(), "Let go and turn your hands", 0f, 0.24f), key(top.off().copy(underhand = true), "Catch it overhand", 0.04f, 0.24f), key(top, "Lower slowly", 0.05f, 1.6f)), over.props,
+        return Motion(listOf(key(hang, "Pull up fast", 0.4f, 0.6f, Ease.OUT), key(top, "Let go and turn your hands", 0f, 0.26f), key(top.off(), "Turn your hands", 0f, 0.10f), key(top.off().copy(underhand = true), "Catch it underhand", 0f, 0.28f), key(top.under(), "Lower slowly", 0.05f, 1.6f),
+            key(hang.under(), "Pull up fast", 0.4f, 0.6f, Ease.OUT), key(top.under(), "Let go and turn your hands", 0f, 0.26f), key(top.off().copy(underhand = true), "Turn your hands", 0f, 0.10f), key(top.off(), "Catch it overhand", 0f, 0.28f), key(top, "Lower slowly", 0.05f, 1.6f)), over.props,
             listOf("Pull up fast with your palms facing away.", "At the top, let go, turn your hands and catch the bar with palms toward you.", "Lower slowly, and switch back next time."), over.view, over.tilt)
     }
 

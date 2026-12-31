@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,11 +41,13 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.kasrazen.engine.schedule.DayRing
 import app.kasrazen.feel.feel
 import app.kasrazen.ui.theme.Anek
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Look
 import app.kasrazen.ui.theme.Txt
+import kotlin.math.roundToInt
 
 /** Fills from empty when it first shows, then follows [to]. */
 @Composable
@@ -57,9 +60,11 @@ private fun filling(to: Float): State<Float> {
 
 /**
  * The day's ring: runs clockwise from the top centre of a pill, with a wedge at [mark] (today's goal). Past the mark
- * it changes colour. Drawn for a navy card.
+ * it changes colour. [onCard] is for a navy card, else the page.
  */
-private fun Modifier.dayRing(progress: State<Float>, mark: Float?, look: Look) = drawWithCache {
+private fun Modifier.dayRing(progress: State<Float>, mark: Float?, look: Look, onCard: Boolean = true) = drawWithCache {
+    val ground = if (onCard) look.card else look.paper
+    val sharp = if (onCard) Color.White else look.ink
     val u = 1.dp.toPx()
     val pad = 5 * u
     val r = (size.height - 2 * pad) / 2
@@ -87,12 +92,12 @@ private fun Modifier.dayRing(progress: State<Float>, mark: Float?, look: Look) =
             if (to <= from) return
             part.rewind(); measure.getSegment(whole * from, whole * to, part, true); drawPath(part, color, style = stroke)
         }
-        drawPath(track, Color.White.copy(alpha = .19f), style = stroke)
+        drawPath(track, if (onCard) Color.White.copy(alpha = .19f) else look.line, style = stroke)
         val p = progress.value.coerceIn(0f, 1f)
         fill(0f, minOf(p, mark ?: 1f), look.ringGoal)
         if (mark != null) fill(mark, p, look.ringPush)
-        drawLine(look.card, Offset(mid, 0f), Offset(mid, 2 * pad), 2 * u)
-        if (wedge != null) { drawPath(wedge, look.card, style = Stroke(3 * u)); drawPath(wedge, Color.White) }
+        drawLine(ground, Offset(mid, 0f), Offset(mid, 2 * pad), 2 * u)
+        if (wedge != null) { drawPath(wedge, ground, style = Stroke(3 * u)); drawPath(wedge, sharp) }
     }
 }
 
@@ -101,12 +106,12 @@ private fun Modifier.dayRing(progress: State<Float>, mark: Float?, look: Look) =
  * screen readers. [quiet] greys it when there is nothing to start.
  */
 @Composable
-fun RingButton(progress: Float, mark: Float?, icon: Ico, text: String, spoken: String, onClick: () -> Unit, modifier: Modifier = Modifier, quiet: Boolean = false) {
+fun RingButton(progress: Float, mark: Float?, icon: Ico, text: String, spoken: String, onClick: () -> Unit, modifier: Modifier = Modifier, quiet: Boolean = false, onCard: Boolean = true) {
     val look = Look.current
     val f = feel
     val shape = RoundedCornerShape(50)
     val go = { f?.press(); onClick() }
-    Box(modifier.fillMaxWidth().heightIn(min = 84.dp).dayRing(filling(progress), mark, look).padding(14.dp), propagateMinConstraints = true) {
+    Box(modifier.fillMaxWidth().heightIn(min = 84.dp).dayRing(filling(progress), mark, look, onCard).padding(14.dp), propagateMinConstraints = true) {
         Row(
             Modifier.clip(shape).background(if (quiet) Color.White.copy(alpha = .12f) else look.red)
                 .clickable(remember { MutableInteractionSource() }, ripple(color = Color.White), role = Role.Button) { go() }
@@ -117,6 +122,20 @@ fun RingButton(progress: Float, mark: Float?, icon: Ico, text: String, spoken: S
             Icon(icon, tint = Color.White)
             Txt(text, Anek.action, color = Color.White, maxLines = 1)
         }
+    }
+}
+
+/** The day's ring at the end of a workout, with what it adds up to inside. */
+@Composable
+fun RingResult(ring: DayRing, below: String, modifier: Modifier = Modifier) {
+    val percent = (ring.progress * 100).roundToInt()
+    Column(
+        modifier.fillMaxWidth().heightIn(min = 156.dp).dayRing(filling(ring.progress), ring.mark, Look.current, onCard = false).padding(20.dp)
+            .clearAndSetSemantics { contentDescription = "$percent percent of today. $below" },
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Txt("$percent%", Anek.number(56), color = Look.current.ink)
+        Txt(below, Anek.strongBody, color = Look.current.soft)
     }
 }
 

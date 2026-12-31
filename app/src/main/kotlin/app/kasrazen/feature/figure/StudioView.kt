@@ -24,8 +24,10 @@ internal class StudioView(context: Context, private val onFailure: () -> Unit) :
     private var session: Session? = null
     private var frame: StudioFrame? = null
     private var disposed = false
+    private var seen = false
 
-    init { surfaceTextureListener = this }
+    // Nothing shows until there is a picture: some phones draw an empty surface black.
+    init { surfaceTextureListener = this; alpha = 0f }
 
     fun show(next: StudioFrame) {
         frame = next
@@ -40,6 +42,8 @@ internal class StudioView(context: Context, private val onFailure: () -> Unit) :
 
     override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
         if (disposed) return
+        seen = false
+        alpha = 0f
         session = Session(texture, width, height).also { render -> frame?.let(render::offer) }
     }
 
@@ -56,7 +60,11 @@ internal class StudioView(context: Context, private val onFailure: () -> Unit) :
         return false
     }
 
-    override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = Unit
+    override fun onSurfaceTextureUpdated(texture: SurfaceTexture) {
+        if (seen) return
+        seen = true
+        alpha = 1f
+    }
 
     private inner class Session(private val texture: SurfaceTexture, width: Int, height: Int) {
         private val thread = HandlerThread("Kasrazen studio").apply { start() }
@@ -66,6 +74,7 @@ internal class StudioView(context: Context, private val onFailure: () -> Unit) :
         private val egl = Window()
         private var renderer: AthleteRenderer? = null
         private var body: AthleteBody? = null
+        private var filling = false
         private var w = 0
         private var h = 0
         @Volatile private var stopped = false
@@ -97,12 +106,28 @@ internal class StudioView(context: Context, private val onFailure: () -> Unit) :
                         body = person
                     }
                     drawing.draw(next, w, h)
-                    if (!stopped) egl.present()
+                    if (!stopped) { egl.present(); prepare() }
                 } catch (error: RuntimeException) {
                     fail(error)
                 } catch (error: java.io.IOException) {
                     fail(error)
                 }
+            }
+        }
+
+        /** Fills in the rest of the loop between pictures, a step at a time, so the next picture never waits long. On a phone
+         * too slow to have time between pictures it still does one, or it would never catch up. */
+        private fun prepare() {
+            if (stopped || filling) return
+            filling = true
+            handler.post(fill)
+        }
+
+        private val fill = object : Runnable {
+            override fun run() {
+                filling = false
+                if (stopped) return
+                try { if (renderer?.ahead() == true) prepare() } catch (error: RuntimeException) { fail(error) }
             }
         }
 
@@ -130,11 +155,11 @@ internal class StudioView(context: Context, private val onFailure: () -> Unit) :
         private var display = EGL_NO_DISPLAY
         private var context = EGL_NO_CONTEXT
         private var surface = EGL_NO_SURFACE
-        private fun config(samples: Int): EGLConfig? {
+        private fun config(samples: Int, depth: Int): EGLConfig? {
             val attrs = intArrayOf(
                 EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
                 EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
-                EGL_DEPTH_SIZE, 16, EGL_SAMPLES, samples, EGL_NONE,
+                EGL_DEPTH_SIZE, depth, EGL_SAMPLES, samples, EGL_NONE,
             )
             val result = arrayOfNulls<EGLConfig>(1)
             val count = IntArray(1)
@@ -145,8 +170,8 @@ internal class StudioView(context: Context, private val onFailure: () -> Unit) :
         fun start(texture: SurfaceTexture) {
             display = eglGetDisplay(EGL_DEFAULT_DISPLAY)
             check(display != EGL_NO_DISPLAY && eglInitialize(display, null, 0, null, 0))
-            for (samples in intArrayOf(4, 0)) {
-                val config = config(samples) ?: continue
+            for ((samples, depth) in listOf(4 to 24, 4 to 16, 0 to 24, 0 to 16)) {
+                val config = config(samples, depth) ?: continue
                 context = eglCreateContext(display, config, EGL_NO_CONTEXT, intArrayOf(EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE), 0)
                 if (context == EGL_NO_CONTEXT) continue
                 surface = eglCreateWindowSurface(display, config, texture, intArrayOf(EGL_NONE), 0)

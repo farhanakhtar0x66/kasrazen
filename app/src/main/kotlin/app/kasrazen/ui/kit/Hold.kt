@@ -53,9 +53,6 @@ fun HoldButton(
     accent: Color = Kz.colors.primary,
     holdMillis: Int = 900,
     height: Dp = 64.dp,
-    shape: androidx.compose.ui.graphics.Shape = androidx.compose.foundation.shape.CutCornerShape(9.dp),
-    style: androidx.compose.ui.text.TextStyle = Kz.type.title,
-    onAccent: Color? = null,
 ) {
     val progress = remember { Animatable(0f) }
     val burst = remember { Animatable(0f) }
@@ -64,10 +61,11 @@ fun HoldButton(
     val f = feel
     val reduce = Kz.reduceMotion
     val colors = Kz.colors
-    // The pill is the accent; holding sweeps the highlight across it, the label inverting under the sweep.
-    val sweep = if (accent == colors.band) colors.sign else colors.band
-    val labelOn = onAccent ?: when (accent) { colors.primary -> colors.onPrimary; colors.band -> colors.onBand; colors.danger -> if (colors.isDark) colors.onAccent else Color.White; else -> colors.onAccent }
-    val labelSwept = if (sweep == colors.band) colors.onBand else colors.onSign
+    val shape = RoundedCornerShape(50)
+    // Deleting is quiet until it's held: red words on grey, then red sweeps across. The rest is red, swept by navy.
+    val quiet = accent == colors.danger
+    val fill = if (quiet) colors.key else accent
+    val sweep = if (quiet) colors.primary else Color(0xFF0E213A)
 
     fun complete() {
         f?.confirm()
@@ -121,22 +119,22 @@ fun HoldButton(
             Modifier.fillMaxSize()
                 .graphicsLayer { val k = 1f - 0.02f * press.value; scaleX = k; scaleY = k }
                 .clip(shape)
-                .background(accent),
+                .background(fill),
         ) {
             val w = maxWidth
             @Composable fun Label(color: Color) = Box(Modifier.requiredWidth(w).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                Txt(text, style, color = color, maxLines = 1)
+                Txt(text, Kz.type.button, color = color, maxLines = 1)
             }
-            Label(labelOn)
+            Label(if (quiet) colors.danger else Color.White)
             Box(Modifier.fillMaxHeight().fillMaxWidth(progress.value).clipToBounds().background(sweep), contentAlignment = Alignment.CenterStart) {
-                Label(labelSwept)
+                Label(Color.White)
             }
         }
         // burst ring
         if (burst.value > 0f) {
             Canvas(Modifier.fillMaxSize()) {
                 val r = size.minDimension * (0.4f + burst.value * 1.4f)
-                drawCircle(accent.copy(alpha = (1f - burst.value) * 0.8f), radius = r, style = Stroke(width = 6.dp.toPx() * (1f - burst.value) + 1f))
+                drawCircle(fill.copy(alpha = (1f - burst.value) * 0.8f), radius = r, style = Stroke(width = 6.dp.toPx() * (1f - burst.value) + 1f))
             }
         }
     }

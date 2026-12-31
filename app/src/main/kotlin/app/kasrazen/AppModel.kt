@@ -14,6 +14,7 @@ import app.kasrazen.data.Saved
 import app.kasrazen.data.TodayWork
 import app.kasrazen.data.edited
 import app.kasrazen.data.filed
+import app.kasrazen.data.weighed
 import app.kasrazen.engine.DisciplineStart
 import app.kasrazen.engine.model.Change
 import app.kasrazen.engine.model.Slot
@@ -46,11 +47,19 @@ sealed interface Ui {
         val plan: SessionPlan,
         val minutes: Int,
         val results: List<ExerciseResult> = emptyList(),
+        /** The route and splits of a measured run. */
+        val track: app.kasrazen.feature.run.Track? = null,
+        val runSeconds: Int = 0,
     ) : Ui
 }
 
 /** One model for the app: loads, holds and saves the user's state, and moves between screens. */
 class AppModel(private val c: AppContainer) : ViewModel() {
+    /** The run being run, shared with the service that measures it. */
+    var live: app.kasrazen.feature.run.LiveRun?
+        get() = c.run
+        set(value) { c.run = value }
+
     /** Opt-in anonymous beta sharing. */
     val share get() = c.share
     var ui by mutableStateOf<Ui>(Ui.Loading)
@@ -93,6 +102,7 @@ class AppModel(private val c: AppContainer) : ViewModel() {
 
     fun finishOnboarding(profile: Profile, program: ProgramState, reminder: Reminder = saved.reminder) {
         saved = saved.copy(profile = profile, program = program, onboarded = true, startEpochDay = LocalDate.now().toEpochDay(), reminder = reminder, gearTypes = 1)
+            .following(profile.body.weightKg, saved.profile?.body?.weightKg)
         persist()
         Reminders.schedule(c.app, saved)
         ui = Ui.Home
@@ -115,6 +125,11 @@ class AppModel(private val c: AppContainer) : ViewModel() {
 
     /** Today's choice, until it's done or the day ends. */
     val pick: Pick? get() = saved.pick.takeIf { saved.pickDay == LocalDate.now().toEpochDay() }
+
+    /** Glasses of water today. */
+    val water: Int get() = if (saved.waterDay == LocalDate.now().toEpochDay()) saved.water else 0
+
+    fun setWater(n: Int) { saved = saved.copy(water = n.coerceIn(0, 40), waterDay = LocalDate.now().toEpochDay()); persist() }
 
     fun choose(p: Pick?) { saved = saved.copy(pick = p, pickDay = LocalDate.now().toEpochDay()); persist() }
 
@@ -171,10 +186,12 @@ class AppModel(private val c: AppContainer) : ViewModel() {
         val after = engine.status(outcome.state, day)
         if (!run.continued) c.share.event("session", mapOf("exercises" to results.size, "sets" to results.sumOf { it.sets.size }, "minutes" to run.minutes(),
             "rank_up" to (after.rank != before.rank)))
-        ui = Ui.Summary(outcome, before, after, run.plan, run.minutes(), results)
+        val ran = live
+        live = null
+        ui = Ui.Summary(outcome, before, after, run.plan, run.minutes(), results, ran?.track?.takeIf { it.metres >= 50 }, ran?.seconds ?: 0)
     }
 
-    fun abandonSession() { saved = saved.copy(session = null); persist(); ui = Ui.Home }
+    fun abandonSession() { live = null; saved = saved.copy(session = null); persist(); ui = Ui.Home }
 
     /**
      * When the next quest opens: at least [RECOVERY_HOURS] after the last session and not before
@@ -194,7 +211,8 @@ class AppModel(private val c: AppContainer) : ViewModel() {
     fun applySetup(p: Profile, starts: Map<Slot, DisciplineStart>): List<Change> {
         val k = Kasrazen(catalog, p)
         val changes = k.reconcile(program, starts).second
-        saved = saved.edited { k.reconcile(it, starts).first }.copy(profile = p)
+        val before = saved.profile?.body?.weightKg
+        saved = saved.edited { k.reconcile(it, starts).first }.copy(profile = p).following(p.body.weightKg, before)
         persist()
         return changes
     }
@@ -287,12 +305,6 @@ class AppModel(private val c: AppContainer) : ViewModel() {
         persist()
     }
 
-    fun toggleDark(system: Boolean) {
-        dark = !(dark ?: system)
-        saved = saved.copy(dark = dark)
-        persist()
-    }
-
     /** Wipes the program and goes back to onboarding. History keeps its dates, and app settings and Fuel targets stay. */
     fun startOver() {
         val start = saved.startEpochDay
@@ -307,7 +319,19 @@ class AppModel(private val c: AppContainer) : ViewModel() {
     /** Nutrition: food search, the day's log and targets. Its databases open in the background. */
     val fuel = app.kasrazen.feature.fuel.FuelModel(c.app, viewModelScope, this, c)
 
-    fun setFuel(f: app.kasrazen.data.FuelSettings) { saved = saved.copy(fuel = f); persist() }
+    fun setFuel(f: app.kasrazen.data.FuelSettings) { val before = fuel.body()?.weightKg?.toFloat(); saved = saved.copy(fuel = f).following(f.weightKg, before); persist() }
+
+    fun weighIn(kg: Float) { saved = saved.weighed(LocalDate.now().toEpochDay(), kg); persist() }
+
+    fun removeWeighIn(day: Long) {
+        val left = saved.weights.filter { it.day != day }
+        // Taking out the newest puts the one before it back in use.
+        saved = saved.copy(weights = left).let { s -> left.lastOrNull()?.let { s.weighed(it.day, it.kg) } ?: s }
+        persist()
+    }
+
+    /** A weight typed in somewhere else counts as a weigh-in when it is a new one. */
+    private fun Saved.following(kg: Float?, before: Float?) = if (kg == null || kg == before) this else weighed(LocalDate.now().toEpochDay(), kg)
 
     /** True once a session was saved today: the day's fuel targets switch to training-day numbers. */
     fun trainedToday(): Boolean {

@@ -1,194 +1,144 @@
 package app.kasrazen.feature.session
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kasrazen.AppModel
 import app.kasrazen.Ui
-import app.kasrazen.feature.path.RankVsXpCard
+import app.kasrazen.engine.model.Change
+import app.kasrazen.engine.model.ChangeKind
+import app.kasrazen.engine.model.SlotState
+import app.kasrazen.engine.schedule.DayRing
+import app.kasrazen.feature.run.Route
+import app.kasrazen.feature.run.Track
 import app.kasrazen.feel.feel
-import app.kasrazen.ui.Words
-import app.kasrazen.ui.kit.Crest
-import app.kasrazen.ui.kit.Reveal
-import app.kasrazen.ui.kit.SealTitle
-import app.kasrazen.ui.kit.FamilyMark
+import app.kasrazen.ui.kit.Bar
+import app.kasrazen.ui.kit.navyCard
+import app.kasrazen.ui.kit.Confetti
 import app.kasrazen.ui.kit.Gap
-import app.kasrazen.ui.kit.Ico
+import app.kasrazen.ui.kit.Heading
 import app.kasrazen.ui.kit.KeyButton
-import app.kasrazen.ui.kit.Label
 import app.kasrazen.ui.kit.Page
+import app.kasrazen.ui.kit.RankBadge
+import app.kasrazen.ui.kit.RingResult
 import app.kasrazen.ui.kit.Rule
-import app.kasrazen.ui.kit.rankField
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
-import app.kasrazen.ui.theme.poster
 import kotlinx.coroutines.delay
 
-/** Session recap: actual work done, XP earned, strength rank vs XP level, engine changes, and next targets. */
+/** The end of a workout: how much of today is done, and exactly what each move becomes next time, and why. */
 @Composable
 fun Summary(model: AppModel, s: Ui.Summary) {
     BackHandler { model.home() }
     val gain = s.outcome.xp
     val f = feel
-    val rankGoal = remember(s.outcome.state, model.engine) { model.engine.rankGoal(s.outcome.state) }
-    val plannedExercises = s.plan.items.size
-    val plannedSets = s.plan.items.sumOf { it.sets }
-    // By slot: an exercise swapped part-way is two results but still one of the planned exercises.
-    val completedExercises = s.results.filter { r -> r.sets.any { it.done > 0 } }.distinctBy { it.slot }.size
-    val completedSets = s.results.sumOf { r -> r.sets.count { it.done > 0 } }
-    val partial = completedExercises < plannedExercises || completedSets < plannedSets
-    val anyPain = s.results.any { r -> r.sets.any { it.pain } }
-    val loggedSlots = remember(s.results) { s.results.map { it.slot }.toSet() }
-
-    // Count the XP up, then fill the bar; level-up or rank-up gets its own thud.
-    val shown = remember { Animatable(0f) }
-    val reduced = Kz.reduceMotion
+    val ring = remember(s) { DayRing(s.results.sumOf { r -> r.sets.count { it.done > 0 } }.coerceAtMost(s.plan.items.sumOf { it.sets }), s.plan.items.sumOf { it.sets }) }
+    val still = Kz.reduceMotion
     LaunchedEffect(s) {
-        if (reduced) shown.snapTo((gain?.total ?: 0).toFloat())
-        else {
-            delay(250)
-            shown.animateTo((gain?.total ?: 0).toFloat(), tween(900))
-        }
+        if (!still) delay(500)
         if (gain?.levelUp == true || gain?.rankUp == true) f?.levelUp() else f?.confirm()
     }
-    val trained = s.outcome.state.slots.values.filter { st -> s.plan.items.any { it.slot == st.slot } }
+    val trained = s.outcome.state.let { st -> (st.slots.values + st.parked.values).filter { x -> s.plan.items.any { it.slot == x.slot } }.distinctBy { it.slot } }
+    val (logged, untouched) = trained.partition { st -> s.results.any { it.slot == st.slot } }
 
-    Page(bottom = { KeyButton("Back to Home", { model.home() }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 64.dp, icon = Ico.HOME) }) {
-        SealTitle(if (partial) "Progress saved" else "Quest clear")
-        Gap(Kz.s4)
-        Reveal { Row(Modifier.fillMaxWidth().rankField()
-            .padding(vertical = 14.dp, horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt("+${shown.value.toInt()} XP", poster(48), Modifier.weight(1f), color = Kz.colors.band)
-            Crest(s.after.rank, Modifier.size(110.dp, 88.dp))
-        } }
-        Gap(Kz.s3)
-        val statusLine = if (partial) {
-            "Partial session · $completedExercises of $plannedExercises exercises · $completedSets of $plannedSets sets · ${s.minutes} min"
-        } else {
-            "Complete session · $completedExercises exercises · $completedSets sets · ${s.minutes} min"
-        }
-        Txt(statusLine, Kz.type.label, color = Kz.colors.inkSoft)
-        if (partial && gain?.parts?.any { it.label == "Session done" } == true) {
-            Gap(Kz.s1)
-            Txt("Includes the bonus for logging a session.", Kz.type.label, color = Kz.colors.inkSoft)
-        }
-        Gap(Kz.s3)
-        gain?.parts?.forEach { p ->
-            Row(Modifier.padding(vertical = 2.dp)) {
-                Txt(if (p.label == "Session done") "Session bonus" else p.label, Kz.type.body, Modifier.weight(1f), color = Kz.colors.inkSoft)
-                Txt("+${p.xp}", Kz.type.mono)
-            }
-        }
-        Gap(Kz.s4)
-        when {
-            gain?.rankUp == true && gain.levelUp -> Banner(
-                "Rank ${s.before.rank.name} → ${s.after.rank.name} · Level ${s.after.level}",
-                "Earned by getting stronger and turning up.",
-            )
-            gain?.rankUp == true -> Banner(
-                "Rank ${s.before.rank.name} → ${s.after.rank.name}",
-                "Earned by getting stronger.",
-            )
-            gain?.levelUp == true -> Banner(
-                "Level ${gain.levelBefore} → ${s.after.level}",
-                "XP rewards turning up. Strength rank stays ${s.after.rank.name}.",
-            )
-        }
-        RankVsXpCard(
-            status = s.after,
-            rankGoal = rankGoal,
-            beforeStatus = s.before,
-        )
-
-        if (anyPain) {
+    Confetti(ring.full && !still) {
+        Page(bottom = { KeyButton("Done", { model.home() }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 60.dp) }) {
             Gap(Kz.s4)
-            Txt("Pain was flagged today. Check any adjusted targets before your next session.", Kz.type.body, color = Kz.colors.danger)
-        }
+            RingResult(ring, "+${gain?.total ?: 0} XP, ${s.minutes} min")
+            Gap(Kz.s4)
+            Txt(when {
+                ring.full -> "Full. Rest now."
+                ring.goalMet -> "Goal met, a little room left."
+                else -> "Saved. Go on any time today."
+            }, Kz.type.headline, Modifier.fillMaxWidth(), align = TextAlign.Center)
 
-        if (s.results.isNotEmpty()) {
-            Gap(Kz.s6)
-            Label("Logged today", "$completedSets of $plannedSets sets")
-            Gap(Kz.s2)
-            Rule()
-            s.results.forEach { r ->
-                val ex = model.catalog.ex(r.exerciseId)
-                val setsText = r.sets.joinToString(" / ") { set ->
-                    val base = if (set.doneOther != null) "${set.done}–${set.doneOther}" else "${set.done}"
-                    if (set.pain) "$base (pain)" else base
-                }
-                Row(Modifier.fillMaxWidth().padding(vertical = Kz.s3), verticalAlignment = Alignment.CenterVertically) {
-                    FamilyMark(ex.family)
-                    Column(Modifier.weight(1f)) {
-                        Txt(ex.name, Kz.type.bodyStrong, maxLines = 1)
-                        val count = r.sets.count { it.done > 0 }
-                        Label(Words.slot(r.slot), if (count == 1) "1 set logged" else "$count sets logged")
-                    }
-                    Txt(setsText, Kz.type.mono, Modifier.padding(start = Kz.s2))
-                }
-                Rule()
-            }
-        }
-
-        if (s.outcome.changes.isNotEmpty()) {
-            Gap(Kz.s6)
-            Label("What's different now")
-            Gap(Kz.s2)
-            Rule()
-            s.outcome.changes.forEach { c ->
-                // One sentence: the change, with its ladder after it ("… · Pull").
-                Column(Modifier.padding(vertical = Kz.s3)) {
-                    Txt(c.message, Kz.type.body)
-                    Label(Words.slot(c.slot))
-                }
-                Rule()
-            }
-        }
-        Gap(Kz.s6)
-        Label("Next time")
-        Gap(Kz.s2)
-        Rule()
-        trained.forEach { st ->
-            val ex = model.catalog.ex(st.activeId)
-            val t = if (st.standInId != null && st.standInTargets.isNotEmpty()) st.standInTargets else st.targets
-            val skipped = st.slot !in loggedSlots
-            Row(Modifier.fillMaxWidth().padding(vertical = Kz.s3), verticalAlignment = Alignment.CenterVertically) {
-                FamilyMark(ex.family)
-                Column(Modifier.weight(1f)) {
-                    Txt(ex.name, Kz.type.bodyStrong, maxLines = 1)
-                    when {
-                        skipped -> Label("Not logged today · stays ready next session")
-                        st.easierId != null -> st.easierId?.let { model.catalog.exercises[it] }?.let { Label("then finish with ${it.name}") }
+            if (gain?.rankUp == true || gain?.levelUp == true) {
+                Gap(Kz.s4)
+                Row(Modifier.fillMaxWidth().background(Kz.colors.key, RoundedCornerShape(28.dp)).padding(Kz.s3), verticalAlignment = Alignment.CenterVertically) {
+                    if (gain.rankUp) RankBadge(s.after.rank, 64.dp, Modifier.padding(end = Kz.s4))
+                    Column(Modifier.weight(1f).padding(horizontal = if (gain.rankUp) 0.dp else Kz.s1)) {
+                        Txt(if (gain.rankUp) "You're rank ${s.after.rank.name} now" else "Level ${s.after.level}", Kz.type.title)
+                        Txt(if (gain.rankUp) "Because you got stronger." else "For turning up.", Kz.type.body, color = Kz.colors.inkSoft)
                     }
                 }
-                Txt(targetsText(ex, t), Kz.type.mono)
             }
-            Rule()
+
+            s.track?.let { Ran(it, s.runSeconds) }
+
+            Gap(Kz.s4)
+            Heading("Next time")
+            logged.forEachIndexed { i, st -> if (i > 0) Rule(); NextTime(model, st, s.outcome.changes.filter { it.slot == st.slot }) }
+            if (untouched.isNotEmpty()) {
+                Gap(Kz.s4)
+                Heading("Left for later")
+                untouched.forEachIndexed { i, st -> if (i > 0) Rule(); NextTime(model, st, emptyList()) }
+            }
+            if (s.results.any { r -> r.sets.any { it.pain } }) {
+                Gap(Kz.s4)
+                Txt("Sharp or lasting pain needs a doctor, not a lighter set.", Kz.type.body, color = Kz.colors.danger)
+            }
         }
     }
 }
 
+/** A measured run: the route, how far, how fast, and each kilometre. */
 @Composable
-private fun Banner(big: String, line: String) {
-    Box(Modifier.fillMaxWidth().background(Kz.colors.band, RoundedCornerShape(Kz.radius)).padding(Kz.s4)) {
-        Column {
-            Txt(big, Kz.type.headline, color = Kz.colors.onBand)
-            Txt(line, Kz.type.body, color = Kz.colors.onBand.copy(alpha = 0.75f))
+private fun Ran(track: Track, seconds: Int) {
+    val c = Kz.colors
+    fun time(s: Int) = "%d:%02d".format(s / 60, s % 60)
+    Gap(Kz.s4)
+    if (track.fixes.size > 1) { Route(track, Modifier.fillMaxWidth().height(200.dp).navyCard().padding(28.dp)); Gap(Kz.s4) }
+    Row(Modifier.fillMaxWidth()) {
+        listOfNotNull("%.2f km".format(track.metres / 1000) to "Distance", Track.pace(track.metres, seconds)?.let { time(it) to "Per km" }, time(seconds) to "Time").forEach { (n, name) ->
+            Column(Modifier.weight(1f)) { Txt(n, Kz.type.title); Txt(name, Kz.type.label, color = c.inkSoft) }
         }
     }
-    Gap(Kz.s4)
+    val laps = track.splits.mapIndexed { i, at -> at - (track.splits.getOrNull(i - 1) ?: 0) }
+    if (laps.isNotEmpty()) {
+        Gap(Kz.s2)
+        val slow = laps.max()
+        laps.forEachIndexed { i, s ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
+                Txt("${i + 1} km", Kz.type.bodyStrong, Modifier.width(56.dp))
+                Bar(s / slow.toFloat(), Modifier.weight(1f), color = if (s == laps.min()) c.primary else c.ink)
+                Txt(time(s), Kz.type.mono, Modifier.width(56.dp), align = TextAlign.End)
+            }
+        }
+    }
+}
+
+/** One move: its next targets on the right, and the reason under its name. */
+@Composable
+private fun NextTime(model: AppModel, st: SlotState, changes: List<Change>) {
+    val ex = model.catalog.ex(st.activeId)
+    val targets = if (st.standInId != null && st.standInTargets.isNotEmpty()) st.standInTargets else st.targets
+    val why = changes.firstOrNull()?.let(::reason)
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = Kz.s2), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = Kz.s3)) {
+            Txt(ex.name, Kz.type.bodyStrong)
+            if (why != null) Txt(why, Kz.type.label, color = Kz.colors.inkSoft)
+        }
+        Txt(targetsText(ex, targets), Kz.type.mono)
+    }
+}
+
+/** The engine's note without the name and the numbers, which are already in the row. */
+internal fun reason(c: Change): String = when {
+    c.kind == ChangeKind.TARGET_UP && c.message.endsWith("next time.") -> "You hit every set."
+    c.kind == ChangeKind.CALIBRATED && ", " in c.message -> "Set from what you did today."
+    else -> c.message.substringAfter(": ").replaceFirstChar(Char::uppercase)
 }

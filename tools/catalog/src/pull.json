@@ -593,7 +593,12 @@
       "alt": [
        "towel_door_row"
       ],
-      "anim": 1
+      "anim": 1,
+      "cues": [
+       "Stand close and hold a solid edge, post or towel at chest height",
+       "Lean back, body straight",
+       "Pull the chest in, squeeze the shoulder blades"
+      ]
      }
     ],
     [

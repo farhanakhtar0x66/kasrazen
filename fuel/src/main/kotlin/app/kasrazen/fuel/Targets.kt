@@ -27,12 +27,25 @@ object Targets {
 
     fun proteinPerKg(aim: Aim): Double = when (aim) { Aim.CUT -> 2.0; Aim.MAINTAIN -> 1.6; Aim.LEAN_GAIN, Aim.GAIN -> 1.8 }
 
+    /** Losing fat isn't offered under 18 or to anyone already underweight (BMI under 18.5). */
+    fun canCut(b: Body): Boolean = b.age >= 18 && b.weightKg / (b.heightCm / 100).let { it * it } >= 18.5
+
+    /** The aim used for [b]: a saved cut that no longer fits becomes maintenance. */
+    fun safe(b: Body, aim: Aim): Aim = if (aim == Aim.CUT && !canCut(b)) Aim.MAINTAIN else aim
+
+    /** Rest-day energy. A cut never goes under resting needs or 1200 kcal, or over maintenance. */
+    private fun rest(b: Body, aim: Aim, sessionsPerWeek: Int): Double {
+        val keep = bmr(b) * activity(sessionsPerWeek)
+        return if (aim == Aim.CUT) maxOf(keep + aimDelta(aim), minOf(keep, maxOf(bmr(b), 1200.0))) else keep + aimDelta(aim)
+    }
+
     /**
      * Rest day: maintenance ± the aim. Training day: +10 % energy, all of it carbs.
      * Fat is 27 % of rest-day energy (never under 0.6 g/kg); carbs fill the rest.
      */
-    fun day(b: Body, aim: Aim, sessionsPerWeek: Int, training: Boolean): DayTargets {
-        val rest = bmr(b) * activity(sessionsPerWeek) + aimDelta(aim)
+    fun day(b: Body, wanted: Aim, sessionsPerWeek: Int, training: Boolean): DayTargets {
+        val aim = safe(b, wanted)
+        val rest = rest(b, aim, sessionsPerWeek)
         val kcal = if (training) rest * 1.10 else rest
         val protein = proteinPerKg(aim) * b.weightKg
         val fat = maxOf(rest * 0.27 / 9, 0.6 * b.weightKg)

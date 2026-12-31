@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The day's ring with its goal mark, around a K. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#80E6FF" android:pathData="M40,34 L52,34 43,74 31,74Z M65,34 L79,34 58,54 72,74 57,74 47,55Z" />
+    <path android:strokeColor="#FF8F70" android:strokeWidth="6" android:pathData="M54,30 A24,24 0 1,1 31.17,46.58" />
+    <path android:strokeColor="#7FD6CB" android:strokeWidth="6" android:pathData="M31.17,46.58 A24,24 0 0,1 54,30" />
+    <path android:fillColor="#FFFFFF" android:pathData="M27.3,42.2 L25.5,47.8 35,49.6 36.1,46.3z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M43.3,43 h6.5 v22 h-6.5z M49.8,52.6 L56.8,43 H64.4 L55.9,53.6 64.8,65 H56.9 L49.8,55.8z" />
 </vector>

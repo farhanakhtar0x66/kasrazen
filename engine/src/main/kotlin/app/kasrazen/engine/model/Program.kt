@@ -46,6 +46,8 @@ data class SessionLog(
     val results: List<ExerciseResult>,
     /** The calendar day, so history keeps its dates when a new program starts counting from zero. */
     val epochDay: Long? = null,
+    /** Distance covered, when a run was measured. */
+    val metres: Int? = null,
 )
 
 @Serializable

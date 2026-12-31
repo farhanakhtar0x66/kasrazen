@@ -118,7 +118,7 @@ class Scheduler(private val catalog: Catalog, private val profile: Profile) {
         var items: List<Planned> = chosen
         items = order(items, focusBySlot.keys)
         val warmup = if (profile.warmup) warmupFor(items, state) else emptyList()
-        val usedWarm = if (!profile.warmup) 0 else WARMUP_SEC + items.map { it.slot }.distinct().sumOf { DISCIPLINE_WARMUP_SEC[it] ?: 0 }
+        val usedWarm = if (warmup.isEmpty()) 0 else WARMUP_SEC + items.map { it.slot }.distinct().sumOf { DISCIPLINE_WARMUP_SEC[it] ?: 0 }
         val total = used + usedWarm
         return SessionPlan(day, warmup, items, (total + 59) / 60, notes.distinct())
     }
@@ -126,8 +126,10 @@ class Scheduler(private val catalog: Catalog, private val profile: Profile) {
     /** A workout of [slot] and nothing else, with its own warm-up. */
     fun only(slot: Slot, state: ProgramState, day: Int): SessionPlan? {
         val item = plan(state.slots[slot] ?: return null, day, isFocus = false) ?: return null
-        val warm = if (!profile.warmup) 0 else WARMUP_SEC + (DISCIPLINE_WARMUP_SEC[slot] ?: 0)
-        return SessionPlan(day, if (profile.warmup) warmupFor(listOf(item), state) else emptyList(), listOf(item), (item.estSec + warm + 59) / 60, emptyList())
+        // An easy run has no warm-up moves: it walks and jogs itself warm.
+        val moves = if (profile.warmup) warmupFor(listOf(item), state) else emptyList()
+        val warm = if (moves.isEmpty()) 0 else WARMUP_SEC + (DISCIPLINE_WARMUP_SEC[slot] ?: 0)
+        return SessionPlan(day, moves, listOf(item), (item.estSec + warm + 59) / 60, emptyList())
     }
 
     /**
@@ -179,7 +181,8 @@ class Scheduler(private val catalog: Catalog, private val profile: Profile) {
             targets = targets.map { max(1, (it * 0.85).roundToInt()) }
             notes?.add(Change(s.slot, ChangeKind.DETRAINED, "${ex.name}: ${day - s.lastDay} days off, so a little easier today."))
         }
-        val rest = Ranges.restSec(ex, profile)
+        // Between bouts of a run you walk: it counts towards how long this takes.
+        val rest = if (ex.metric == Metric.DISTANCE_TIME && sets > 1) max(WALK_SEC, Ranges.restSec(ex, profile)) else Ranges.restSec(ex, profile)
         return Planned(
             slot = s.slot, exerciseId = ex.id, metric = ex.metric, sets = sets, targets = targets, restSec = rest,
             easierId = if (s.phase == Phase.TRANSITION) s.easierId else null, focus = isFocus,
@@ -189,7 +192,7 @@ class Scheduler(private val catalog: Catalog, private val profile: Profile) {
 
     private fun estimate(exerciseId: String, targets: List<Int>, rest: Int): Int {
         val ex = catalog.ex(exerciseId)
-        return targets.sumOf { Ranges.workSec(ex, it) } + rest * (targets.size - 1).coerceAtLeast(0) + SETUP_SEC
+        return targets.sumOf { Ranges.workSec(ex, it) } + rest * (targets.size - 1).coerceAtLeast(0) + setupSec(ex.metric)
     }
 
     /** Fits [p] into [left] seconds, dropping sets down to 2 if needed. */
@@ -245,5 +248,8 @@ class Scheduler(private val catalog: Catalog, private val profile: Profile) {
         /** Extra warm-up and drill time on days with these disciplines. */
         val DISCIPLINE_WARMUP_SEC = mapOf(Slot.SPRINT to 600, Slot.SWIM to 300)
         const val SETUP_SEC = 45
+        /** Getting into place for an exercise. A run just starts. */
+        fun setupSec(metric: Metric): Int = if (metric == Metric.DISTANCE_TIME) 0 else SETUP_SEC
+        const val WALK_SEC = 60
     }
 }

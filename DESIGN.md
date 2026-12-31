@@ -58,16 +58,7 @@ spacing:
 
 # Kasrazen
 
-The owner approved this look on 2026-12-30. The clickable reference is [docs/ui-prototype/final.html](docs/ui-prototype/final.html); open it before building a screen.
-
-## Status
-
-| Screen | Look |
-|---|---|
-| Home, Choose, ring button | **This document** |
-| Workout, Run, Food, You | Designed in the reference, not built yet. They still use the earlier "System" look: `Kz.colors`, `SystemWindow.kt`, Cinzel, Rajdhani and Geist |
-
-Move one screen at a time. When the last one moves, delete the System components and their fonts. Never mix the two on one screen.
+The owner approved this look on 2026-12-30. The clickable reference is [docs/ui-prototype/final.html](docs/ui-prototype/final.html); it is the reference for every screen's layout.
 
 ## Principles
 
@@ -88,14 +79,14 @@ The pill-shaped ring around the Start button is the signature. It runs clockwise
 - Sore, OK and Fresh change how much 100% is: about half the sets, the plan as it is, or one more set each. The answer lasts for the day and locks once training starts.
 - Stopping early keeps the ring. Starting again the same day carries on at the next set, and the day counts as one workout.
 
-Use the same ring wherever a session's progress shows. Don't use it for anything else. The three small rings on Home are plain circles.
+Use the same ring wherever a workout's progress shows, and on the app icon. Don't use it for anything else. The three small rings on Home are plain circles.
 
 ## Home
 
 Top to bottom:
 
 1. **Rank panel:** the rank letter, a bar from the rank below to the rank above, and rings for Strength (moves that went up in 28 days), Fuel (today's kcal) and Discipline (days trained in 28 days against the plan).
-2. **Day cards:** a pile, today in front, with plain blurred edges of up to two days above and below. Flicking up slides the next day in from below, exactly with the finger, over a card that shrinks, blurs and fades into the pile. Flicking down is the same in reverse. Later days always lie on top, so cards never cross or show through each other. Below Android 12 there is no blur.
+2. **Day cards:** a pile, today in front, with plain edges of up to two days above and below. Flicking up slides the next day in from below, exactly with the finger, over a card that shrinks and fades into the pile. Flicking down is the same in reverse. Later days always lie on top, so cards never cross or show through each other. Nothing is blurred: live blur cost too much on modest phones.
 3. **Corners:** You on the left, Food on the right. Home has no tab bar.
 
 Today's card holds the user's own athlete doing the next move, the workout's name (tap for the moves), the feel question and the ring.
@@ -108,6 +99,31 @@ Opens from the workout's name on Home and slides up from below, like a later day
 - Below it Run, Swim and Rest, with their minutes. Picking one puts it on Home, ready to start; it doesn't start by itself. The planned workout moves to tomorrow.
 - A move the user can't do because of a sore spot isn't offered. Rest costs nothing and can be undone with "Train after all".
 - Once today's workout has started there is nothing left to choose, so the name opens the moves instead.
+
+## Workout
+
+The athlete on top on navy, everything to touch below on a white sheet that overlaps it. One big number is what to do. **Easy, Solid or Max is the button that logs the set**, each with what was left, so the answer means the same every time. Quiet words underneath: It hurt, Can't do it here, Skip. Tips, video and turning the athlete are behind "How to".
+
+- Controls are always in view. The athlete gives up height first, then the middle scrolls.
+- A rest shows the time as a ring, what's next, and Undo.
+- Stopping is one tap to save. Deleting is the one that needs a hold.
+- The finish page is the ring, a verdict in a few words, and each move's next targets with the reason. Paper falls only for a full day.
+
+## Run
+
+The plan drawn to scale (tall runs, low walks), then one clock through all of it. The route draws itself on navy, with no map under it. The ring button is Pause outside and Lap by hand.
+
+## Food
+
+An arc for what's left, four macro bars, then rows: eaten today with − and +, usual foods with +. Search and the camera are at the bottom. Portions are home portions. Every change has Undo.
+
+## You and Settings
+
+You is about strength: rank, the three readings in words, every move with a picture and what comes next. Each body area sits on the same E to S letters as the rank, and a month calendar shows the days trained. Settings is a separate page, one row per setting.
+
+## First run
+
+One question per page, Next under the thumb, Back that keeps every answer. The body page shows the athlete changing. Nothing about ranks before there's a workout behind them.
 
 ## Colour and type
 
@@ -123,9 +139,11 @@ Cards follow the finger one to one and settle on a spring with no bounce. The ri
 
 - **One grid on Home:** 16 dp gutter for every block, 20 dp inset inside the card, 12 dp between rows and between blocks. The feel question and the ring are both full-width pills. Every day card has the same split between picture and words, so nothing jumps from day to day.
 - **Icons:** 24 dp, or 20 dp inside a small ring.
-- 48 dp touch targets and system insets.
+- 48 dp touch targets and system insets. Portrait on phones.
+- Pages slide in from the right and off again. A layer over a page (logging food, setup, an exercise) takes every touch and hides what's under it from screen readers.
+- Over navy or a camera the clock is light: call `LightBars()`.
 - Home fits one screen. On short screens or with large text it scrolls instead of shrinking controls.
 - Text contrast is at least 4.5:1.
-- Colours and type for this look live in [Look.kt](app/src/main/kotlin/app/kasrazen/ui/theme/Look.kt), the ring in [Ring.kt](app/src/main/kotlin/app/kasrazen/ui/kit/Ring.kt), the cards in [DayStack.kt](app/src/main/kotlin/app/kasrazen/feature/home/DayStack.kt).
+- Colours and type live in [Look.kt](app/src/main/kotlin/app/kasrazen/ui/theme/Look.kt) and by role in [Color.kt](app/src/main/kotlin/app/kasrazen/ui/theme/Color.kt), shared parts in `ui/kit/`, the ring in [Ring.kt](app/src/main/kotlin/app/kasrazen/ui/kit/Ring.kt), the cards in [DayStack.kt](app/src/main/kotlin/app/kasrazen/feature/home/DayStack.kt).
 
 The live 3D athlete, its fallbacks and the squat atlas work as described in [motion tooling](tools/motion/README.md).

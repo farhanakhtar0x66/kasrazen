@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.kasrazen.data.share.Share
 import app.kasrazen.ui.kit.Gap
+import app.kasrazen.ui.kit.Heading
 import app.kasrazen.ui.kit.Label
 import app.kasrazen.ui.kit.Rule
 import app.kasrazen.ui.kit.TextAction
@@ -22,10 +23,8 @@ fun ShareSettings(share: Share) {
     if (!share.configured) return
     var on by remember { mutableStateOf(share.on) }
     var id by remember { mutableStateOf(share.id) }
-    Label("Help improve Kasrazen")
-    Gap(Kz.s1)
-    Rule()
-    Toggle("Share anonymously", on, { on = !on; share.on = on }, sub = "Beta · off unless you turn it on")
+    Heading("Help improve Kasrazen")
+    Toggle("Share anonymously", on, { on = !on; share.on = on }, sub = "Off unless you turn it on")
     Gap(Kz.s2)
     Txt(SHARE_FACTS, Kz.type.body, color = Kz.colors.inkSoft)
     if (on) {

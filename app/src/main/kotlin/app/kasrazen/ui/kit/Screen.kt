@@ -1,7 +1,6 @@
 package app.kasrazen.ui.kit
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -35,11 +34,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.kasrazen.feel.feel
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
-import app.kasrazen.ui.theme.inscription
 
 /**
  * A full screen: scrolling content between the system bars, with an optional pinned bottom bar
@@ -59,7 +60,7 @@ fun Page(
     band: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(modifier.fillMaxSize().vault(Kz.colors.isDark)) {
+    Box(modifier.fillMaxSize().background(Kz.colors.paper)) {
     // Edge to edge, the keyboard doesn't resize the window: imePadding shrinks the page above it, so a focused field
     // (the "What's wrong?" box) scrolls into view and its button stays tappable.
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -70,8 +71,8 @@ fun Page(
                 Modifier.fillMaxSize()
                     .then(if (scroll) Modifier.verticalScroll(state) else Modifier)
                     .then(if (topInset && band == null) Modifier.statusBarsPadding() else Modifier)
-                    .padding(horizontal = Kz.s5)
-                    .padding(top = Kz.s4, bottom = Kz.s5),
+                    .padding(horizontal = Kz.s4)
+                    .padding(top = Kz.s2, bottom = Kz.s5),
                 content = content,
             )
             // When more sits below, the last line fades into the paper instead of being cut by the bottom keys.
@@ -84,7 +85,7 @@ fun Page(
         if (bottom != null && !(hideBottomWhileTyping && WindowInsets.isImeVisible)) {
             Column(
                 Modifier.fillMaxWidth().background(Kz.colors.paper).navigationBarsPadding()
-                    .padding(horizontal = Kz.s5).padding(top = Kz.s2, bottom = Kz.s3),
+                    .padding(horizontal = Kz.s4).padding(top = Kz.s2, bottom = Kz.s3),
                 verticalArrangement = Arrangement.spacedBy(Kz.s3),
                 content = bottom,
             )
@@ -95,55 +96,40 @@ fun Page(
     }
 }
 
-/**
- * One answer to a question: a wide keycap with a title, an optional line under it and a check
- * mark when picked. Accent fill marks the selection.
- */
+/** One answer to a question: a wide row with a title and an optional line under it. Picked, it fills and gets a check. */
 @Composable
-fun Choice(
-    title: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    sub: String? = null,
-    accent: Color = Kz.colors.band,
-) {
-    KeyCap(onClick, modifier.fillMaxWidth(), height = if (sub != null) 72.dp else 56.dp,
-        face = if (selected && accent == Kz.colors.band) Kz.colors.arc.copy(alpha = .16f) else if (selected) accent else Kz.colors.key, label = title) {
+fun Choice(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, sub: String? = null) {
+    val c = Kz.colors
+    KeyCap(onClick, modifier.fillMaxWidth().semantics { this.selected = selected }, height = if (sub != null) 72.dp else 56.dp, face = if (selected) c.band else c.key, label = title) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Kz.s4), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                val ink = if (!selected) Kz.colors.ink else if (accent == Kz.colors.band) Kz.colors.arc else if (Kz.colors.isDark) Kz.colors.onAccent else Color.White
+                val ink = if (selected) c.onBand else c.ink
                 Txt(title, Kz.type.bodyStrong, color = ink, maxLines = 1)
-                if (sub != null) Txt(sub, Kz.type.label, color = if (selected) ink.copy(alpha = 0.75f) else Kz.colors.inkSoft, maxLines = 1)
+                if (sub != null) Txt(sub, Kz.type.label, color = if (selected) ink.copy(alpha = .78f) else c.inkSoft, maxLines = 1)
             }
-            Box(
-                Modifier.size(24.dp)
-                    .border(2.dp, if (selected) inkForSelection(accent) else Kz.colors.keyEdge, RoundedCornerShape(3.dp))
-                    .background(if (selected) inkForSelection(accent) else Color.Transparent, RoundedCornerShape(3.dp)),
-                contentAlignment = Alignment.Center,
-            ) { if (selected) Icon(Ico.CHECK, tint = Kz.colors.paper, size = 16.dp) }
+            if (selected) Icon(Ico.CHECK, tint = c.onBand)
         }
     }
 }
 
-/** A text button (Material): a secondary action in words, 48 dp tall. */
+/** A text button (Material): a secondary action in words, 48 dp tall. [flush] lines its words up with the page's edge. */
 @Composable
-fun TextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = Kz.colors.ink) {
+fun TextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = Kz.colors.ink, flush: Boolean = false) {
     val f = feel
     Box(
         modifier.heightIn(min = 48.dp)
             .clip(RoundedCornerShape(50))
             .clickable(remember { MutableInteractionSource() }, androidx.compose.material3.ripple(), role = Role.Button) { f?.tick(0.3f); onClick() }
-            .padding(horizontal = Kz.s3),
+            .padding(horizontal = if (flush) 0.dp else Kz.s3),
         contentAlignment = Alignment.Center,
-    ) { Txt(text, Kz.type.button.copy(fontSize = Kz.type.label.fontSize * 1.07f), color = color, maxLines = 1) }
+    ) { Txt(text, Kz.type.bodyStrong, color = color, maxLines = 1) }
 }
 
 /** Thin horizontal progress bar. */
 @Composable
 fun Bar(progress: Float, modifier: Modifier = Modifier, color: Color = Kz.colors.ink, height: androidx.compose.ui.unit.Dp = 8.dp) {
     Box(modifier.fillMaxWidth().height(height).background(Kz.colors.line, RoundedCornerShape(50))) {
-        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(height).background(color))
+        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(height).background(color, RoundedCornerShape(50)))
     }
 }
 
@@ -151,25 +137,16 @@ fun Bar(progress: Float, modifier: Modifier = Modifier, color: Color = Kz.colors
 @Composable
 fun Gap(h: androidx.compose.ui.unit.Dp) = Spacer(Modifier.height(h))
 
-/**
- * The top of a destination: the screen's name on the ground under the status bar, and room on the right for its one
- * sign or action. [below] adds a line under the title (a date, a count).
- */
+/** The top of a page: back, its name, and room on the right for one action. */
 @Composable
-fun TopBand(title: String, below: String? = null, trailing: (@Composable () -> Unit)? = null) {
-    val c = Kz.colors
+fun TopBand(title: String, onBack: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().background(c.paper).statusBarsPadding()
-            .padding(start = Kz.s5, end = Kz.s4, top = Kz.s4, bottom = Kz.s1),
+        Modifier.fillMaxWidth().background(Kz.colors.paper).statusBarsPadding().heightIn(min = 64.dp)
+            .padding(start = if (onBack != null) Kz.s1 else Kz.s4, end = Kz.s2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
-            Txt(title.uppercase(), inscription(24), color = c.ink, maxLines = 1)
-            if (below != null) Txt(below, Kz.type.label, color = c.inkSoft, maxLines = 1)
-        }
+        if (onBack != null) IconAction(Ico.BACK, "Back", onBack)
+        Txt(title, Kz.type.headline, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
         trailing?.invoke()
     }
 }
-
-@Composable
-private fun inkForSelection(accent: Color) = if (accent == Kz.colors.band) Kz.colors.arc else Kz.colors.ink

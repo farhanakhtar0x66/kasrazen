@@ -54,20 +54,6 @@ fun Odometer(value: Int, style: TextStyle, modifier: Modifier = Modifier, pad: I
     previous = value
 }
 
-/** Week progress: sessions done of the weekly target. No streaks, no guilt. */
-@Composable
-fun WeekDots(target: Int, done: Int, modifier: Modifier = Modifier) {
-    val c = Kz.colors
-    Row(modifier.semantics { contentDescription = "$done of $target sessions this week" }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        repeat(target) { i ->
-            Canvas(Modifier.size(width = 14.dp, height = 4.dp)) {
-                val filled = i < done
-                drawRoundRect(if (filled) c.arc else c.keyEdge, cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()))
-            }
-        }
-    }
-}
-
 /** A thin ink rule. */
 @Composable
 fun Rule(modifier: Modifier = Modifier) {

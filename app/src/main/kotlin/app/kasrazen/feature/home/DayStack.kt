@@ -1,6 +1,5 @@
 package app.kasrazen.feature.home
 
-import android.os.Build
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -22,8 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlurEffect
-import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -36,11 +33,9 @@ import androidx.compose.ui.zIndex
 import app.kasrazen.feel.feel
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Look
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
-import kotlin.math.sin
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -59,8 +54,6 @@ internal class Place(d: Float) {
     /** 0 in front, 1 sunk into the pile. */
     val sunk = if (d < 0f) minOf(-d, 1f) else 0f
     val visible = d > -1f && d < 1f
-    /** dp. Highest on the way, when the card is going out of focus. */
-    val blur = 1.5f * sunk + 8f * sin(PI.toFloat() * sunk)
 }
 
 /** The drag in progress: the card it started on, how far one card is in pixels, and the animation it interrupts. */
@@ -121,7 +114,6 @@ internal fun DayStack(first: Int, last: Int, modifier: Modifier = Modifier, card
                 val left = if (side < 0) at - first else last - at
                 alpha = (left - (k - 1)).coerceIn(0f, 1f)
                 translationY = side * k * EDGE.toPx()
-                if (Build.VERSION.SDK_INT >= 31) { val r = 1.5.dp.toPx() * k; renderEffect = BlurEffect(r, r, TileMode.Decal) }
             }.padding(horizontal = INSET * k).background(lerp(look.card, look.paper, .3f * k), CardShape),
         )
         for (page in (front - 1).coerceAtLeast(first)..(front + 1).coerceAtMost(last)) key(page) {
@@ -139,8 +131,6 @@ internal fun DayStack(first: Int, last: Int, modifier: Modifier = Modifier, card
                         shape = CardShape; clip = true
                         // Lifts the moving card off the one it covers; flat again once it lands.
                         shadowElevation = 18.dp.toPx() * (p.below * 5f).coerceAtMost(1f)
-                        val r = p.blur.dp.toPx()
-                        renderEffect = if (Build.VERSION.SDK_INT >= 31 && r > .5f) BlurEffect(r, r, TileMode.Decal) else null
                     }
                     .drawWithContent { drawContent(); val sunk = Place(page - at).sunk; if (sunk > 0f) drawRect(pile, alpha = sunk) }
                     .then(if (page == front) Modifier else Modifier.clearAndSetSemantics {}),

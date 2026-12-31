@@ -25,6 +25,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.FloatState
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -60,6 +61,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import app.kasrazen.ui.kit.Chip
 import app.kasrazen.R
 import app.kasrazen.engine.model.Body
 import app.kasrazen.engine.model.Exercise
@@ -90,9 +93,20 @@ import kotlin.math.roundToInt
 val LocalBody = staticCompositionLocalOf { Body() }
 
 /** The studio's backdrop, as AthleteRenderer draws it. Shown until the athlete is ready and while a demo fades to start over. */
+internal val StudioTop = Color(0xFF122540)
 internal val studioBackdrop = Brush.verticalGradient(
-    0f to Color(0xFF122540), 0.56f to Color(0xFF132946), 0.8f to Color(0xFF1F3E60), 1f to Color(0xFF2F557B),
+    0f to StudioTop, 0.56f to Color(0xFF132946), 0.8f to Color(0xFF1F3E60), 1f to Color(0xFF2F557B),
 )
+
+/** Runs [time] round a loop. A 120 Hz screen gets every other picture: the eye can't tell, and the phone stays cool. */
+private suspend fun play(time: MutableFloatState, period: Float) {
+    var last = -1L
+    while (true) withFrameNanos { now ->
+        if (last > 0 && now - last < 9_500_000L) return@withFrameNanos
+        if (last > 0) time.floatValue = (time.floatValue + (now - last).coerceAtMost(100_000_000L) / 1e9f) % period
+        last = now
+    }
+}
 
 /** The athlete standing, shaped by [body]. Drag to turn. */
 @Composable
@@ -107,11 +121,7 @@ fun AthletePreview(body: Body, modifier: Modifier = Modifier) {
     val time = remember { mutableFloatStateOf(0f) }
     val still = Kz.reduceMotion
     LaunchedEffect(still) {
-        var last = -1L
-        while (!still) withFrameNanos { now ->
-            if (last > 0) time.floatValue = (time.floatValue + (now - last).coerceAtMost(100_000_000L) / 1e9f) % m.period
-            last = now
-        }
+        if (!still) play(time, m.period)
     }
     AndroidView(
         factory = { StudioView(it) { failed = true } },
@@ -138,11 +148,7 @@ fun AthleteLoop(ex: Exercise, playing: Boolean, modifier: Modifier = Modifier) {
     val time = remember(ex.id) { mutableFloatStateOf(0f) }
     val run = playing && !Kz.reduceMotion
     LaunchedEffect(ex.id, run) {
-        var last = -1L
-        while (run) withFrameNanos { now ->
-            if (last > 0) time.floatValue = (time.floatValue + (now - last).coerceAtMost(100_000_000L) / 1e9f) % m.period
-            last = now
-        }
+        if (run) play(time, m.period)
     }
     Box(modifier.background(studioBackdrop)) {
         AndroidView(
@@ -177,7 +183,7 @@ private val squatViews = listOf(
 fun FigureDemo(ex: Exercise, muscleNames: Map<String, String>, modifier: Modifier = Modifier, extra: (@Composable () -> Unit)? = null) {
     val demo = remember(ex.id) { Demos.of(ex) }
     val m = demo.motion
-    val accent = Kz.colors.accent(ex.family)
+    val accent = Kz.colors.primary
     val v = voice
     var yaw by remember(ex.id) { mutableFloatStateOf(m.view) }
     val reduced = Kz.reduceMotion
@@ -202,15 +208,12 @@ fun FigureDemo(ex: Exercise, muscleNames: Map<String, String>, modifier: Modifie
     val showClip = move != null && !anatomy && !rotate && !failed && !useDiagram
     val diagram = !anatomy && !rotate && !showClip
     val studio = !studioFailed && ex.id in StudioReady
+    val live = move == null && !anatomy
     // Read only while drawing. Reading it here would rebuild the whole demo on every frame.
     val time = remember(ex.id) { mutableFloatStateOf(0f) }
     LaunchedEffect(ex.id, paused, diagram) {
         if (paused || !diagram) return@LaunchedEffect
-        var last = -1L
-        while (true) withFrameNanos { now ->
-            if (last > 0) time.floatValue = (time.floatValue + (now - last).coerceAtMost(100_000_000L) / 1e9f) % m.period
-            last = now
-        }
+        play(time, m.period)
     }
     DisposableEffect(ex.id) { onDispose { if (v?.speaking == ex.id) v.stop() } }
     // The camera box is worked out per 15° of turn, so it stays steady while the move plays.
@@ -220,11 +223,14 @@ fun FigureDemo(ex: Exercise, muscleNames: Map<String, String>, modifier: Modifie
     val shape = RoundedCornerShape(Kz.radius)
     val palette = Tone.entries.associateWith { toneColor(it, accent) }
     val groups = remember(ex.muscles) { ex.muscles.entries.partition { it.value >= 1f } }
+    val read: @Composable () -> Unit = {
+        if (v != null && v.available) IconAction(Ico.SPEAK, if (v.speaking == ex.id) "Stop reading" else "Read the form out loud",
+            { v.toggle(ex.id, Demos.script(ex)) }, tint = if (v.speaking == ex.id) accent.let { lerp(it, colors.ink, 0.35f) } else colors.ink)
+    }
     Column(modifier) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(if (diagram) 4f / 3f else film?.ratio ?: 1f)
-                .clip(shape).background(colors.key)
-                .border(1.dp, colors.ink.copy(alpha = 0.1f), shape),
+                .clip(shape).background(colors.key),
         ) {
             if (anatomy) {
                 Image(painterResource(plate.second), "Full squat muscle targets · ${plate.first}",
@@ -267,15 +273,11 @@ fun FigureDemo(ex: Exercise, muscleNames: Map<String, String>, modifier: Modifie
                 } else Canvas(interaction) {
                     val cam = Camera(yaw, m.tilt)
                     val prims = Scene.draw(m.poseAt(time.floatValue), m.props, cam, fit, size.width, size.height, demo.work)
-                    draw(prims, colors.ink, palette, colors.discipline)
+                    draw(prims, colors.ink, palette, colors.water)
                 }
             }
-            Row(Modifier.align(Alignment.TopEnd).background(colors.key, shape)) {
-                extra?.invoke()
-                if (v != null && v.available) IconAction(Ico.SPEAK, if (v.speaking == ex.id) "Stop reading" else "Read the form out loud",
-                    { v.toggle(ex.id, Demos.script(ex)) }, tint = if (v.speaking == ex.id) accent.let { lerp(it, colors.ink, 0.35f) } else colors.ink)
-            }
-            if (paused && !anatomy && !rotate) Label("Paused", modifier = Modifier.align(Alignment.TopStart).background(colors.key, shape).padding(Kz.s3))
+            if (!live) Row(Modifier.align(Alignment.TopEnd).padding(Kz.s2).background(colors.key, RoundedCornerShape(50))) { extra?.invoke(); read() }
+            if (paused && !live && !anatomy && !rotate) Label("Paused", modifier = Modifier.align(Alignment.TopStart).background(colors.key, shape).padding(Kz.s3))
         }
         if (move != null || anatomy) {
             if (anatomy) {
@@ -308,17 +310,23 @@ fun FigureDemo(ex: Exercise, muscleNames: Map<String, String>, modifier: Modifie
                 }
             }
         }
-        if (move == null && !anatomy) {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextAction(if (paused) "Play" else "Pause", { paused = !paused })
-                TextAction("Turn 45°", { yaw += 45f })
-                if (mapped) TextAction("Muscles", { view = DemoView.ATLAS })
-                if (studio) TextAction(if (female) "Male" else "Female", { female = !female })
+        if (live && (mapped || studio && you.sex == Sex.UNSPECIFIED)) Row(horizontalArrangement = Arrangement.spacedBy(Kz.s4)) {
+            if (mapped) TextAction("Muscles", { view = DemoView.ATLAS }, flush = true)
+            if (studio && you.sex == Sex.UNSPECIFIED) TextAction(if (female) "Show a man" else "Show a woman", { female = !female }, flush = true)
+        }
+        if (rotate || useDiagram) Label("Drag sideways to rotate", color = colors.inkSoft)
+        if (diagram) Row(Modifier.fillMaxWidth().padding(top = Kz.s1), verticalAlignment = Alignment.CenterVertically) {
+            Caption(m, time, accent, Modifier.weight(1f))
+            // Under the picture, so they never cover the athlete.
+            if (live) {
+                extra?.invoke()
+                IconAction(Ico.TURN, "Turn it", { yaw += 45f })
+                IconAction(if (paused) Ico.PLAY else Ico.PAUSE, if (paused) "Play" else "Pause", { paused = !paused })
+                read()
             }
         }
-        if (rotate || useDiagram) Label("Drag sideways to rotate", color = colors.arc)
-        if (diagram) Caption(m, time, accent)
-        if (ex.muscles.isNotEmpty()) {
+        if (ex.muscles.isNotEmpty() && !anatomy) Muscles(groups.first.map { muscleNames[it.key] ?: it.key }, groups.second.map { muscleNames[it.key] ?: it.key })
+        if (ex.muscles.isNotEmpty() && anatomy) {
             Column(Modifier.padding(top = Kz.s2), verticalArrangement = Arrangement.spacedBy(Kz.s1)) {
                 MuscleRow("Primary", groups.first, muscleNames, if (anatomy) Color(0xFFFFCC00) else null)
                 MuscleRow("Support", groups.second, muscleNames, if (anatomy) Color(0xFF2F6FD6) else null)
@@ -334,18 +342,33 @@ fun FigureDemo(ex: Exercise, muscleNames: Map<String, String>, modifier: Modifie
 
 /** The words for the part of the move that is playing, and where it is in the loop. */
 @Composable
-private fun Caption(m: Motion, time: FloatState, accent: Color) {
+private fun Caption(m: Motion, time: FloatState, accent: Color, modifier: Modifier = Modifier) {
     val first = remember(m) { m.keys.firstOrNull { it.say.isNotEmpty() }?.say.orEmpty() }
     val say by remember(m, time) { derivedStateOf { m.sayAt(time.floatValue).ifEmpty { first } } }
     val playing by remember(m, time) { derivedStateOf { if (m.switching(time.floatValue)) -1 else m.keyAt(time.floatValue) } }
-    Row(Modifier.fillMaxWidth().padding(top = Kz.s2), verticalAlignment = Alignment.CenterVertically) {
-        Txt(say, Kz.type.bodyStrong, Modifier.weight(1f), maxLines = 1)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Txt(say, Kz.type.bodyStrong, maxLines = 1)
         if (m.keys.count { it.say.isNotEmpty() } in 2..6) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             m.keys.forEachIndexed { i, k ->
                 if (k.say.isNotEmpty()) Box(Modifier.size(width = if (i == playing) 14.dp else 6.dp, height = 6.dp)
                     .background(if (i == playing) accent else Kz.colors.ink.copy(alpha = 0.2f), RoundedCornerShape(50)))
             }
         }
+    }
+}
+
+/** What it works: the main muscles filled in, the helpers quiet. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Muscles(main: List<String>, helpers: List<String>) {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(top = Kz.s3).clearAndSetSemantics {
+            contentDescription = "Works ${main.joinToString()}" + if (helpers.isEmpty()) "" else ", helped by ${helpers.joinToString()}"
+        },
+        horizontalArrangement = Arrangement.spacedBy(Kz.s2), verticalArrangement = Arrangement.spacedBy(Kz.s2),
+    ) {
+        main.forEach { Chip(it, accent = Kz.colors.band) }
+        helpers.forEach { Chip(it) }
     }
 }
 
@@ -411,7 +434,7 @@ private fun toneColor(t: Tone, accent: Color): Color {
         Tone.FLOOR -> c.ink.copy(alpha = 0.04f)
         Tone.FLOOR_LINE -> c.ink.copy(alpha = 0.07f)
         Tone.SHADOW -> c.ink.copy(alpha = 0.09f)
-        Tone.WATER -> c.discipline.copy(alpha = 0.35f)
+        Tone.WATER -> c.water.copy(alpha = 0.35f)
         Tone.STRAP -> c.inkSoft
     }
 }
@@ -473,9 +496,9 @@ fun FigureStill(ex: Exercise, modifier: Modifier = Modifier) {
     val fit = remember(ex.id) { Fit.of(m, cam) }
     val pose = remember(ex.id) { m.keys.first().pose }
     val colors = Kz.colors
-    val palette = Tone.entries.associateWith { toneColor(it, Kz.colors.accent(ex.family)) }
+    val palette = Tone.entries.associateWith { toneColor(it, Kz.colors.primary) }
     val shape = RoundedCornerShape(Kz.radius)
-    Canvas(modifier.background(colors.key, shape).border(1.dp, colors.ink.copy(alpha = 0.1f), shape).clipToBounds()) {
-        draw(Scene.draw(pose, m.props, cam, fit, size.width, size.height, demo.work), colors.ink, palette, colors.discipline, thin = true)
+    Canvas(modifier.background(colors.key, shape).clipToBounds()) {
+        draw(Scene.draw(pose, m.props, cam, fit, size.width, size.height, demo.work), colors.ink, palette, colors.water, thin = true)
     }
 }

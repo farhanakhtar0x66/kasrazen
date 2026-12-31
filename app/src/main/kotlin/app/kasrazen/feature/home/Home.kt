@@ -26,11 +26,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ripple
@@ -44,10 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -60,7 +53,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import app.kasrazen.AppModel
 import app.kasrazen.data.Pick
@@ -83,7 +75,10 @@ import app.kasrazen.ui.kit.Gap
 import app.kasrazen.ui.kit.HoldButton
 import app.kasrazen.ui.kit.Ico
 import app.kasrazen.ui.kit.Icon
+import app.kasrazen.ui.kit.RankBadge
+import app.kasrazen.ui.kit.RankBar
 import app.kasrazen.ui.kit.RingButton
+import app.kasrazen.ui.kit.Segmented
 import app.kasrazen.ui.kit.Sheet
 import app.kasrazen.ui.kit.SmallRing
 import app.kasrazen.ui.theme.Anek
@@ -117,7 +112,7 @@ private sealed interface Next {
 
 /** Home: how you stand, today's workout in front of the days around it, and the way to You and Food. */
 @Composable
-fun Home(model: AppModel, onOpen: (String) -> Unit, onFuel: () -> Unit, onStatus: () -> Unit, onYou: () -> Unit) {
+fun Home(model: AppModel, onOpen: (String) -> Unit, onFuel: () -> Unit, onYou: () -> Unit) {
     val look = Look.current
     // Ticks every 20 s so the rest lock opens and a new day starts while the page is up.
     val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); delay(20_000) } }
@@ -156,9 +151,9 @@ fun Home(model: AppModel, onOpen: (String) -> Unit, onFuel: () -> Unit, onStatus
         val tight = maxHeight < 600.dp || scale > 1.3f
         Column(Modifier.fillMaxSize().then(if (tight) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .then(if (choosing) Modifier.clearAndSetSemantics {} else Modifier)) {
-            RankPanel(model, status, day, isNew = program.questDays.isEmpty(), onRank = { explain = true }, onFuel, onStatus)
+            RankPanel(model, status, day, isNew = program.questDays.isEmpty(), onRank = { explain = true }, onFuel, onYou)
             val past = (day).coerceAtMost(3)
-            DayStack(-past, 3, (if (tight) Modifier.height((420 + 130 * (scale - 1f).coerceAtLeast(0f)).dp) else Modifier.weight(1f)).fillMaxWidth().padding(horizontal = GUTTER)) { page, front ->
+            DayStack(-past, 3, (if (tight) Modifier.height((384 + 130 * (scale - 1f).coerceAtLeast(0f)).dp) else Modifier.weight(1f)).fillMaxWidth().padding(horizontal = GUTTER)) { page, front ->
                 if (page == 0 && pick == Pick.REST) DayCard("Today", { m -> Resting(m) }) {
                     Title("Rest", Ico.CHOOSE, "Pick something else") { choosing = true }
                     TrainAfterAll { model.choose(null) }
@@ -191,62 +186,41 @@ fun Home(model: AppModel, onOpen: (String) -> Unit, onFuel: () -> Unit, onStatus
         }
         // Scrolled content never collides with the clock.
         if (tight && !choosing) Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(look.paper))
-        Sheet(rest, { rest = false }, plain = true) {
+        Sheet(rest, { rest = false }) {
             val done = next == Next.Done
             Txt(if (done) (if (ring.full) "Full. Rest now." else "Done for today.") else "Train before you've rested?", Anek.title, color = look.ink)
             Gap(Kz.s5)
-            HoldButton("Hold to train anyway", { rest = false; if (choosing) model.choose(null); model.trainAnyway() }, accent = look.red,
-                shape = RoundedCornerShape(20.dp), style = Anek.action.copy(fontSize = 19.sp), onAccent = Color.White)
+            HoldButton("Hold to train anyway", { rest = false; if (choosing) model.choose(null); model.trainAnyway() })
         }
         Moves(moves, { moves = false }, model, if (choosing) planned else plan) { moves = false; onOpen(it) }
-        RankSheet(explain, status, rankGoal = remember(program, engine) { engine.rankGoal(program) }, isEstimate = program.questDays.isEmpty(),
-            discipline = remember(program, day, engine) { engine.disciplineWindow(program, day) }) { explain = false }
+        RankSheet(explain, status, isNew = program.questDays.isEmpty()) { explain = false }
     }
 }
 
 // ------------------------------------------------------------ rank panel
 
 @Composable
-private fun RankPanel(model: AppModel, status: Status, day: Int, isNew: Boolean, onRank: () -> Unit, onFuel: () -> Unit, onStatus: () -> Unit) {
+private fun RankPanel(model: AppModel, status: Status, day: Int, isNew: Boolean, onRank: () -> Unit, onFuel: () -> Unit, onYou: () -> Unit) {
     val look = Look.current
     val rank = status.rank
-    val below = Rank.entries.getOrNull(rank.ordinal - 1)
     val says = if (isNew) "Your rank shows after your first workout" else
         "Rank ${rank.name}" + (rank.next?.let { ", ${(status.rankProgress * 100).roundToInt()} percent of the way to ${it.name}" } ?: "")
     // Above the cards, which slide out from under it.
     Box(Modifier.zIndex(1f).semantics { isTraversalGroup = true; traversalIndex = -1f }.background(look.paper).statusBarsPadding().padding(start = GUTTER, end = GUTTER, top = 8.dp, bottom = 12.dp)) {
         Row(Modifier.fillMaxWidth().background(look.fill, RoundedCornerShape(28.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(88.dp).clip(RoundedCornerShape(16.dp)).background(look.cardDeep).clickable(role = Role.Button, onClick = onRank)
-                    .clearAndSetSemantics { contentDescription = "$says. Explain"; role = Role.Button; onClick { onRank(); true } },
-                contentAlignment = Alignment.Center,
-            ) { Txt(if (isNew) "?" else rank.name, Anek.number(56), color = Color.White, maxLines = 1) }
+            RankBadge(if (isNew) null else rank, modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onRank)
+                .clearAndSetSemantics { contentDescription = "$says. Explain"; role = Role.Button; onClick { onRank(); true } })
             Column(Modifier.padding(start = 16.dp).weight(1f)) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 20.dp).clearAndSetSemantics {}, verticalAlignment = Alignment.CenterVertically) {
-                    // Strength moves the marker either way: below the left edge is the lower rank, past the right the next.
-                    Txt(if (isNew) Rank.E.name else (below ?: rank).name, Anek.strongBody, color = look.ink)
-                    val p = if (isNew) 0f else status.rankProgress
-                    Box(Modifier.padding(horizontal = 8.dp).weight(1f).height(16.dp).drawBehind {
-                        val bar = 8.dp.toPx(); val top = (size.height - bar) / 2; val round = CornerRadius(bar / 2)
-                        drawRoundRect(look.line, Offset(0f, top), Size(size.width, bar), round)
-                        if (!isNew) {
-                            val x = (size.width * p).coerceIn(bar / 2, size.width - bar / 2)
-                            drawRoundRect(look.ink, Offset(0f, top), Size(x, bar), round)
-                            drawRect(look.fill, Offset(x - 4.dp.toPx(), 0f), Size(8.dp.toPx(), size.height))
-                            drawRoundRect(look.redText, Offset(x - 2.dp.toPx(), 0f), Size(4.dp.toPx(), size.height), CornerRadius(2.dp.toPx()))
-                        }
-                    })
-                    Txt(if (isNew) Rank.S.name else (rank.next ?: rank).name, Anek.strongBody, color = look.ink)
-                }
-                // The outer two line up with the ends of the bar above.
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                RankBar(if (isNew) null else rank, status.rankProgress)
+                // Three equal columns, so the rings are evenly spaced under the bar.
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
                     val (up, all) = remember(model.program, day) { model.engine.risen(model.program, day) }
                     val days = remember(model.program, day, model.engine) { model.engine.disciplineWindow(model.program, day) }
                     val target = model.fuel.targets(); val eaten = model.fuel.eaten.kcal
-                    Reading("Strength", Ico.STRENGTH, look.redText, up.toFloat() / all.coerceAtLeast(1), "$up of $all moves went up in 28 days", onStatus)
+                    Reading("Strength", Ico.STRENGTH, look.redText, up.toFloat() / all.coerceAtLeast(1), "$up of $all moves went up in 28 days", Modifier.weight(1f), onYou)
                     Reading("Fuel", Ico.BOWL, look.fuel, if (target == null) 0f else (eaten / target.kcal).toFloat(),
-                        if (target == null) "set your targets" else "${eaten.roundToInt()} of ${target.kcal} kcal today", onFuel)
-                    Reading("Discipline", Ico.FLAME, look.discipline, days.done.toFloat() / days.planned, "${days.done} of ${days.planned} days in 4 weeks", onStatus)
+                        if (target == null) "set your targets" else "${eaten.roundToInt()} of ${target.kcal} kcal today", Modifier.weight(1f), onFuel)
+                    Reading("Discipline", Ico.FLAME, look.discipline, days.done.toFloat() / days.planned, "${days.done} of ${days.planned} days in 4 weeks", Modifier.weight(1f), onYou)
                 }
             }
         }
@@ -254,9 +228,9 @@ private fun RankPanel(model: AppModel, status: Status, day: Int, isNew: Boolean,
 }
 
 @Composable
-private fun Reading(name: String, icon: Ico, color: Color, progress: Float, says: String, onClick: () -> Unit) {
+private fun Reading(name: String, icon: Ico, color: Color, progress: Float, says: String, modifier: Modifier, onClick: () -> Unit) {
     Column(
-        Modifier.widthIn(min = 48.dp)
+        modifier
             .clickable(remember { MutableInteractionSource() }, ripple(bounded = false, radius = 40.dp), role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = "$name: $says"; role = Role.Button; onClick { onClick(); true } },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -296,20 +270,8 @@ internal fun Title(text: String, icon: Ico = Ico.DOWN, says: String = "", onClic
 
 /** Sore, OK or Fresh. Fixed once today's workout has started. */
 @Composable
-private fun FeelRow(picked: Readiness, locked: Boolean, onPick: (Readiness) -> Unit) {
-    val f = feel
-    Row(Modifier.fillMaxWidth().background(Color.White.copy(alpha = .12f), RoundedCornerShape(50)).padding(4.dp).selectableGroup()
-        .semantics { contentDescription = "How do you feel?" }, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        listOf(Readiness.SORE to "Sore", Readiness.OK to "OK", Readiness.FRESH to "Fresh").forEach { (r, name) ->
-            val on = r == picked
-            Box(
-                Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(if (on) Color.White else Color.Transparent)
-                    .selectable(on, enabled = !locked, role = Role.RadioButton) { if (!on) { f?.tick(.4f); onPick(r) } },
-                contentAlignment = Alignment.Center,
-            ) { Txt(name, Anek.strongBody, color = if (on) Look.current.cardDeep else Color.White.copy(alpha = if (locked) .55f else 1f), maxLines = 1) }
-        }
-    }
-}
+private fun FeelRow(picked: Readiness, locked: Boolean, onPick: (Readiness) -> Unit) =
+    Segmented(listOf(Readiness.SORE to "Sore", Readiness.OK to "OK", Readiness.FRESH to "Fresh"), picked, onPick, says = "How do you feel?", locked = locked, onCard = true)
 
 @Composable
 private fun Start(next: Next, ring: DayRing, minutes: Int, onClick: () -> Unit) {
@@ -413,7 +375,7 @@ private fun Corners(onYou: () -> Unit, onFood: () -> Unit) {
 
 /** Today's moves in order, each opening its own page. */
 @Composable
-private fun Moves(visible: Boolean, onClose: () -> Unit, model: AppModel, plan: SessionPlan, onOpen: (String) -> Unit) = Sheet(visible, onClose, plain = true) {
+private fun Moves(visible: Boolean, onClose: () -> Unit, model: AppModel, plan: SessionPlan, onOpen: (String) -> Unit) = Sheet(visible, onClose) {
     val look = Look.current
     plan.items.forEach { item ->
         val ex = model.catalog.ex(item.exerciseId)

@@ -53,7 +53,7 @@ object Personalize {
         when (b.sex) {
             Sex.FEMALE -> {
                 add(UPPER, -1f); restScale *= 0.9f
-                notes += "Upper-body moves start one step easier and rests are a little shorter. Your test results replace this guess."
+                notes += "Upper-body moves start one step easier and rests are a little shorter. Your first workouts replace this guess."
             }
             Sex.UNSPECIFIED, Sex.MALE -> Unit // no guess without information
         }

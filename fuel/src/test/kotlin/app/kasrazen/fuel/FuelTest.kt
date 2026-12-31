@@ -75,6 +75,21 @@ class FuelTest {
         assertEquals(listOf(63L, 75L, 70L), Search.plate("roti dal paneer", syn, hits).map { it.id })
     }
 
+    @Test
+    fun aCutIsOnlyForAdultsWithWeightToLose() {
+        fun rest(b: Targets.Body, aim: Aim) = Targets.day(b, aim, 3, training = false)
+        val teen = Targets.Body(80.0, 170.0, 17, true)
+        val thin = Targets.Body(50.0, 175.0, 30, false)
+        for (b in listOf(teen, thin)) {
+            assertEquals(false, Targets.canCut(b))
+            assertEquals(rest(b, Aim.MAINTAIN), rest(b, Aim.CUT))
+        }
+        assertEquals(true, Targets.canCut(teen.copy(age = 18)))
+        assertEquals(450.0, (rest(Targets.Body(80.0, 175.0, 30, true), Aim.MAINTAIN).kcal - rest(Targets.Body(80.0, 175.0, 30, true), Aim.CUT).kcal).toDouble(), 10.0)
+        // Small and older: a flat 450 less would leave under 1000 kcal.
+        assertEquals(1200, rest(Targets.Body(48.0, 150.0, 70, false), Aim.CUT).kcal)
+    }
+
     @Test fun `targets go up on training days, protein holds`() {
         val b = Targets.Body(70.0, 175.0, 25, true)
         val rest = Targets.day(b, Aim.MAINTAIN, 3, training = false)

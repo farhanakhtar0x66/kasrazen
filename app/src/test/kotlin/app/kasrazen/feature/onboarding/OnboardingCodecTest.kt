@@ -174,4 +174,36 @@ class OnboardingCodecTest {
         assertNull(s.currentPickId)
         assertEquals(mapOf(Slot.RUN to 0), s.disciplinePicks)
     }
+
+    private fun walk(start: OnboardingSnapshot): List<OnboardingStep> = generateSequence(start) { s ->
+        if (s.step == OnboardingStep.PATH) null else s.copy(step = s.after(shareConfigured = true))
+    }.map { it.step }.toList()
+
+    @Test fun `every question comes up once, in order`() {
+        val some = OnboardingSnapshot(experience = Experience.SOME, tracks = listOf(Track.RUN))
+        assertEquals(some.flow(true), walk(some))
+        assertTrue(OnboardingStep.BODY in walk(some) && OnboardingStep.TRACKS in walk(some))
+        // Someone brand new isn't quizzed on moves they've never tried.
+        assertTrue(OnboardingStep.TESTS !in walk(OnboardingSnapshot(experience = Experience.NEW)))
+        assertTrue(OnboardingStep.SHARE !in some.flow(false))
+    }
+
+    @Test fun `back walks the same way and keeps every answer`() {
+        val push = Placed(Slot.H_PUSH, "hpush", "incline_pushup", 8)
+        val legs = Placed(Slot.SQUAT, "squat", "squat", 9)
+        var s = OnboardingSnapshot(step = OnboardingStep.TESTS, experience = Experience.SOME, goal = Goal.MUSCLE, testIndex = 2, placed = listOf(push, legs), currentPickId = "plank")
+        s = s.back(shareConfigured = false, disciplines = 0)
+        assertEquals(Triple(OnboardingStep.TESTS, 1, "squat"), Triple(s.step, s.testIndex, s.currentPickId))
+        s = s.back(false, 0)
+        assertEquals(Triple(OnboardingStep.TESTS, 0, "incline_pushup"), Triple(s.step, s.testIndex, s.currentPickId))
+        s = s.back(false, 0)
+        assertEquals(OnboardingStep.TRACKS, s.step)
+        assertEquals(Goal.MUSCLE, s.goal)
+        // From the finished plan, back opens the last movement with its pick.
+        val end = s.copy(step = OnboardingStep.PATH, placed = listOf(push, legs), testIndex = 2).back(false, 0)
+        assertEquals(Triple(OnboardingStep.TESTS, 1, "squat"), Triple(end.step, end.testIndex, end.currentPickId))
+    }
+
+    @Test fun `a draft left on a question that's gone moves on`() =
+        assertEquals(OnboardingStep.SHARE, OnboardingSnapshot(step = OnboardingStep.PHOTOS).after(shareConfigured = true))
 }

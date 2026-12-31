@@ -208,6 +208,28 @@ class Diary private constructor(private val conn: SQLiteConnection) {
         }
     }
 
+    /** Changes how much of a logged food there was. The food's values scale; its extras (a spoon of ghee) stay as they were. */
+    suspend fun resize(e: Entry, grams: Double) = withContext(io) {
+        val extra = Nutrients.sum(e.addons.map { it.add })
+        val n = (e.n + extra * -1.0) * (grams / e.grams) + extra
+        exec("UPDATE entry SET grams = ?, kcal = ?, protein = ?, carbs = ?, fat = ?, fiber = ? WHERE id = ?") {
+            bindDouble(1, grams); bindDouble(2, n.kcal); bindDouble(3, n.protein); bindDouble(4, n.carbs); bindDouble(5, n.fat); bindDouble(6, n.fiber); bindLong(7, e.id)
+        }
+    }
+
+    /** Puts back lines that were removed or changed, exactly as they were. */
+    suspend fun putBack(entries: List<Entry>) = withContext(io) {
+        entries.forEach { e ->
+            exec("INSERT OR REPLACE INTO entry (id, day, at, meal, food, name, grams, kcal, protein, carbs, fat, fiber, source, trust, grp, addons, portion) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)") {
+                bindLong(1, e.id); bindLong(2, e.day); bindLong(3, e.at); bindText(4, e.meal.name)
+                e.foodId?.let { bindLong(5, it) } ?: bindNull(5)
+                bindText(6, e.name); bindDouble(7, e.grams); bindDouble(8, e.n.kcal); bindDouble(9, e.n.protein); bindDouble(10, e.n.carbs)
+                bindDouble(11, e.n.fat); bindDouble(12, e.n.fiber); bindText(13, e.source.name); bindText(14, e.trust.name); bindLong(15, e.group)
+                bindText(16, json.encodeToString(addonList, e.addons)); e.portion?.let { bindText(17, it) } ?: bindNull(17)
+            }
+        }
+    }
+
     suspend fun delete(id: Long) = withContext(io) { exec("DELETE FROM entry WHERE id = ?") { bindLong(1, id) } }
 
     /** Energy and macros per day for [from]..[to], for the trend chart. */

@@ -62,6 +62,9 @@ import app.kasrazen.fuel.Trust
 import app.kasrazen.fuel.scaled
 import app.kasrazen.ui.kit.Chip
 import app.kasrazen.ui.kit.Gap
+import app.kasrazen.ui.kit.Heading
+import app.kasrazen.ui.kit.Icon
+import app.kasrazen.ui.kit.TopBand
 import app.kasrazen.ui.kit.Ico
 import app.kasrazen.ui.kit.IconAction
 import app.kasrazen.ui.kit.KeyButton
@@ -134,40 +137,36 @@ private fun SearchStep(model: AppModel, onPlate: Int, onBack: () -> Unit, onScan
     }
     fun one(f: Food, src: Source = Source.SEARCH) = Item(f, f.mainPortion.grams, source = src, trust = Trust.EXACT, portionLabel = f.mainPortion.label)
 
-    Page(bottom = null) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconAction(if (onPlate > 0) Ico.CHECK else Ico.CLOSE, if (onPlate > 0) "Back to the plate" else "Close", onBack)
-            Box(Modifier.weight(1f).padding(start = Kz.s2)) {
-                if (q.isEmpty()) Txt("Rajma chawal, 2 roti, dahi…", Kz.type.title, color = Kz.colors.inkSoft)
-                BasicTextField(q, { q = it.take(60) }, Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Search foods" },
-                    textStyle = Kz.type.title.copy(color = Kz.colors.ink), cursorBrush = SolidColor(Kz.colors.ink), singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None))
+    Page(topInset = false, band = { TopBand(if (onPlate > 0) "Add another" else "Add food", onBack) }, bottom = {
+        Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
+            Row(Modifier.weight(1f).height(60.dp).background(Kz.colors.key, RoundedCornerShape(50)).padding(start = Kz.s5, end = Kz.s1), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Ico.SEARCH, tint = Kz.colors.inkSoft)
+                Box(Modifier.weight(1f).padding(start = Kz.s3), contentAlignment = Alignment.CenterStart) {
+                    if (q.isEmpty()) Txt("Rajma chawal, 2 roti", Kz.type.body, color = Kz.colors.inkSoft, maxLines = 1)
+                    BasicTextField(q, { q = it.take(60) }, Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Search food" },
+                        textStyle = Kz.type.body.copy(color = Kz.colors.ink), cursorBrush = SolidColor(Kz.colors.primary), singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None))
+                }
+                if (q.isNotEmpty()) IconAction(Ico.CLOSE, "Clear", { q = "" })
             }
-            if (q.isNotEmpty()) IconAction(Ico.CLOSE, "Clear", { q = "" })
+            if (q.isEmpty()) KeyButton("", onScan, Modifier.size(width = 76.dp, height = 60.dp), accent = Kz.colors.primary, height = 60.dp, icon = Ico.CAMERA, description = "Photograph a plate, or scan a barcode or label")
         }
-        Gap(Kz.s2)
-        Rule()
+    }) {
         val f = found
         if (q.isBlank() || f == null) {
-            Gap(Kz.s4)
-            Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
-                KeyButton("Scan", onScan, Modifier.weight(1f), description = "Scan a barcode or a label")
-                KeyButton("Quick add", { quick = true }, Modifier.weight(1f), icon = Ico.PEN)
-            }
             if (fm.meals.isNotEmpty()) {
-                Gap(Kz.s5)
-                Label("Your plates")
+                Heading("Your plates")
                 fm.meals.take(6).forEach { m ->
                     ResultRow(m.title, "${m.items.size} items", null, Modifier.clickable { scope.launch { onAdd(fm.itemsOf(m), m.title) } })
                 }
             }
             if (fm.frequent.isNotEmpty()) {
-                Gap(Kz.s5)
-                Label("Often")
+                Heading("Often")
                 fm.frequent.forEach { (id, name) ->
                     ResultRow(name, null, null, Modifier.clickable { scope.launch { fm.food(id)?.let { onAdd(listOf(one(it)), null) } } })
                 }
             }
+            TextAction("Add something by its numbers", { quick = true }, flush = true)
             return@Page
         }
         if (f.plate.size >= 2) {
@@ -176,24 +175,27 @@ private fun SearchStep(model: AppModel, onPlate: Int, onBack: () -> Unit, onScan
             KeyCap({ onAdd(items, null) }, Modifier.fillMaxWidth(), height = 76.dp, face = Kz.colors.band, label = "Use this plate") {
                 Row(Modifier.fillMaxWidth().padding(horizontal = Kz.s4), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Label("Plate", "${Nutrients.sum(items.map { it.nutrients }).kcal.roundToInt()} kcal", color = Kz.colors.onAccent)
-                        Txt(f.plate.joinToString(" + ") { FuelModel.short(it.name) }, Kz.type.bodyStrong, color = Kz.colors.onAccent, maxLines = 1)
+                        Label("Plate", "${Nutrients.sum(items.map { it.nutrients }).kcal.roundToInt()} kcal", color = Kz.colors.onBand)
+                        Txt(f.plate.joinToString(" + ") { FuelModel.short(it.name) }, Kz.type.bodyStrong, color = Kz.colors.onBand, maxLines = 1)
                     }
-                    Txt("→", Kz.type.title, color = Kz.colors.onAccent)
+                    Icon(Ico.NEXT, tint = Kz.colors.onBand)
                 }
             }
         }
         Gap(Kz.s2)
-        if (f.results.isEmpty()) Txt("No match.", Kz.type.body, color = Kz.colors.inkSoft)
+        if (f.results.isEmpty()) {
+            Txt("No match for \"$q\".", Kz.type.body, color = Kz.colors.inkSoft)
+            TextAction("Add it by its numbers", { quick = true }, flush = true)
+        }
         f.results.forEach { r ->
             when (r) {
                 is FoodDb.Result.One -> {
                     val p = r.food.mainPortion
-                    ResultRow(r.food.name, "${p.label} · ${r.food.per100.forGrams(p.grams).kcal.roundToInt()} kcal", r.food.brand ?: packName(r.food.pack),
+                    ResultRow(r.food.name, "${p.label} · ${r.food.per100.forGrams(p.grams).kcal.roundToInt()} kcal", r.food.brand ?: packName(r.food.pack).takeIf { it != "Indian" },
                         Modifier.clickable { onAdd(listOf(one(r.food)), null) })
                 }
                 is FoodDb.Result.Combo -> ResultRow(r.name, "Plate · ${r.items.size} items · ${Nutrients.sum(r.items.map { it.nutrients }).kcal.roundToInt()} kcal", null,
-                    Modifier.clickable { onAdd(r.items, r.name) }, plate = true)
+                    Modifier.clickable { onAdd(r.items, r.name) })
             }
         }
     }
@@ -201,14 +203,14 @@ private fun SearchStep(model: AppModel, onPlate: Int, onBack: () -> Unit, onScan
 }
 
 @Composable
-private fun ResultRow(title: String, sub: String?, tag: String?, modifier: Modifier, plate: Boolean = false) {
+private fun ResultRow(title: String, sub: String?, tag: String?, modifier: Modifier) {
     Column(modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(vertical = Kz.s3), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Txt(title, Kz.type.bodyStrong, maxLines = 2)
                 if (sub != null) Label(sub)
             }
-            if (plate) Chip("Plate", accent = Kz.colors.band) else if (tag != null) Txt(tag, Kz.type.label, color = Kz.colors.inkSoft)
+            if (tag != null) Txt(tag, Kz.type.label, color = Kz.colors.inkSoft)
         }
         Rule()
     }
@@ -272,64 +274,50 @@ private fun ConfirmStep(model: AppModel, plate: MutableList<Item>, title: String
             } catch (e: CloudError) { fixNote = e.message } finally { busy = false }
         }
     }
-    Page(hideBottomWhileTyping = true, bottom = {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f)) {
-                Label("Plate")
-                Txt(macroLine(total), Kz.type.label, color = Kz.colors.inkSoft, maxLines = 1)
-            }
-            Txt("${total.kcal.roundToInt()}", Kz.type.headline)
-            Txt(" kcal", Kz.type.label, Modifier.padding(bottom = 6.dp), color = Kz.colors.inkSoft)
-        }
+    Page(hideBottomWhileTyping = true, topInset = false, band = {
+        TopBand(title ?: when (plate.size) { 0 -> "Your plate"; 1 -> FuelModel.short(plate[0].food.name); else -> "${plate.size} foods" }, onClose)
+    }, bottom = {
+        if (plate.size > 1) Txt(macroLine(total), Kz.type.label, Modifier.fillMaxWidth(), color = Kz.colors.inkSoft, align = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
             Meal.entries.forEach { m -> Box(Modifier.clickable { f?.tick(0.3f); meal = m }) { Chip(m.title, accent = if (m == meal) Kz.colors.band else null) } }
         }
-        KeyButton("Log ${total.kcal.roundToInt()} kcal", {
+        KeyButton("Add ${total.kcal.roundToInt()} kcal", {
             if (fromPhoto) fm.learn(read, plate.toList(), said)
             fm.log(withOil, meal, title); f?.restDone(); onClose()
         }, Modifier.fillMaxWidth(),
-            accent = Kz.colors.primary, height = 64.dp, icon = Ico.CHECK, enabled = plate.isNotEmpty())
+            accent = Kz.colors.primary, height = 60.dp, enabled = plate.isNotEmpty())
     }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconAction(Ico.CLOSE, "Discard this plate", onClose)
-            Column(Modifier.weight(1f).padding(start = Kz.s2)) {
-                Txt(title ?: when (plate.size) { 0 -> "Your plate"; 1 -> plate[0].food.name; else -> "${plate.size} items" }, Kz.type.title, maxLines = 1)
-            }
-        }
-        Gap(Kz.s3)
         if (fromPhoto) {
-            val ms = fm.lastReadMs
-            val took = when { ms <= 0 -> ""; ms < 10_000 -> " in %.1f s".format(ms / 1000.0); else -> " in ${(ms + 500) / 1000} s" }
-            Label(if (fm.readBy == FuelModel.Reader.GEMINI) "Gemini" else "On phone", took.removePrefix(" in "))
-            fm.readNote?.let { Gap(Kz.s1); Txt(it, Kz.type.body, color = Kz.colors.pull) }
+            Txt("Is this right?", Kz.type.title)
+            // The phone names the main dish only; Gemini reads the whole plate.
+            Txt(if (fm.readBy == FuelModel.Reader.GEMINI) "Read by Gemini. Check the amounts." else "Your phone spots the main dish. Add the rest and check the amounts.", Kz.type.body, color = Kz.colors.inkSoft)
+            fm.readNote?.let { Gap(Kz.s1); Txt(it, Kz.type.body, color = Kz.colors.danger) }
             Gap(Kz.s3)
         }
-        notice?.let { Txt(it, Kz.type.body, color = Kz.colors.pull); Gap(Kz.s3) }
+        notice?.let { Txt(it, Kz.type.body, color = Kz.colors.danger); Gap(Kz.s3) }
         plate.forEachIndexed { i, item ->
             ItemCard(withOil.getOrElse(i) { item }, onChange = { plate[i] = it.copy(addons = it.addons.filterNot { a -> a.label.startsWith("Oil: ") }) },
                 onRemove = { plate.removeAt(i) })
             Gap(Kz.s3)
         }
-        TextAction("+ Add another food", onAddMore)
+        KeyButton("Add another food", onAddMore, Modifier.fillMaxWidth(), icon = Ico.PLUS)
         if (plate.any { Fat.cooked(it.food) }) {
-            Gap(Kz.s4)
-            Label("Cooking oil")
             Gap(Kz.s2)
+            Heading("Cooking oil")
             Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
                 OilLevel.entries.forEach { lv -> Box(Modifier.clickable { f?.tick(0.3f); oil = lv }) { Chip(lv.label, accent = if (lv == oil) Kz.colors.band else null) } }
             }
         }
         if (fromPhoto) {
-            Gap(Kz.s5)
-            Label("What's wrong?")
-            Gap(Kz.s1)
-            Field("it's rajma not dal, 2 roti", words, { words = it }, number = false, max = 200)
+            Gap(Kz.s2)
+            Heading("Something wrong?")
+            Field("Say it in words, like: rajma not dal, 2 roti", words, { words = it }, number = false, max = 200)
             Gap(Kz.s2)
             Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
                 KeyButton(if (busy) "Fixing…" else "Fix it", ::fix, Modifier.weight(1f), height = 48.dp, enabled = !busy && words.isNotBlank())
                 if (fm.keys.enabled) KeyButton("Ask Gemini", ::secondOpinion, Modifier.weight(1f), height = 48.dp, enabled = !busy)
             }
-            fixNote?.let { Gap(Kz.s2); Txt(it, Kz.type.body, color = Kz.colors.pull) }
+            fixNote?.let { Gap(Kz.s2); Txt(it, Kz.type.body, color = Kz.colors.danger) }
         }
     }
 }
@@ -343,14 +331,13 @@ private fun ItemCard(item: Item, onChange: (Item) -> Unit, onRemove: () -> Unit)
     val f = feel
     // The four amount keys cover most plates; exact grams, named portions and extras open from the grams.
     var more by remember(item.food.id) { mutableStateOf(item.addons.isNotEmpty()) }
-    Column(Modifier.fillMaxWidth().border(1.dp, Kz.colors.ink.copy(alpha = 0.12f), shape).background(Kz.colors.key, shape).padding(Kz.s4)) {
-        Row(verticalAlignment = Alignment.Top) {
+    Column(Modifier.fillMaxWidth().background(Kz.colors.key, shape).padding(Kz.s4)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 // Only the case worth flagging gets a tag: no database match, so the numbers are an estimate.
                 Txt(FuelModel.short(item.food.name), Kz.type.bodyStrong, maxLines = 2)
                 if (item.trust == Trust.GUESS) Row(verticalAlignment = Alignment.CenterVertically) {
-                    TrustDot(item.trust)
-                    Label("Estimate", modifier = Modifier.padding(start = Kz.s1))
+                    Label("Estimate, not in the database")
                 }
             }
             IconAction(Ico.DELETE, "Remove ${item.food.name}", onRemove, tint = Kz.colors.inkSoft)
@@ -365,7 +352,7 @@ private fun ItemCard(item: Item, onChange: (Item) -> Unit, onRemove: () -> Unit)
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Txt("${item.grams.roundToInt()} g", Kz.type.title)
-                app.kasrazen.ui.kit.Icon(Ico.PEN, Modifier.padding(start = Kz.s2), tint = if (more) Kz.colors.ink else Kz.colors.inkSoft, size = 18.dp)
+                Icon(Ico.PEN, Modifier.padding(start = Kz.s2), tint = if (more) Kz.colors.ink else Kz.colors.inkSoft, size = 18.dp)
             }
         }
         Txt(macroLine(n), Kz.type.label, color = Kz.colors.inkSoft, maxLines = 1)
@@ -405,7 +392,7 @@ private fun ItemCard(item: Item, onChange: (Item) -> Unit, onRemove: () -> Unit)
                             onLongPress = { if (count > 0) onChange(item.copy(addons = item.addons - a)) })
                     }) {
                         Chip(if (count > 1) "${a.label} ×$count (+${(a.add.kcal * count).roundToInt()})" else "${a.label} (+${a.add.kcal.roundToInt()})",
-                            accent = if (count > 0) Kz.colors.pull else null)
+                            accent = if (count > 0) Kz.colors.band else null)
                     }
                 }
             }
@@ -453,7 +440,6 @@ private fun QuickAdd(model: AppModel, visible: Boolean, onDismiss: () -> Unit, o
         var p by remember { mutableStateOf("") }
         var c by remember { mutableStateOf("") }
         var fat by remember { mutableStateOf("") }
-        Label("Quick add")
         Txt("What did you eat?", Kz.type.headline)
         Gap(Kz.s3)
         Field("Name", name, { name = it }, number = false, max = 80)
@@ -478,15 +464,19 @@ private fun QuickAdd(model: AppModel, visible: Boolean, onDismiss: () -> Unit, o
     }
 }
 
+/** A labelled box to type in. */
 @Composable
 fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, number: Boolean = true, max: Int = 40) {
     Column(modifier.padding(vertical = Kz.s2)) {
-        Label(label)
+        Txt(label, Kz.type.label, color = Kz.colors.inkSoft)
+        Gap(Kz.s1)
         BasicTextField(value, { v -> onChange(if (number) v.filter { it.isDigit() || it == '.' }.take(6) else v.take(max)) },
-            Modifier.fillMaxWidth().padding(vertical = Kz.s2),
-            textStyle = Kz.type.title.copy(color = Kz.colors.ink), cursorBrush = SolidColor(Kz.colors.ink), singleLine = true,
+            Modifier.fillMaxWidth().semantics { contentDescription = label },
+            textStyle = Kz.type.bodyStrong.copy(color = Kz.colors.ink), cursorBrush = SolidColor(Kz.colors.primary), singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Decimal else KeyboardType.Text,
-                capitalization = if (number) KeyboardCapitalization.None else KeyboardCapitalization.Sentences))
-        Rule()
+                capitalization = if (number) KeyboardCapitalization.None else KeyboardCapitalization.Sentences),
+            decorationBox = { inner ->
+                Box(Modifier.background(Kz.colors.key, RoundedCornerShape(16.dp)).padding(horizontal = Kz.s4).height(52.dp), contentAlignment = Alignment.CenterStart) { inner() }
+            })
     }
 }

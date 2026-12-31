@@ -36,7 +36,7 @@ fun SessionPlan.at(r: Readiness, lighter: Set<Slot> = emptySet()): SessionPlan {
 private val SessionPlan.warmupSec: Int get() = (estMinutes * 60 - items.sumOf { it.estSec }).coerceAtLeast(0)
 
 private fun secondsFor(p: Planned, sets: Int): Int {
-    val setup = Scheduler.SETUP_SEC.coerceAtMost(p.estSec)
+    val setup = Scheduler.setupSec(p.metric).coerceAtMost(p.estSec)
     return setup + ((p.estSec - setup) * sets.toFloat() / p.sets.coerceAtLeast(1)).roundToInt()
 }
 

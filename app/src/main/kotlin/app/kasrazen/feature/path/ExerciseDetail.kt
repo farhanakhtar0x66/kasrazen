@@ -25,14 +25,14 @@ import app.kasrazen.engine.model.Exercise
 import app.kasrazen.feature.session.targetsText
 import app.kasrazen.ui.Words
 import app.kasrazen.ui.kit.Chip
-import app.kasrazen.ui.kit.FamilyMark
 import app.kasrazen.ui.kit.Gap
 import app.kasrazen.ui.kit.Ico
 import app.kasrazen.ui.kit.IconAction
 import app.kasrazen.ui.kit.KeyButton
 import app.kasrazen.ui.kit.Label
 import app.kasrazen.ui.kit.Page
-import app.kasrazen.ui.kit.SectionTitle
+import app.kasrazen.ui.kit.Heading
+import app.kasrazen.ui.kit.TopBand
 import app.kasrazen.ui.kit.Rule
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
@@ -45,7 +45,7 @@ import app.kasrazen.feature.figure.FigureDemo
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () -> Unit, onOpen: (String) -> Unit) {
+fun ExerciseDetail(model: AppModel, id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
     val ex = model.catalog.ex(id)
     val program = model.program
     val engine = model.engine
@@ -78,74 +78,46 @@ fun ExerciseDetail(model: AppModel, id: String, onClose: () -> Unit, onBack: () 
             canDo && node != null -> KeyButton("Train this instead", { model.changeProgram { k, p -> k.setExercise(p, slot, id) } }, Modifier.fillMaxWidth(), icon = Ico.CHECK)
         }
     }
-    Page(bottom = if (hasAction) actions else null) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionTitle("Skill details", Modifier.weight(1f))
-            IconAction(Ico.CLOSE, "Close", onClose)
-        }
-        Txt(ex.name, Kz.type.headline)
-        Gap(Kz.s2)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            FamilyMark(ex.family)
-            Label(ex.family.name, Words.tier(ex.tier))
-            if (ex.milestone) Chip("Milestone", Modifier.padding(start = Kz.s2))
-        }
-        if (ex.aliases.isNotEmpty()) Label("Also called ${ex.aliases.joinToString()}")
+    Page(topInset = false, band = { TopBand(ex.name, onBack) }, bottom = if (hasAction) actions else null) {
+        Txt(listOfNotNull(Words.slotOf(ex.family), Words.tier(ex.tier), "a milestone".takeIf { ex.milestone }).joinToString(", ").replaceFirstChar(Char::uppercase), Kz.type.body, color = Kz.colors.inkSoft)
+        if (ex.aliases.isNotEmpty()) Txt("Also called ${ex.aliases.joinToString()}", Kz.type.label, color = Kz.colors.inkSoft)
+
+        Gap(Kz.s3)
+        FigureDemo(ex, remember(model.catalog) { model.catalog.data.muscles.associate { it.id to it.name } })
 
         if (state != null && node != null) {
-            Gap(Kz.s4)
+            Gap(Kz.s5)
             Plan(model, ex, node, state.targets.takeIf { state.exerciseId == id || state.standInId == id }, state.history.takeIf { state.exerciseId == id }, slot, day)
         }
 
-        Gap(Kz.s5)
-        FigureDemo(ex, remember(model.catalog) { model.catalog.data.muscles.associate { it.id to it.name } })
         ex.video?.let { v ->
             Gap(Kz.s3)
             if (video) ExerciseVideo(v) else KeyButton("Watch on YouTube", { video = true }, Modifier.fillMaxWidth(), icon = Ico.VIDEO)
         }
 
         if (ex.cues.isNotEmpty()) {
-            Gap(Kz.s5)
-            SectionTitle("Technique")
-            Gap(Kz.s2)
-            ex.cues.forEach { c ->
-                Row(Modifier.padding(vertical = 3.dp)) {
-                    Txt("—", Kz.type.body, Modifier.width(22.dp), color = Kz.colors.inkSoft)
-                    Txt(c, Kz.type.body)
-                }
-            }
-        }
-        ex.safety?.let {
-            Gap(Kz.s3)
-            Txt(it, Kz.type.body, color = Kz.colors.danger)
+            Heading("How to do it")
+            app.kasrazen.feature.session.Cues(ex)
         }
 
-        Gap(Kz.s5)
-        SectionTitle("Equipment")
-        Gap(Kz.s2)
+        Heading("What you need")
         // "Fixed or park bar" already says it's a bar; "Gymnastic rings" already says rings.
         val gear = (ex.equipment - Equip.ALWAYS).filterNot {
             (it == Equip.PULLUP_BAR && Equip.FIXED_BAR in ex.equipment) || (it == Equip.RINGS_STRAPS && Equip.GYM_RINGS in ex.equipment)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Kz.s2), verticalArrangement = Arrangement.spacedBy(Kz.s2)) {
             if (gear.isEmpty()) Chip("Just you")
-            gear.forEach { Chip(Words.equip(it), accent = if (model.engine.profile.has(it)) null else Kz.colors.danger.copy(alpha = 0.85f)) }
+            gear.forEach { Chip(Words.equip(it), accent = if (model.engine.profile.has(it)) null else Kz.colors.primary) }
         }
-        if (!canDo) { Gap(Kz.s2); Txt("Not in your plan", Kz.type.body, color = Kz.colors.inkSoft) }
+        if (!canDo) { Gap(Kz.s2); Txt("Your setup can't take this one, so it stays out of your plan.", Kz.type.body, color = Kz.colors.inkSoft) }
 
         if (alternatives.isNotEmpty()) {
-            Gap(Kz.s5)
-            Label("Same level, different setup")
-            Gap(Kz.s1)
-            Rule()
+            Heading("Same level, different gear")
             alternatives.forEach { a -> Step(a, null, onOpen, tier = a.tier) }
         }
 
         if (path.size > 1) {
-            Gap(Kz.s5)
-            Label("Progression", "${path.count { it.second == Node.DONE }} of ${path.size} done")
-            Gap(Kz.s1)
-            Rule()
+            Heading("The whole ladder") { Txt("${path.count { it.second == Node.DONE }} of ${path.size} done", Kz.type.label, color = Kz.colors.inkSoft) }
             path.forEachIndexed { i, (e, n) -> Step(e, n, onOpen, here = e.id == id, tier = e.tier.takeIf { i == 0 || path[i - 1].first.tier != it }) }
         }
     }
@@ -162,7 +134,8 @@ private fun Plan(model: AppModel, ex: Exercise, node: Node, targets: List<Int>?,
     }
     Txt(line, Kz.type.title)
     if (node == Node.CURRENT && eta != null) Label("${model.catalog.ex(eta.exerciseId).name} in about ${days(eta.days)}")
-    if (history != null && history.size >= 2) {
+    // A flat line says nothing: shown once there's movement to see.
+    if (history != null && history.size >= 3 && history.maxOf { it.index } - history.minOf { it.index } >= .4f) {
         Gap(Kz.s3)
         Spark(history, Modifier.fillMaxWidth().height(48.dp))
     }
@@ -175,7 +148,7 @@ private fun Step(e: Exercise, n: Node?, onOpen: (String) -> Unit, here: Boolean 
         Modifier.fillMaxWidth().clickable(enabled = !here, onClickLabel = "About ${e.name}") { onOpen(e.id) }.padding(vertical = Kz.s3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (n != null) Ladder(listOf(n), Kz.colors.accent(e.family), Modifier.width(26.dp)) else FamilyMark(e.family)
+        if (n != null) Ladder(listOf(n), Kz.colors.primary, Modifier.width(26.dp))
         Txt(e.name, if (here) Kz.type.bodyStrong else Kz.type.body, Modifier.weight(1f), color = if (n == Node.LOCKED) Kz.colors.inkSoft else Kz.colors.ink, maxLines = 1)
         if (tier != null) Label(Words.tier(tier))
     }

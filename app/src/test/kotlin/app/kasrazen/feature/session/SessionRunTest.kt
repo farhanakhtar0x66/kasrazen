@@ -91,4 +91,18 @@ class SessionRunTest {
         assertFalse(saved!!.copy(items = saved!!.items.map { it.copy(exerciseId = "gone") }).fits(catalog))
         assertFalse(saved!!.copy(index = 99).fits(catalog))
     }
+
+    @Test fun aSetCanBeTakenBackDuringTheRest() {
+        val r = run(); r.warmupDone()
+        r.log(SetResult(6)); r.endRest()
+        r.log(SetResult(3))
+        assertTrue(r.canUndo)
+        r.undo()
+        assertEquals(SessionRun.Phase.WORK, r.phase)
+        assertEquals(1, r.step.set)
+        assertEquals(1, r.setsDone(0))
+        assertFalse(r.canUndo)
+        r.log(SetResult(7))
+        assertEquals(listOf(6, 7), r.results().single().sets.map { it.done })
+    }
 }

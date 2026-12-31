@@ -1,17 +1,11 @@
 package app.kasrazen.feature.session
 
 import android.os.SystemClock
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -22,17 +16,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kasrazen.engine.model.Equip
 import app.kasrazen.engine.model.Exercise
 import app.kasrazen.feel.feel
-import app.kasrazen.ui.kit.Gap
-import app.kasrazen.ui.kit.Ico
 import app.kasrazen.ui.kit.KeyButton
-import app.kasrazen.ui.kit.Label
 import app.kasrazen.ui.kit.Odometer
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
@@ -101,32 +90,17 @@ fun DriveClock(clock: SetClock, target: Int, onTarget: () -> Unit = {}) {
     }
 }
 
-/**
- * Full-screen lead-in before a timed set: the exercise's colour, a huge countdown, and the two
- * things you might want (more time, or start now).
- */
+/** The lead-in before a timed set, over the lower half: a huge countdown, more time, or start now. */
 @Composable
 fun GetReady(clock: SetClock, ex: Exercise) {
-    val accent = Kz.colors.accent(ex.family)
-    val ink = Kz.colors.onAccent
     val f = feel
-    Box(Modifier.fillMaxSize().background(accent)) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = Kz.s5).padding(top = Kz.s4, bottom = Kz.s4)) {
-            Label("Get ready", color = ink.copy(alpha = 0.7f))
-            Gap(Kz.s2)
-            Txt(ex.name, Kz.type.headline, color = ink)
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Odometer(clock.readyLeft, Kz.type.giant.copy(fontSize = Kz.type.giant.fontSize * 1.4f, lineHeight = Kz.type.giant.lineHeight * 1.4f, color = ink))
-                    Gap(Kz.s4)
-                    Txt(ex.cues.firstOrNull() ?: "Get set.", Kz.type.title, color = ink, align = TextAlign.Center)
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
-                KeyButton("5 s", { clock.moreTime(5) }, Modifier.weight(1f), height = 64.dp, icon = Ico.PLUS, description = "5 more seconds")
-                KeyButton("Go", { f?.go(); clock.go() }, Modifier.weight(1f), height = 64.dp, icon = Ico.PLAY, description = "Start now")
-            }
-            Spacer(Modifier.padding(bottom = Kz.s1))
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Txt("Get ready", Kz.type.headline)
+        Txt(ex.cues.firstOrNull() ?: "Get set.", Kz.type.body, color = Kz.colors.inkSoft, align = TextAlign.Center)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Odometer(clock.readyLeft, Kz.type.giant) }
+        Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
+            KeyButton("+5 s", { clock.moreTime(5) }, Modifier.weight(1f), height = 64.dp, description = "5 more seconds")
+            KeyButton("Go now", { f?.go(); clock.go() }, Modifier.weight(1f), accent = Kz.colors.primary, height = 64.dp)
         }
     }
 }

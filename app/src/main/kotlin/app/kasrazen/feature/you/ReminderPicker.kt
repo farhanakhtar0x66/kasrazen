@@ -46,12 +46,10 @@ fun ReminderPicker(r: Reminder, onChange: (Reminder) -> Unit) {
             if (r.on) onChange(r.copy(on = false))
             else if (Build.VERSION.SDK_INT >= 33 && !Reminders.canNotify(ctx)) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
             else onChange(r.copy(on = true))
-        }, sub = if (r.on) "Your days, ${time(r.minute)}" else null)
+        }, sub = if (r.on) "On these days at ${time(r.minute)}" else null)
         if (denied) Txt("Notifications are off in phone settings.", Kz.type.label, color = Kz.colors.danger)
         if (r.on) {
-            Label("Days")
             Days(r.days) { onChange(r.copy(days = it)) }
-            Label("Time")
             TimeStepper(r.minute) { onChange(r.copy(minute = it)) }
             if (r.days.isEmpty()) Txt("Pick at least one day.", Kz.type.label, color = Kz.colors.inkSoft)
         }
@@ -68,10 +66,10 @@ private fun Days(days: Set<Int>, onChange: (Set<Int>) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         (1..7).forEach { d ->
             val on = d in days
-            KeyCap({ f?.tick(0.4f); onChange(if (on) days - d else days + d) }, Modifier.weight(1f), height = 44.dp,
+            KeyCap({ f?.tick(0.4f); onChange(if (on) days - d else days + d) }, Modifier.weight(1f), height = 48.dp,
                 face = if (on) Kz.colors.band else Kz.colors.key, label = dayFull[d - 1] + if (on) ", on" else ", off") {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Txt(dayNames[d - 1], Kz.type.bodyStrong, color = if (on) Kz.colors.onAccent else Kz.colors.inkSoft)
+                    Txt(dayNames[d - 1], Kz.type.bodyStrong, color = if (on) Kz.colors.onBand else Kz.colors.inkSoft)
                 }
             }
         }

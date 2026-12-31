@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -29,9 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import app.kasrazen.engine.model.Family
+import androidx.compose.ui.unit.sp
+import app.kasrazen.ui.theme.Anek
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
 
@@ -48,53 +49,38 @@ private fun rest(s: String): String = if (s == s.uppercase() && s.any { it.isLet
 /** "PUSH" or "push" → "Push"; anything already mixed-case stays as written. */
 fun sentence(s: String): String = if (s == s.uppercase() || s == s.lowercase()) s.lowercase().replaceFirstChar { it.uppercase() } else s
 
-/** A small outlined chip: focus markers like LEGS +1. [accent] fills it. */
+/** A small pill: a tag, or one of a few to pick. [accent] fills it when it's the one. */
 @Composable
 fun Chip(text: String, modifier: Modifier = Modifier, accent: Color? = null) {
-    val shape = RoundedCornerShape(3.dp)
     Box(
-        modifier
-            .heightIn(min = 32.dp)
-            .then(if (accent != null) Modifier.background(accent, shape) else Modifier.background(Kz.colors.key, shape).border(1.dp, Kz.colors.keyEdge, shape))
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+        modifier.heightIn(min = 36.dp).background(accent ?: Kz.colors.key, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
-    ) {
-        // Dark fills (the ink "selected" chip) take paper text; light accents take ink.
-        val on = when { accent == null -> Kz.colors.ink; accent.luminance() < 0.35f -> Kz.colors.paper; else -> Kz.colors.onAccent }
-        Txt(sentence(text), Kz.type.label, color = on, maxLines = 1)
-    }
+    ) { Txt(sentence(text), Anek.strongBody.copy(fontSize = 14.sp, lineHeight = 20.sp), color = when (accent) { null -> Kz.colors.ink; Kz.colors.band -> Kz.colors.onBand; else -> Color.White }, maxLines = 1) }
 }
 
-/** Tiny colored square marking a family, like the hexagon sectors. */
+/** Bottom sheet: scrim + paper panel that slides up. Tap the scrim to dismiss. */
 @Composable
-fun FamilyMark(family: Family, modifier: Modifier = Modifier) {
-    Box(modifier.padding(end = 6.dp).background(Kz.colors.accent(family), RoundedCornerShape(3.dp)).padding(5.dp))
-}
-
-/** Bottom sheet: scrim + paper panel that slides up. Tap the scrim to dismiss. [plain] is the look in DESIGN.md. */
-@Composable
-fun Sheet(visible: Boolean, onDismiss: () -> Unit, plain: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+fun Sheet(visible: Boolean, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     // Back closes the sheet, not the screen under it.
     androidx.activity.compose.BackHandler(enabled = visible, onBack = onDismiss)
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.64f)).clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss))
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.64f)).clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Close", onClick = onDismiss).semantics { contentDescription = "Close" })
     }
     Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(visible, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
             // Rides above the keyboard and scrolls when it can't fit: the label sheet's Save button sat behind the keyboard.
             Column(
                 Modifier.fillMaxWidth()
-                    .then(if (plain) Modifier.background(app.kasrazen.ui.theme.Look.current.paper, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                        else Modifier.background(Kz.colors.paper).systemWindow(Kz.colors.isDark))
+                    .background(Kz.colors.paper, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
                     .clickable(remember { MutableInteractionSource() }, null) {}
                     .navigationBarsPadding()
                     .imePadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Kz.s5).padding(bottom = Kz.s5),
+                    .padding(horizontal = Kz.s4).padding(bottom = Kz.s5),
             ) {
                 // Material drag handle: says "this is a sheet; swipe or tap outside to close".
                 Box(Modifier.fillMaxWidth().padding(vertical = Kz.s3), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(width = 42.dp, height = 2.dp).background(if (plain) app.kasrazen.ui.theme.Look.current.line else Kz.colors.arc))
+                    Box(Modifier.size(width = 40.dp, height = 4.dp).background(Kz.colors.line, RoundedCornerShape(50)))
                 }
                 content()
             }

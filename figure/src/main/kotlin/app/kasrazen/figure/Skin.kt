@@ -147,9 +147,14 @@ class Skin(private val mesh: AthleteMesh) {
     /** The elbow for a hand that is not where the pose had it: the bones keep their length and the elbow its side. */
     private fun reach(root: V, mid: V, end: V, now: V): V {
         val side = align(end - root, now - root).rotate(mid - root)
-        // Just out of reach, the arm is straight and gives a little.
-        val far = ((now - root).len / (Dims.ARM - .01f)).coerceAtLeast(1f)
-        return root + (Rig.twoBone(root, root + (now - root) * (1f / far), Dims.UPPER_ARM, Dims.FOREARM, side).first - root) * far
+        // Out of reach, the arm is straight and gives a little. It eases into straight, or the elbow would pop.
+        val full = Dims.ARM - .001f; val soft = .015f; val far0 = (now - root).len
+        val used = if (far0 < full - soft) far0 else full - soft * kotlin.math.exp(-(far0 - full + soft) / soft)
+        val far = far0 / used
+        // An arm whose hand stays where it was asked to be keeps the elbow it was given.
+        val moved = ((now - end).len / .03f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+        if (moved <= 0f) return mid
+        return (root + (Rig.twoBone(root, root + (now - root) * (1f / far), Dims.UPPER_ARM, Dims.FOREARM, side).first - root) * far).let { lerp(carry(root, mid, end, now), it, moved) }
     }
 
     /** This body's half depth (front, back) and half width at eight heights from the hips up, and its thigh's radius along the bone. */
@@ -259,14 +264,20 @@ class Skin(private val mesh: AthleteMesh) {
     /** Swings an elbow round the line from shoulder to hand, no further than it takes to clear the floor and the ribs. */
     private fun freeElbow(shoulder: V, elbow: V, hand: V, fr: Frame, s: Skeleton, side: Int, floor: Boolean): V {
         // The elbow itself, and the forearm half way down, which is what meets a fuller waist.
-        fun cost(e: V) = maxOf(if (floor) ELBOW - e.y else 0f, clear(e, fr, s, side, .035f).len, clear(lerp(e, hand, .4f), fr, s, side, .030f).len * .8f)
+        fun cost(e: V) = maxOf(if (floor) ELBOW - e.y else 0f, clear(e, fr, s, side, .046f).len, clear(lerp(e, hand, .4f), fr, s, side, .044f).len * .8f)
         var best = elbow; var least = cost(elbow)
         if (least < .004f) return elbow
         val line = (hand - shoulder).norm()
-        for (step in 1..17) for (sign in intArrayOf(1, -1)) {
-            val e = shoulder + axis(line, rad(step * 10f * sign)).rotate(elbow - shoulder)
+        for (step in 1..17) for (sign in intArrayOf(-side, side)) {
+            fun at(deg: Float) = shoulder + axis(line, rad(deg * sign)).rotate(elbow - shoulder)
+            val e = at(step * 10f)
             val c = cost(e)
-            if (c < .004f) return e
+            if (c < .004f) {
+                // Just far enough and no more, so that it moves with the body and not in steps.
+                var low = step * 10f - 10f; var high = step * 10f
+                repeat(5) { val m = (low + high) / 2; if (cost(at(m)) < .004f) high = m else low = m }
+                return at(high)
+            }
             if (c < least - .004f) { least = c; best = e }
         }
         return if (floor && best.y < ELBOW) best.withY(ELBOW) else best
@@ -311,11 +322,13 @@ class Skin(private val mesh: AthleteMesh) {
         val base = torso * align(armDir[i], torso.inverse().rotate(upperDir))
         val fold = upperDir cross foreDir
         // A nearly straight arm has no fold to face, so the roll fades in as the elbow bends.
-        val bend = ((fold.len - .10f) / .40f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+        val bend = ((fold.len - .20f) / .36f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
         val from = base.rotate(hinge[i])
         val roll = if (bend > 0f) atan2((from cross fold.norm()) dot upperDir, from dot fold.norm()) * bend else 0f
         // The shoulder takes half the roll and the length of the upper arm the rest: all in one place, the skin pulls into strings.
-        val root = axis(upperDir, roll * .5f) * base
+        // Near half a turn either way round is as good, so there the shoulder takes none: it would flip from one to the other.
+        val share = ((Math.PI.toFloat() - kotlin.math.abs(roll)) / .9f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+        val root = axis(upperDir, roll * .5f * share) * base
         val upper = axis(upperDir, roll) * base
         val fore = upper * align(armDir[i + 2], upper.inverse().rotate(foreDir))
         span(11 + i, shoulder, elbow, root)

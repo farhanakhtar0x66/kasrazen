@@ -1,5 +1,18 @@
 package app.kasrazen.feature.fuel
 
+import app.kasrazen.ui.kit.LightBars
+import app.kasrazen.ui.kit.Segmented
+import app.kasrazen.ui.kit.OnCardSoft
+import app.kasrazen.ui.kit.Icon
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.height
 import android.Manifest
 import android.graphics.Bitmap
 import android.graphics.Matrix
@@ -189,44 +202,55 @@ fun Scan(model: AppModel, onClose: () -> Unit, onFood: (Food) -> Unit, onPlate: 
         })
     }
 
-    Page(bottom = {
-        if (granted && photoReady && photo == null) KeyButton("Snap the plate", ::snap, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 64.dp, enabled = stage == null)
-        if (notFood && photo != null) KeyButton("It's food", { notFood = false; note = null; stage = "Reading your plate"; scope.launch { readPlate(photo!!) } },
-            Modifier.fillMaxWidth(), accent = Kz.colors.primary)
-        // The mode is a quiet switch, so the main key above stays the only thing to press.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            listOf(Mode.PHOTO to "Photo", Mode.BARCODE to "Barcode", Mode.LABEL to "Label").forEach { (m, name) ->
-                Box(
-                    Modifier.clickable(role = Role.Tab, onClickLabel = name) { mode = m; photo = null; notFood = false; if (m != Mode.LABEL) note = null }
-                        .semantics { selected = mode == m }
-                        .padding(horizontal = Kz.s2, vertical = Kz.s2),
-                ) { Chip(name, accent = if (mode == m) Kz.colors.sign else null) }
+    // Dark whatever the theme: a bright page around a viewfinder makes the plate hard to judge.
+    LightBars()
+    Box(Modifier.fillMaxSize().background(Color(0xFF070F1B))) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = Kz.s4), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) { IconAction(Ico.BACK, "Close the camera", onClose, tint = Color.White) }
+            if (!granted) {
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Icon(Ico.CAMERA, tint = Color.White, size = 48.dp)
+                    Gap(Kz.s4)
+                    Txt("Let Kasrazen use the camera", Kz.type.headline, color = Color.White, align = TextAlign.Center)
+                    Gap(Kz.s2)
+                    Txt("It reads plates, barcodes and nutrition labels.", Kz.type.body, color = OnCardSoft, align = TextAlign.Center)
+                    Gap(Kz.s5)
+                    KeyButton("Allow camera", { ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth(), accent = Kz.colors.primary, height = 60.dp)
+                }
+                return@Column
             }
-        }
-    }) {
-        // The Photo / Barcode / Label keys below already say which mode this is: no title to read.
-        IconAction(Ico.CLOSE, "Close the scanner", onClose)
-        Gap(Kz.s3)
-        if (!granted) {
-            Txt("Camera access is needed to scan.", Kz.type.body)
+            Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color.Black)) {
+                // The camera stops while a photo is frozen on screen: on a 4-core phone the live preview was taking CPU
+                // the food model needed, and its buffers memory.
+                if (photo == null) Camera(mode, capture, onBarcode = ::onBarcode, onText = { t ->
+                    if (read == null) Label.parse(t)?.takeIf { it.found >= 4 }?.let { read = it; f?.tick(0.8f) }
+                }, onNotReady = { note = "Getting the reader ready. Keep the camera open a moment." })
+                val shot = photo
+                if (shot != null) Image(shot.asImageBitmap(), "Your photo", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (mode != Mode.PHOTO) Box(Modifier.align(Alignment.Center).fillMaxWidth(if (mode == Mode.BARCODE) 0.75f else 0.88f).aspectRatio(if (mode == Mode.BARCODE) 2.2f else 0.8f)
+                    .border(3.dp, Color.White, RoundedCornerShape(20.dp)))
+                stage?.let { s -> Reading(s, seenSoFar, Modifier.align(Alignment.BottomCenter)) }
+            }
+            Txt(note ?: when (mode) {
+                Mode.PHOTO -> if (photoReady) "Fit the whole plate in the frame" else "This build can't read plates. Try a barcode."
+                Mode.BARCODE -> "Point at the barcode"
+                Mode.LABEL -> "Point at the nutrition table"
+            }, Kz.type.body, Modifier.padding(vertical = Kz.s3).semantics { liveRegion = LiveRegionMode.Polite }, color = Color.White, align = TextAlign.Center)
+            Box(Modifier.height(80.dp), contentAlignment = Alignment.Center) {
+                if (notFood && photo != null) Row(horizontalArrangement = Arrangement.spacedBy(Kz.s2)) {
+                    KeyButton("Try again", { photo = null; notFood = false; note = null }, Modifier.weight(1f), height = 60.dp)
+                    KeyButton("It's food", { notFood = false; note = null; stage = "Reading your plate"; scope.launch { readPlate(photo!!) } }, Modifier.weight(1f), accent = Kz.colors.primary, height = 60.dp)
+                } else if (photoReady && photo == null) Box(
+                    Modifier.size(76.dp).border(4.dp, Color.White, CircleShape).padding(8.dp).clip(CircleShape).background(if (stage == null) Color.White else Color.Gray)
+                        .clickable(enabled = stage == null, role = Role.Button, onClickLabel = "Take the photo") { snap() }.semantics { contentDescription = "Take the photo" },
+                )
+            }
+            Gap(Kz.s2)
+            Segmented(listOf(Mode.PHOTO to "Plate", Mode.BARCODE to "Barcode", Mode.LABEL to "Label"), mode, { m ->
+                mode = m; photo = null; notFood = false; if (m != Mode.LABEL) note = null
+            }, onCard = true)
             Gap(Kz.s3)
-            KeyButton("Allow camera", { ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth(), accent = Kz.colors.primary)
-            return@Page
         }
-        val shape = RoundedCornerShape(Kz.radius)
-        Box(Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(shape).border(1.dp, Kz.colors.ink.copy(alpha = 0.2f), shape).background(Color.Black)) {
-            // The camera stops while a photo is frozen on screen: on a 4-core phone the live preview was taking CPU
-            // the food model needed, and its buffers memory.
-            if (photo == null) Camera(mode, capture, onBarcode = ::onBarcode, onText = { t ->
-                if (read == null) Label.parse(t)?.takeIf { it.found >= 4 }?.let { read = it; f?.tick(0.8f) }
-            }, onNotReady = { note = "Getting the reader ready. Keep the camera open a moment." })
-            val shot = photo
-            if (shot != null) Image(shot.asImageBitmap(), "Your photo", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            if (mode != Mode.PHOTO) Box(Modifier.align(Alignment.Center).fillMaxWidth(if (mode == Mode.BARCODE) 0.75f else 0.88f).aspectRatio(if (mode == Mode.BARCODE) 2.2f else 0.8f)
-                .border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(12.dp)))
-            stage?.let { s -> Reading(s, seenSoFar, Modifier.align(Alignment.BottomCenter)) }
-        }
-        note?.let { Gap(Kz.s3); Txt(it, Kz.type.body, color = Kz.colors.inkSoft) }
     }
 
     SaveLabel(read, code, onCancel = { read = null }) { name, per100, serving ->
@@ -250,7 +274,7 @@ private fun SaveLabel(read: Label.Read?, code: String?, onCancel: () -> Unit, on
         var fat by remember(r) { mutableStateOf(fmt(r.per100.fat)) }
         var serving by remember(r) { mutableStateOf(r.servingG?.let { fmt(it) } ?: "") }
         // A per-serving label whose serving weight was cut off: ask for the weight and scale to 100 g on save.
-        Caps(if (r.perServing) "Per serving" else "Per 100 g")
+        Txt(if (r.perServing) "Per serving" else "Per 100 g", Kz.type.headline)
         Gap(Kz.s2)
         Field("Name", name, { name = it }, number = false, max = 80)
         Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {

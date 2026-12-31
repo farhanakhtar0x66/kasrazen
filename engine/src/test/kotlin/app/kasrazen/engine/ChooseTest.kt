@@ -73,4 +73,13 @@ class ChooseTest {
         assertNull(k.behind(upper, 20))
         assertNull(k.behind(sets(upper, 1, Slot.SQUAT, Slot.HINGE), 2))
     }
+
+    @Test fun `a run takes as long as its clock says, with no warm-up counted that isn't there`() {
+        val st = k.createProgram(emptyList())
+        val run = k.only(st, Slot.RUN, 0)!!
+        val item = run.items.single()
+        val clock = item.targets.sum() + 60 * (item.sets - 1)
+        kotlin.test.assertTrue(run.warmup.isEmpty())
+        kotlin.test.assertEquals((clock + 59) / 60, run.estMinutes)
+    }
 }

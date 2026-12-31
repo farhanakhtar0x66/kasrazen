@@ -22,7 +22,7 @@ class Voice(context: Context) {
     private var pending: List<String>? = null
 
     /** Whether new exercises in a session are explained without being asked. */
-    var auto = false
+    var auto by mutableStateOf(false)
     /** Id of what's being read right now (for the speaker button's state), or null. */
     var speaking by mutableStateOf<String?>(null)
         private set
@@ -33,8 +33,14 @@ class Voice(context: Context) {
     var available by mutableStateOf(true)
         private set
 
+    /** How often starting the voice has failed. Goes up each time, so every failure is noticed. */
+    var failures by mutableStateOf(0)
+        private set
+
     private fun engine(): TextToSpeech = tts ?: TextToSpeech(app) { status ->
         ready = status == TextToSpeech.SUCCESS
+        // With no speech engine on the phone this comes back at once, before the constructor has returned.
+        if (!ready) { available = false; failures++; speaking = null; pending = null; return@TextToSpeech }
         val t = tts ?: return@TextToSpeech
         if (ready) {
             val lang = t.setLanguage(Locale.getDefault()).let { if (it < 0) t.setLanguage(Locale.UK) else it }
@@ -42,6 +48,7 @@ class Voice(context: Context) {
             t.setSpeechRate(0.95f)
         }
         available = ready
+        if (!ready) failures++
         if (!ready) speaking = null
         pending?.let { p -> pending = null; if (ready) queue(p) }
     }.also { t ->
@@ -62,6 +69,8 @@ class Voice(context: Context) {
     }
 
     fun say(id: String, lines: List<String>) {
+        // Failed before: try afresh, a voice may have been installed since.
+        if (!available) { tts?.shutdown(); tts = null; ready = false; available = true }
         key = id
         speaking = id
         val t = engine()

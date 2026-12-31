@@ -28,7 +28,7 @@ internal fun Saved.filed(engine: Kasrazen, draft: SessionDraft, at: Long, date: 
     val earlier = today?.takeIf { draft.continued && it.base != null }
     val before = earlier?.base ?: program ?: return null
     val day = earlier?.epochDay ?: date
-    val log = SessionLog((day - startEpochDay).toInt().coerceAtLeast(0), results, day)
+    val log = SessionLog((day - startEpochDay).toInt().coerceAtLeast(0), results, day, draft.metres)
     val outcome = engine.log(before, log)
     return copy(
         program = outcome.state, lastSessionAt = at, session = null, unfiled = log, replaces = earlier?.log,

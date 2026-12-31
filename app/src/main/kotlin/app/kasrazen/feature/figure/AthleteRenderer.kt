@@ -9,6 +9,7 @@ import app.kasrazen.figure.Physique
 import app.kasrazen.figure.Prop
 import app.kasrazen.figure.PropMesh
 import app.kasrazen.figure.Rig
+import app.kasrazen.figure.Steps
 import app.kasrazen.figure.V
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -17,55 +18,73 @@ import kotlin.math.pow
 
 /** GLES 2.0. The athlete's surface as [AthleteBody] bends it, a studio backdrop and whatever equipment the motion uses. */
 internal class AthleteRenderer {
-    private val body = Program(VERTEX, FRAGMENT, "position", "normalIn", "material")
+    private val body = Program(VERTEX, FRAGMENT, "position", "normalIn", "material", "position2", "normal2")
     private val studio = Program(PLANE, STUDIO, "point")
     private val prop = Program(PROP, FRAGMENT, "position", "normalIn", "tone")
     private val equipment = PropMesh()
-    private val buffers = IntArray(2)
+    private val order = IntArray(1)
     private var athlete: AthleteBody? = null
-    private var surface = ByteBuffer.allocateDirect(0)
+    private var room = ByteBuffer.allocateDirect(0)
+    private var loop: Loop? = null
+    /** On screen, and to be kept as a [loop] once its first picture is up. */
+    private var wanted: Motion? = null
+    private var plan: Steps.Plan? = null
+    private val still = IntArray(1)
     private var triangles = 0
     private val quad = ByteBuffer.allocateDirect(8 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
     private val camera = FloatArray(9)
     private val projection = FloatArray(4)
     private val shadows = FloatArray(24)
 
-    init { glGenBuffers(2, buffers, 0) }
+    init { glGenBuffers(1, order, 0); glGenBuffers(1, still, 0) }
 
     /** Switches to another person, giving back the one before. */
     fun load(next: AthleteBody): AthleteBody? {
         val before = athlete
         athlete = next
-        surface = ByteBuffer.allocateDirect(next.count * STRIDE).order(ByteOrder.nativeOrder())
-        val order = ByteBuffer.allocateDirect(next.drawn.size * 2).order(ByteOrder.nativeOrder())
-        order.asShortBuffer().put(next.drawn)
+        loop?.drop(); loop = null; plan = null
+        room = Loop.room(next)
+        val corners = ByteBuffer.allocateDirect(next.drawn.size * 2).order(ByteOrder.nativeOrder())
+        corners.asShortBuffer().put(next.drawn)
         triangles = next.drawn.size
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffers[1])
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, next.drawn.size * 2, order, GL_STATIC_DRAW)
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, order[0])
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, next.drawn.size * 2, corners, GL_STATIC_DRAW)
         check(glGetError() == GL_NO_ERROR) { "Unable to upload athlete" }
         return before
     }
 
-    private fun upload(b: AthleteBody) {
-        surface.clear()
-        for (i in 0 until b.count) {
-            val k = i * 3
-            surface.putFloat(b.position[k]).putFloat(b.position[k + 1]).putFloat(b.position[k + 2])
-            surface.put((b.normal[k] * 127f).toInt().toByte()).put((b.normal[k + 1] * 127f).toInt().toByte()).put((b.normal[k + 2] * 127f).toInt().toByte())
-            surface.put(b.material[i])
+    /** Works out one more step of the loop on screen. False when it is all there. */
+    fun ahead(): Boolean {
+        val person = athlete ?: return false
+        val now = loop ?: run {
+            val motion = wanted ?: return false
+            val plan = plan ?: Steps.Plan(motion, person).also { plan = it }
+            // A few moments at a time: until the plan is ready, every picture is worked out by itself.
+            for (i in 0 until 8) plan.more()?.let { loop = Loop(motion, person, it); this.plan = null; return true }
+            return true
         }
-        surface.flip()
-        glBindBuffer(GL_ARRAY_BUFFER, buffers[0])
-        glBufferData(GL_ARRAY_BUFFER, surface.limit(), surface, GL_STREAM_DRAW)
+        now.ahead(room)
+        return !now.whole
     }
 
-    fun draw(frame: StudioFrame, width: Int, height: Int) {
+    /** [playing] keeps the loop for the next time round; a single picture needs only its own moment. */
+    fun draw(frame: StudioFrame, width: Int, height: Int, playing: Boolean = true) {
         val motion = frame.motion
         val pose = motion.poseAt(frame.time)
         val skeleton = Rig.solve(pose)
         val person = athlete ?: return
-        person.update(pose, skeleton, motion.props)
+        if (playing && wanted !== motion) { loop?.drop(); loop = null; plan = null; wanted = motion }
+        val kept = if (playing) loop else null
+        val between = if (kept != null) kept.bind(frame.time, room) else {
+            person.update(pose, skeleton, motion.props)
+            Loop.pack(person, room)
+            glBindBuffer(GL_ARRAY_BUFFER, still[0])
+            glBufferData(GL_ARRAY_BUFFER, room.limit(), room, GL_STREAM_DRAW)
+            0f
+        }
+        // Equipment follows the hands of this very moment, which cost little to find.
         val skin = person.skin
+        if (kept != null) skin.update(pose, skeleton, motion.props)
         val view = Camera(frame.yaw, motion.tilt)
         val fit = frame.fit
         // Everything grows with the athlete, so hands stay on bars. The frame takes back most of it: a tall one
@@ -105,6 +124,8 @@ internal class AthleteRenderer {
             shadows[4*i+3] = (.24f / (.3f + max(0f, p.y) * 1.6f))
         }
         glUniform4fv(studio["shadows"], 6, shadows, 0)
+        // No shadow reaches above this.
+        glUniform1f(studio["top"], (0..5).maxOf { shadows[4*it+1] + projection[1] * shadows[4*it+2] * 1.3f })
         glUniform2f(studio["scale"], projection[0], projection[1])
         rect(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)
         glEnable(GL_DEPTH_TEST)
@@ -116,14 +137,13 @@ internal class AthleteRenderer {
         glUniform1f(body["alpha"], 1f)
         glUniformMatrix3fv(body["camera"], 1, false, camera, 0)
         glUniform4fv(body["box"], 1, projection, 0)
-        upload(person)
-        for (i in 0..2) glEnableVertexAttribArray(i)
-        glVertexAttribPointer(0, 3, GL_FLOAT, false, STRIDE, 0)
-        glVertexAttribPointer(1, 3, GL_BYTE, true, STRIDE, 12)
-        glVertexAttribPointer(2, 1, GL_UNSIGNED_BYTE, false, STRIDE, 15)
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffers[1])
+        glUniform1f(body["between"], between)
+        for (i in 0..4) glEnableVertexAttribArray(i)
+        if (kept != null) kept.bind(frame.time, room) else for (first in intArrayOf(0, 3)) Loop.attach(first, still[0])
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, order[0])
         glDrawElements(GL_TRIANGLES, triangles, GL_UNSIGNED_SHORT, 0)
-        for (i in 1..2) glDisableVertexAttribArray(i)
+        for (i in 1..4) glDisableVertexAttribArray(i)
+        glBindBuffer(GL_ARRAY_BUFFER, 0)
         motion.props.filterIsInstance<Prop.Water>().firstOrNull()?.let {
             glEnable(GL_BLEND)
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
@@ -158,8 +178,6 @@ internal class AthleteRenderer {
         glVertexAttribPointer(0, 2, GL_FLOAT, false, 0, quad)
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4)
     }
-
-    private companion object { const val STRIDE = 16 }
 
     private class Program(vertex: String, fragment: String, vararg attributes: String) {
         val id = glCreateProgram()
@@ -210,34 +228,46 @@ private const val PROP = """
     }
 """
 private const val STUDIO = """
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
     precision mediump float;
+    #endif
     varying vec2 uv;
     uniform vec2 scale;
+    uniform float top;
     uniform vec4 shadows[6];
     void main() {
         float pool = 1.0 - smoothstep(-1.1, -.12, uv.y);
         vec3 color = mix(vec3(.063,.13,.22), vec3(.18,.33,.48), pool);
         color += vec3(.012,.032,.06) * max(0.0, 1.0-dot(uv,uv)*.6);
         float shade = 0.0;
-        for (int i=0;i<6;++i) {
+        if (uv.y < top) for (int i=0;i<6;++i) {
             vec4 b = shadows[i];
             vec2 d = (uv - b.xy) / (scale * b.z) * vec2(.65, 3.1);
+            d = clamp(d, -4.0, 4.0);
             shade += b.w * exp(-dot(d,d));
         }
-        gl_FragColor = vec4(color * (1.0 - min(.68, shade)), 1.0);
+        color *= 1.0 - min(.68, shade);
+        // The header above is one flat colour: meet it without a seam.
+        color = mix(color, vec3(.0706,.1451,.2510), smoothstep(.45, 1.0, uv.y));
+        // A little noise, or dark blues show as rings on many screens.
+        float grain = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584))));
+        gl_FragColor = vec4(color + (grain - .5) / 128.0, 1.0);
     }
 """
 
 private const val VERTEX = """
-    attribute vec3 position, normalIn;
+    attribute vec3 position, normalIn, position2, normal2;
+    uniform float between;
     attribute float material;
     uniform vec4 box;
     uniform mat3 camera;
     varying mediump vec3 normal, tint;
     void main() {
-        vec3 p = camera * position;
+        vec3 p = camera * (mix(position, position2, between) / 6000.0);
         gl_Position = vec4(p.xy * box.xy + box.zw, -.1*p.z, 1.0);
-        normal = camera * normalIn;
+        normal = camera * mix(normalIn, normal2, between);
         tint = material < .5 || material > 8.5 ? vec3(.52,.635,.76) :
                material < 1.5 ? vec3(.107,.14,.186) :
                material < 2.5 ? vec3(.16,.80,.97) :

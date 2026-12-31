@@ -2,79 +2,43 @@ package app.kasrazen.ui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
-import app.kasrazen.engine.model.Family
 
-/** Ice and midnight palettes for the System windows. */
+/** What a colour is for, on the plain parts of a screen. The navy cards and the ring take theirs from [Look]. */
 @Immutable
 data class KzColors(
-    val paper: Color,      // the work surface behind cards
-    val key: Color,        // cards, rows, secondary buttons
-    val keyEdge: Color,    // outlines of cards and secondary buttons
-    val ink: Color,        // primary text and lines
-    val inkSoft: Color,    // secondary text (AA on paper and key)
-    val line: Color,       // hairlines and tracks
+    val paper: Color,      // the page
+    val key: Color,        // panels, rows and quiet buttons on it
+    val keyEdge: Color,    // outlines of empty checkboxes and dots
+    val ink: Color,        // text and icons
+    val inkSoft: Color,    // secondary text, 4.5:1 on paper and key
+    val line: Color,       // hairlines and empty tracks
     val faint: Color,      // disabled and locked
-    val onAccent: Color,   // text on highlight and family fills
-    val danger: Color,     // pain flag, destructive
-    /** Luminous highlights and selected controls. */
-    val band: Color = Color(0xFF80E6FF),
-    /** Text and pictograms on [band]. */
-    val onBand: Color = Color(0xFF07172D),
-    /** Pictogram squares, the primary action, the navigation bar. */
-    val sign: Color,
-    val onSign: Color,
-    /** The one primary action on a screen. */
+    /** Words about pain, mistakes and deleting. */
+    val danger: Color,
+    /** What's picked: a filled choice, a chip, a day. */
+    val band: Color,
+    val onBand: Color,
+    /** The next action. One per screen. */
     val primary: Color,
     val onPrimary: Color,
     val isDark: Boolean,
-    // Family accents mark which ladder a move belongs to (small squares, the figure, ladder dots). Never buttons.
-    val push: Color = Color(0xFF8E5BD9),
-    val pull: Color = Color(0xFFE8590C),
-    val core: Color = Color(0xFF2E9E4F),
-    val legs: Color = Color(0xFF2F6FD6),
-    val discipline: Color = Color(0xFF29A3C9),
 ) {
-    val arc: Color get() = if (isDark) Color(0xFF80E6FF) else Color(0xFF005C97)
-
-    fun accent(f: Family): Color = when (f) {
-        Family.PUSH -> push
-        Family.PULL, Family.GRIP -> pull
-        Family.CORE, Family.BACK -> core
-        Family.LEGS -> legs
-        Family.RUN, Family.SWIM, Family.MARTIAL, Family.ACRO, Family.WARMUP -> discipline
-    }
+    val protein get() = Color(0xFFD23110)
+    val carbs get() = Color(0xFFB5832A)
+    val fat get() = if (isDark) Color(0xFF6FA3C7) else Color(0xFF4F7C9C)
+    val fiber get() = if (isDark) Color(0xFF5FA97A) else Color(0xFF3B7D54)
+    /** Water in the outline figure. */
+    val water get() = Color(0xFF2F86B0)
 }
 
 val Paper = KzColors(
-    paper = Color(0xFFEDF6FF),
-    key = Color(0xFFFFFFFF),
-    keyEdge = Color(0xFFB3CCDF),
-    ink = Color(0xFF07172D),
-    inkSoft = Color(0xFF405E79),
-    line = Color(0xFFCDDFEF),
-    faint = Color(0xFF627891),
-    onAccent = Color(0xFF07172D),
-    danger = Color(0xFFB3261E),
-    sign = Color(0xFF07172D),
-    onSign = Color(0xFFFFFFFF),
-    primary = Color(0xFF075992),
-    onPrimary = Color(0xFFFFFFFF),
-    isDark = false,
+    paper = Color(0xFFFFFFFF), key = Color(0xFFF2F0ED), keyEdge = Color(0xFFB9B4AC), ink = Color(0xFF0D1D33), inkSoft = Color(0xFF55606F),
+    line = Color(0xFFDEDAD4), faint = Color(0xFF8B929C), danger = Color(0xFFC22C0D), band = Color(0xFF0E213A), onBand = Color(0xFFFFFFFF),
+    primary = Color(0xFFD23110), onPrimary = Color(0xFFFFFFFF), isDark = false,
 )
 
 val Graphite = KzColors(
-    paper = Color(0xFF020814),
-    key = Color(0xFF091C34),
-    keyEdge = Color(0xFF23517A),
-    ink = Color(0xFFF0F9FF),
-    inkSoft = Color(0xFFA8C4DE),
-    line = Color(0xFF193B5A),
-    faint = Color(0xFF7393B3),
-    onAccent = Color(0xFF07172D),
-    danger = Color(0xFFFFB4AB),
-    sign = Color(0xFF103557),
-    onSign = Color(0xFFFFFFFF),
-    primary = Color(0xFF80E6FF),
-    onPrimary = Color(0xFF07172D),
-    isDark = true,
+    paper = Color(0xFF070F1B), key = Color(0xFF182739), keyEdge = Color(0xFF52657E), ink = Color(0xFFF3F1EE), inkSoft = Color(0xFFA9B6C6),
+    line = Color(0xFF2C3F57), faint = Color(0xFF6F8097), danger = Color(0xFFFF9478), band = Color(0xFFF3F1EE), onBand = Color(0xFF0D1D33),
+    primary = Color(0xFFD23110), onPrimary = Color(0xFFFFFFFF), isDark = true,
 )

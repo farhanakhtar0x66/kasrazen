@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+. The downloaded food model (2.6 GB) is never backed up or transferred; it downloads again. -->
+<!-- Android 12+. As in backup_rules.xml: cloud backup only when it is end-to-end encrypted, and never the key or the sharing ID. -->
 <data-extraction-rules>
-    <cloud-backup>
-        <exclude domain="external" path="models/" />
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <exclude domain="sharedpref" path="fuel_cloud.xml" />
+        <exclude domain="sharedpref" path="share.xml" />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="external" path="models/" />
+        <exclude domain="sharedpref" path="fuel_cloud.xml" />
+        <exclude domain="sharedpref" path="share.xml" />
     </device-transfer>
 </data-extraction-rules>

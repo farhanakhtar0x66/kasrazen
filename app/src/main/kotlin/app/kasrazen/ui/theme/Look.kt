@@ -16,10 +16,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.kasrazen.R
 
-/**
- * The look in DESIGN.md: Home has it, and the other screens move to it one at a time. Until then they use [KzColors]
- * and [KzType]. Don't mix the two on one screen.
- */
+/** The colours DESIGN.md names: the page, the navy card, the red action and the ring. [KzColors] gives the page ones by role. */
 @Immutable
 data class Look(
     val paper: Color,

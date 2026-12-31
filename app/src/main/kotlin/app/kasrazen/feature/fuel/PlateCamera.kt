@@ -42,7 +42,7 @@ internal fun Reading(stage: String, seen: List<SeenItem>, modifier: Modifier = M
         seen.isNotEmpty() -> "Still looking"
         else -> stage
     }
-    Column(modifier.fillMaxWidth().padding(Kz.s3).background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(14.dp)).padding(Kz.s3)) {
+    Column(modifier.fillMaxWidth().padding(Kz.s3).background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(20.dp)).padding(Kz.s3)) {
         seen.forEach { s ->
             Row(Modifier.fillMaxWidth().padding(bottom = Kz.s1)) {
                 Txt(s.displayName.replaceFirstChar { it.uppercase() }, Kz.type.body, Modifier.weight(1f), color = Color.White, maxLines = 1)

@@ -40,7 +40,7 @@ internal object StudioStills {
                 body = person
             }
             val w = key.width.coerceIn(1, SIZE); val h = key.height.coerceIn(1, SIZE)
-            drawing.draw(frame, w, h)
+            drawing.draw(frame, w, h, playing = false)
             val pixels = ByteBuffer.allocateDirect(w * h * 4)
             GLES20.glReadPixels(0, 0, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixels)
             check(GLES20.glGetError() == GLES20.GL_NO_ERROR)
@@ -60,10 +60,10 @@ internal object StudioStills {
     private fun start() {
         val display = eglGetDisplay(EGL_DEFAULT_DISPLAY)
         check(display != EGL_NO_DISPLAY && eglInitialize(display, null, 0, null, 0))
-        for (samples in intArrayOf(4, 0)) {
+        for ((samples, depth) in listOf(4 to 24, 4 to 16, 0 to 24, 0 to 16)) {
             val attrs = intArrayOf(
                 EGL_SURFACE_TYPE, EGL_PBUFFER_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
-                EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8, EGL_DEPTH_SIZE, 16, EGL_SAMPLES, samples, EGL_NONE,
+                EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8, EGL_DEPTH_SIZE, depth, EGL_SAMPLES, samples, EGL_NONE,
             )
             val configs = arrayOfNulls<EGLConfig>(1); val count = IntArray(1)
             if (!eglChooseConfig(display, attrs, 0, configs, 0, 1, count, 0) || count[0] == 0) continue

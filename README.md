@@ -5,9 +5,15 @@ Kasrazen (Kasrat + kaizen, "continuous improvement") is a free Android app for b
 - **Train:** a short placement test, then a plan where every exercise progresses on its own, so one lagging muscle never holds the rest back. A guided set-by-set player with a 3D demo, a rest timer, and a skill-tree path with a rank that only goes up.
 - **Fuel:** log food by photo, barcode, nutrition label, search, or one tap (roti, dal, rice, dahi, egg, paneer, soya chunks). Calories always come from the food database. The phone reads a plate in about a second; with your own free Gemini key, Gemini reads it and the phone's model learns from it. If a plate is wrong, type what's wrong ("it's rajma not dal, 2 roti").
 
-## Quest interface
+## What's in it
 
-Open **Status → 3D skill archive** to watch ten exercises offline. Every exercise is shown by a live 3D athlete shaped by your body details, which you can turn by dragging. During a working set, tap **Objective** to see the live quest log. Full Squat includes a muscle reference, a choice of two athletes and a rotatable depth pose.
+- **Home:** today's workout on a card with your own 3D athlete, and one ring that shows how much of today is done. Say if you feel sore, OK or fresh, and the workout changes size.
+- **Workout:** one set at a time. Easy, Solid or Max logs it, and that answer sets your next targets. The finish page says what changes next time, and why.
+- **Run:** runs and walks on one clock. Outside, GPS draws your route and measures it, also with the screen off. On a ground or treadmill, count laps.
+- **Food:** roti, dal and rice with one tap, in katoris and plates. Search, or photograph a plate.
+- **You:** your rank, every move you're building, and your history.
+
+Every one of the 543 exercises is shown by a live athlete shaped by your body details, which you can turn. The first screen with an exercise's name leads to its tips and the whole ladder it belongs to.
 
 ## Install
 
@@ -20,11 +26,9 @@ Found a bug or have an idea? [Open an issue](https://github.com/farhanakhtar0x66
 
 ## First run
 
-Onboarding asks your name, goal, experience, gear, schedule and reminders, then:
+A few questions: goal, experience, gear, what hurts, your body (optional), your week, and anything else you train. Then, unless you're brand new, tap the hardest of five pictured steps you can do 5 clean reps of, for each movement. No max tests: the first workouts fine-tune it.
 
-1. **Gemini key (optional).** "Get a free key" opens AI Studio; paste the key and Save tests it with Google. Skip, and the phone's own recognizer reads plates. The key can be added later in Player → Photo reading.
-2. **Help improve Kasrazen (opt-in).** "Don't share" is picked until you pick otherwise. See [Privacy](PRIVACY.md).
-3. Placement: for each movement, tap the hardest of five pictured steps you can do 5 clean reps of. No max tests; the first sessions fine-tune it. Then your plan.
+A Gemini key for more accurate plate reading is optional and lives in You → Settings → Reading photos. Sharing with the developer is off until you turn it on. See [Privacy](PRIVACY.md).
 
 Gear comes in types where it matters: a doorway pull-up bar can't take muscle-ups or levers the way a fixed bar can, and suspension straps can't take ring dips. Moves your setup can't do are swapped for alternatives, and "Can't do it here" in a workout swaps one on the spot.
 
@@ -92,7 +96,7 @@ Tests: `./gradlew :engine:test :fuel:test` and, in `ml-pipeline/`, `.venv/bin/py
 - [Food Portion Benchmark](https://huggingface.co/datasets/issai/Food_Portion_Benchmark) (ISSAI): CC BY-NC 4.0.
 - Wikimedia Commons photos: CC BY / BY-SA / CC0, with per-photo attribution in `ml-pipeline/data/raw/dish/SOURCES.csv`.
 
-**Fonts:** Anek Latin (the new look, Home so far) and Geist, Cinzel and Rajdhani (all SIL Open Font License).
+**Font:** Anek Latin (SIL Open Font License).
 
 ## Licence
 

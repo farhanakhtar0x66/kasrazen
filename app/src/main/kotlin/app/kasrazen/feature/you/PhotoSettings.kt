@@ -23,6 +23,7 @@ import app.kasrazen.feature.fuel.Field
 import app.kasrazen.fuel.CloudError
 import app.kasrazen.fuel.Dishware
 import app.kasrazen.ui.kit.Gap
+import app.kasrazen.ui.kit.Heading
 import app.kasrazen.ui.kit.KeyButton
 import app.kasrazen.ui.kit.Label
 import app.kasrazen.ui.kit.TextAction
@@ -70,9 +71,8 @@ internal fun PhotoSettings(model: AppModel) {
         }
     }
 
-    Label("Photo reading")
-    Gap(Kz.s2)
-    Toggle("Read plates with Gemini", enabled, { enabled = !enabled; keys.enabled = enabled }, sub = "Your own API key")
+    Heading("Reading photos")
+    Toggle("Read plates with Gemini", enabled, { enabled = !enabled; keys.enabled = enabled }, sub = "More accurate, with your own free key")
     if (enabled) {
         Gap(Kz.s2)
         // The one sentence that must stay: where the photos go, and what a free key allows.
@@ -115,8 +115,8 @@ internal fun PhotoSettings(model: AppModel) {
         keyNote?.let { Gap(Kz.s1); Txt(it, Kz.type.body) }
     }
 
-    Gap(Kz.s4)
-    Label("Sizes")
+    Gap(Kz.s2)
+    Heading("Your plate and bowls")
     Row(horizontalArrangement = Arrangement.spacedBy(Kz.s3)) {
         Field("Plate cm", plate, { plate = it; saveSizes() }, Modifier.weight(1f))
         Field("Katori ml", katori, { katori = it; saveSizes() }, Modifier.weight(1f))
@@ -126,8 +126,8 @@ internal fun PhotoSettings(model: AppModel) {
     // Learning: only once there is something learned to show or export.
     val plates = agree?.plates ?: 0
     if (fixes > 0 || plates > 0) {
-        Gap(Kz.s4)
-        Label("Learning", "$fixes fixes", "$plates plates")
+        Heading("What it learned from you")
+        Txt("$fixes fixes, $plates plates", Kz.type.body, color = Kz.colors.inkSoft)
         // How often the phone matched Gemini: a developer check, kept out of the public app.
         if (app.kasrazen.BuildConfig.DEBUG) agree?.takeIf { it.plates > 0 }?.let { a ->
             Gap(Kz.s1)

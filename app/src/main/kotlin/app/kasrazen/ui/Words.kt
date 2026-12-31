@@ -2,6 +2,7 @@ package app.kasrazen.ui
 
 import app.kasrazen.engine.model.Equip
 import app.kasrazen.engine.model.Experience
+import app.kasrazen.engine.model.Family
 import app.kasrazen.engine.model.Goal
 import app.kasrazen.engine.model.Limitation
 import app.kasrazen.engine.model.Slot
@@ -31,6 +32,21 @@ object Words {
         Slot.MARTIAL -> "Martial arts"
         Slot.ACRO -> "Acrobatics"
         Slot.WARMUP -> "Warm-up"
+    }
+
+    /** The kind of move, as a word on its page. */
+    fun slotOf(f: Family) = when (f) {
+        Family.PUSH -> "Push"
+        Family.PULL -> "Pull"
+        Family.LEGS -> "Legs"
+        Family.CORE -> "Core"
+        Family.BACK -> "Back"
+        Family.GRIP -> "Grip"
+        Family.RUN -> "Run"
+        Family.SWIM -> "Swim"
+        Family.MARTIAL -> "Martial arts"
+        Family.ACRO -> "Acrobatics"
+        Family.WARMUP -> "Warm-up"
     }
 
     fun goal(g: Goal) = when (g) {

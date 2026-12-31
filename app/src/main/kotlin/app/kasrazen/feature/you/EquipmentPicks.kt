@@ -33,7 +33,7 @@ private val KINDS = listOf(
 /** Every gear choice, the typed kinds first. */
 @Composable
 fun EquipmentPicks(gear: List<Equip>, onChange: (List<Equip>) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Kz.s3)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Kz.s2)) {
         KINDS.forEach { k ->
             val on = gear.any { it in k.all }
             Choice(k.title, on, {

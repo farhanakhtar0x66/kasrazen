@@ -35,8 +35,8 @@ sealed interface Prop {
     data class Bar(val y: Float, val x: Float = 0f, val posts: Boolean = true) : Prop
     /** Two bars along x at height [y], [halfGap] either side. */
     data class Dips(val y: Float, val halfGap: Float = 0.26f, val x0: Float = -0.45f, val x1: Float = 0.45f) : Prop
-    /** Rings hanging from [top] down to [y] at x, ±[halfGap]. */
-    data class Rings(val y: Float, val x: Float = 0f, val halfGap: Float = 0.24f, val top: Float = 2.6f) : Prop
+    /** Rings hanging from [top] down to [y] at x, ±[halfGap]. With [one], a single ring for the lower hand, the other hand being free. */
+    data class Rings(val y: Float, val x: Float = 0f, val halfGap: Float = 0.24f, val top: Float = 2.6f, val one: Boolean = false) : Prop
     /** A block (box, bench, chair seat, table): from x0..x1, z0..z1, top at [y]. [legs] draws a table. */
     data class Block(val x0: Float, val x1: Float, val y: Float, val z0: Float = -0.3f, val z1: Float = 0.3f, val legs: Boolean = false) : Prop {
         /** How much farther out this stands for a body [hipWidth] wide, when it is one of a pair the body passes between. */
@@ -55,10 +55,10 @@ sealed interface Prop {
     data class Handles(val x: Float, val halfGap: Float = 0.25f, val y: Float = 0.12f) : Prop
     /** A door edge or post with a towel looped at [y]: the plane x = [x]. */
     data class Door(val x: Float, val y: Float) : Prop
-    /** A towel, band or rope from a fixed point [from] to each hand. */
-    data class Strap(val from: V) : Prop
+    /** A towel, band or rope from a fixed point [from] to each hand, or to one [ring] both hands hold. */
+    data class Strap(val from: V, val ring: Boolean = false) : Prop
     /** Whatever moves with the body. List what the hands hold before the floor: they take the first of two equals. */
-    data class Gear(val kit: Kit) : Prop
+    data class Gear(val kit: Kit, /** Turns of a rope in one loop of the demo. */ val turns: Int = 1) : Prop
     /** Towels hung over a bar at [y] for the hands to hold: both, or only the one on [side]. */
     data class Towels(val y: Float, val side: Int = 0) : Prop
     /** Ground rising ahead by [grade] for each metre, from the floor at x = [FOOT]. */
@@ -124,7 +124,9 @@ class Motion(
     /** Times (within one side) where the move resets instantly, e.g. a broad jump going back to the start. */
     private val cuts: List<Float> = run {
         var t = 0f
-        keys.mapNotNull { k -> t += k.hold + k.move; if (k.move < 0.06f) t - k.move / 2 else null }
+        // Three or more short ones in a row are a movement drawn finely, not a reset.
+        fun short(i: Int) = keys[(i + 2 * keys.size) % keys.size].let { it.move < 0.06f && it.hold < 0.06f }
+        keys.mapIndexedNotNull { i, k -> t += k.hold + k.move; if (k.move < 0.06f && !(keys.size > 3 && (-2..0).any { from -> (0..2).all { short(i + from + it) } })) t - k.move / 2 else null }
     }
 
     /** Where [t] falls: which side (0 or 1), time into that side's run, and whether it's the change-over. */
@@ -223,6 +225,7 @@ class Motion(
                 kneePoleL = if (a.kneePoleL != null || b.kneePoleL != null) lerp(a.kneePoleL ?: a.kneePole, b.kneePoleL ?: b.kneePole, t) else null,
                 fists = if (t < 0.5f) a.fists else b.fists, underhand = if (t < 0.5f) a.underhand else b.underhand, turnout = lerp(a.turnout, b.turnout, t), grasp = if (t < 0.5f) a.grasp else b.grasp,
                 orient = Quat.slerp(Quat.of(a.frame), Quat.of(b.frame), t).frame(),
+                flat = lerp(a.flat, b.flat, t), fingers = if (a.fingers != null && b.fingers != null) slerp(a.fingers, b.fingers, t) else a.fingers ?: b.fingers,
             )
             val fa = a.frame; val fb = b.frame; val f = base.frame
             fun poleW(p: Pose, pole: V, side: Int) = p.frame.toWorld(V(pole.x, pole.y, pole.z * side))
@@ -264,13 +267,30 @@ class Motion(
                 a.kneePole, b.kneePole, 1, base.kneePole)
             // Toes: where each pose actually puts them (worked out by the rig when not set), relative to the foot.
             val sa by lazy { Rig.solve(a) }; val sb by lazy { Rig.solve(b) }
-            fun toe(ta: V?, tb: V?, fa: V, fb: V, f: V, i: Int): V? =
-                if (ta == null && tb == null) null
-                else f + lerp((ta ?: sa.toe[i]) - (if (ta == null) sa.ankle[i] else fa), (tb ?: sb.toe[i]) - (if (tb == null) sb.ankle[i] else fb), t)
+            /** Along the shin, ahead, and across the body: the foot turns within these, as on an ankle. */
+            fun shin(knee: V, ankle: V, right: V): Array<V> {
+                val down = (ankle - knee).norm()
+                val across = (right - down * (right dot down)).norm()
+                return arrayOf(down, down cross across, across)
+            }
+            fun toe(ta: V?, tb: V?, fa: V, fb: V, foot: V, i: Int, pole: V): V? {
+                // From where the ankle really is: a foot asked for out of reach stops short.
+                val va = sa.toe[i] - sa.ankle[i]; val vb = sb.toe[i] - sb.ankle[i]
+                val side = i * 2 - 1
+                val (knee, ankle) = Rig.twoBone(base.hip(side), foot, Dims.THIGH, Dims.SHIN, base.frame.toWorld(V(pole.x, pole.y, pole.z * side)))
+                val low = minOf(fa.y, fb.y) < .25f; val planted = (fa - fb).len < .08f && low
+                if ((va.norm() dot vb.norm()) > (if (planted) -.6f else .7f)) return if (ta == null && tb == null && low) null else ankle + lerp(va, vb, t)
+                // The two point far apart: carried by the shin, never straight through the heel.
+                val a3 = shin(sa.knee[i], sa.ankle[i], a.frame.r); val b3 = shin(sb.knee[i], sb.ankle[i], b.frame.r)
+                val la = va.norm().let { V(it dot a3[0], it dot a3[1], it dot a3[2]) }; val lb = vb.norm().let { V(it dot b3[0], it dot b3[1], it dot b3[2]) }
+                val l = slerp(la, lb, t)
+                val now = shin(knee, ankle, base.frame.r)
+                return ankle + (now[0] * l.x + now[1] * l.y + now[2] * l.z) * lerp(va.len, vb.len, t)
+            }
             return base.copy(
                 handL = handL, handR = handR, footL = footL.floor(), footR = footR.floor(),
                 elbowPole = elbowR, elbowPoleL = elbowL, kneePole = kneeR, kneePoleL = kneeL,
-                toeL = toe(a.toeL, b.toeL, a.footL, b.footL, footL, 0), toeR = toe(a.toeR, b.toeR, a.footR, b.footR, footR, 1),
+                toeL = toe(a.toeL, b.toeL, a.footL, b.footL, footL.floor(), 0, kneeL), toeR = toe(a.toeR, b.toeR, a.footR, b.footR, footR.floor(), 1, kneeR),
             )
         }
 
@@ -281,7 +301,7 @@ class Motion(
         /** Left and right swapped (for one-sided moves done on both sides). */
         fun mirror(p: Pose) = p.copy(
             orient = p.orient?.let { Frame(it.f.mirrorZ(), it.u.mirrorZ(), -it.r.mirrorZ()) },
-            pelvis = p.pelvis.mirrorZ(), roll = -p.roll, yaw = -p.yaw, grasp = -p.grasp,
+            pelvis = p.pelvis.mirrorZ(), fingers = p.fingers?.mirrorZ(), roll = -p.roll, yaw = -p.yaw, grasp = -p.grasp,
             handL = p.handR.mirrorZ(), handR = p.handL.mirrorZ(), footL = p.footR.mirrorZ(), footR = p.footL.mirrorZ(),
             toeL = p.toeR?.mirrorZ(), toeR = p.toeL?.mirrorZ(),
             elbowPoleL = if (p.elbowPoleL != null) p.elbowPole else null, elbowPole = p.elbowPoleL ?: p.elbowPole,

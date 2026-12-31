@@ -25,6 +25,41 @@ internal enum class OnboardingStep {
 }
 
 /**
+ * The questions this person sees, in order. A name, reminders and the Gemini key wait in Settings. Someone brand new
+ * isn't asked what they can do: the easy starting step is right for them, and the first workout corrects it.
+ */
+internal fun OnboardingSnapshot.flow(shareConfigured: Boolean): List<OnboardingStep> = buildList {
+    addAll(listOf(OnboardingStep.INTRO, OnboardingStep.GOAL, OnboardingStep.EXPERIENCE, OnboardingStep.EQUIPMENT, OnboardingStep.LIMITS,
+        OnboardingStep.BODY, OnboardingStep.SCHEDULE, OnboardingStep.TRACKS))
+    if (shareConfigured) add(OnboardingStep.SHARE)
+    if (experience != Experience.NEW) add(OnboardingStep.TESTS)
+    if (tracks.isNotEmpty()) add(OnboardingStep.DISCIPLINES)
+    add(OnboardingStep.PATH)
+}
+
+/** The question after this one. A step this version no longer asks moves on to the next one it does. */
+internal fun OnboardingSnapshot.after(shareConfigured: Boolean): OnboardingStep {
+    val flow = flow(shareConfigured)
+    val i = flow.indexOf(step)
+    return if (i >= 0) flow.getOrElse(i + 1) { OnboardingStep.PATH } else flow.firstOrNull { it > step } ?: OnboardingStep.PATH
+}
+
+/** One question back, with every answer kept. Inside placement, that's the previous movement and its pick. */
+internal fun OnboardingSnapshot.back(shareConfigured: Boolean, disciplines: Int): OnboardingSnapshot {
+    fun lastTest() = placed.lastOrNull()?.let { copy(step = OnboardingStep.TESTS, testIndex = placed.lastIndex, currentPickId = it.exerciseId, placed = placed.dropLast(1)) }
+        ?: copy(step = OnboardingStep.TESTS, testIndex = 0, currentPickId = null)
+    if (step == OnboardingStep.TESTS && testIndex > 0 && placed.isNotEmpty()) return lastTest()
+    if (step == OnboardingStep.DISCIPLINES && disciplineIndex > 0) return copy(disciplineIndex = disciplineIndex - 1)
+    val flow = flow(shareConfigured)
+    val i = flow.indexOf(step)
+    return when (val before = flow.getOrElse((if (i >= 0) i else flow.indexOfFirst { it > step }) - 1) { OnboardingStep.INTRO }) {
+        OnboardingStep.TESTS -> lastTest()
+        OnboardingStep.DISCIPLINES -> copy(step = before, disciplineIndex = (disciplines - 1).coerceAtLeast(0))
+        else -> copy(step = before)
+    }
+}
+
+/**
  * Versioned, serializable onboarding state saved across rotation and process recreation.
  * API keys are intentionally excluded.
  */

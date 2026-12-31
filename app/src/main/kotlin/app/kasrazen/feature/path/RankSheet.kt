@@ -27,136 +27,31 @@ import app.kasrazen.feature.session.fmtIndex
 import app.kasrazen.ui.kit.Bar
 import app.kasrazen.ui.kit.Gap
 import app.kasrazen.ui.kit.Label
+import app.kasrazen.ui.kit.RankBadge
 import app.kasrazen.ui.kit.Sheet
 import app.kasrazen.ui.theme.Kz
 import app.kasrazen.ui.theme.Txt
 
-/** The rank letter on a small ink tile. */
+/** What rank and level are, in plain words. */
 @Composable
-fun RankTile(s: Status, size: Dp = 44.dp) {
-    Box(Modifier.size(size).background(app.kasrazen.ui.kit.NightInk, RoundedCornerShape(size / 4)), contentAlignment = Alignment.Center) {
-        app.kasrazen.ui.kit.Crest(s.rank, Modifier.size(size))
-    }
-}
-
-/**
- * Quiet comparison card showing strength rank (moves up only with harder exercises)
- * beside XP level (rewards turning up and logging sets). Uses tabular figures and no shadows.
- */
-@Composable
-fun RankVsXpCard(
-    status: Status,
-    modifier: Modifier = Modifier,
-    rankGoal: RankGoal? = null,
-    isEstimate: Boolean = false,
-    beforeStatus: Status? = null,
-    onClick: (() -> Unit)? = null,
-    footer: (@Composable () -> Unit)? = null,
-) {
-    val c = Kz.colors
-    val shape = RoundedCornerShape(Kz.radius)
-    val nextRank = status.rank.next
-    val rankHeadline = if (beforeStatus != null && beforeStatus.rank != status.rank) {
-        "${beforeStatus.rank.name} → ${status.rank.name}"
-    } else {
-        "Rank ${status.rank.name}"
-    }
-    val levelHeadline = if (beforeStatus != null && beforeStatus.level != status.level) {
-        "Lv ${beforeStatus.level} → ${status.level}"
-    } else {
-        "Level ${status.level}"
-    }
-    val rankMeta = if (beforeStatus != null) {
-        "${fmtIndex(beforeStatus.index)} → ${fmtIndex(status.index)} index"
-    } else {
-        "${fmtIndex(status.index)} strength index"
-    }
-    val rankSub = when {
-        nextRank == null -> "Top rank reached"
-        rankGoal != null && isEstimate -> "Estimate · ${fmtIndex(rankGoal.gap)} to ${nextRank.name}"
-        rankGoal != null -> "${fmtIndex(rankGoal.gap)} index to ${nextRank.name}"
-        else -> "${(status.rankProgress * 100).toInt()}% to ${nextRank.name}"
-    }
-
-    Column(
-        modifier.fillMaxWidth().clip(shape).background(c.key)
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClickLabel = "What rank and level mean", onClick = onClick) else Modifier)
-            .padding(Kz.s4),
-    ) {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f).padding(end = Kz.s3)) {
-                Txt(rankHeadline, Kz.type.title, color = c.ink, maxLines = 1)
-                Txt(rankMeta, Kz.type.label, color = c.inkSoft, maxLines = 2)
-                Gap(Kz.s2)
-                Bar(status.rankProgress, color = c.arc, height = 6.dp)
-                Gap(Kz.s1)
-                Txt(rankSub, Kz.type.label, color = c.inkSoft, maxLines = 2)
-            }
-            Box(Modifier.width(1.dp).fillMaxHeight().background(c.line))
-            Column(Modifier.weight(1f).padding(start = Kz.s3)) {
-                Txt(levelHeadline, Kz.type.title, color = c.ink, maxLines = 1)
-                Txt("${status.xpInto} / ${status.xpNeed} XP", Kz.type.label, color = c.inkSoft, maxLines = 2)
-                Gap(Kz.s2)
-                Bar(status.xpProgress, color = c.band, height = 6.dp)
-                Gap(Kz.s1)
-                Txt("${status.xpToNext} XP to level ${status.level + 1}", Kz.type.label, color = c.inkSoft, maxLines = 2)
-            }
-        }
-        if (footer != null) {
-            Gap(Kz.s3)
-            Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
-            Gap(Kz.s3)
-            footer()
-        }
-    }
-}
-
-/** What rank, level and stats mean, using actual engine scores. No penalties, so nothing here can go down. */
-@Composable
-fun RankSheet(
-    visible: Boolean,
-    s: Status,
-    rankGoal: RankGoal? = null,
-    isEstimate: Boolean = false,
-    discipline: DisciplineWindow? = null,
-    onDismiss: () -> Unit,
-) {
+fun RankSheet(visible: Boolean, s: Status, isNew: Boolean, onDismiss: () -> Unit) {
     Sheet(visible, onDismiss) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RankTile(s, 56.dp)
+            RankBadge(if (isNew) null else s.rank, 72.dp)
             Column(Modifier.padding(start = Kz.s4)) {
-                Txt("Rank ${s.rank.name} · Level ${s.level}", Kz.type.headline, maxLines = 1)
-                Label(if (isEstimate) "Starting estimate from setup" else "${s.questsCleared} sessions logged", "${s.totalXp} total XP")
+                Txt(if (isNew) "No rank yet" else "Rank ${s.rank.name}", Kz.type.headline)
+                Txt("Level ${s.level}", Kz.type.body, color = Kz.colors.inkSoft)
             }
         }
         Gap(Kz.s5)
-        val rankLine = buildString {
-            append("Index ${fmtIndex(s.index)}")
-            if (rankGoal != null) {
-                append(" / ${fmtIndex(rankGoal.targetIndex)} (${fmtIndex(rankGoal.gap)} to ${rankGoal.next.name})")
-                append(". Mean of your ${rankGoal.slotCount} strength slots, grip excluded.")
-            } else {
-                append(". Top rank reached.")
-            }
-            if (isEstimate) append(" Updates once you log your first session.")
-        }
-        Line("Rank", rankLine)
-        Line("Level", "${s.xpInto} / ${s.xpNeed} XP toward level ${s.level + 1}. Every logged set, session, step up and milestone adds XP.")
-        val statLine = if (discipline != null) {
-            "Each area is scored 0–999 from its strength index. Discipline: ${discipline.done} of ${discipline.planned} sessions in the last ${discipline.days} days."
-        } else {
-            "Each area is scored 0–999 from its strength index."
-        }
-        Line("Stats", statLine)
-        Gap(Kz.s2)
-        Txt("Missing a day never takes anything away.", Kz.type.body, color = Kz.colors.inkSoft)
-    }
-}
-
-@Composable
-private fun Line(name: String, text: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = Kz.s2)) {
-        Txt(name, Kz.type.bodyStrong, Modifier.width(72.dp))
-        Txt(text, Kz.type.body, Modifier.weight(1f))
+        Txt("Rank is strength", Kz.type.bodyStrong)
+        Txt("It's the average difficulty of your moves, from E to S. Harder moves raise it. It drops only if your moves get easier.", Kz.type.body, color = Kz.colors.inkSoft)
+        val next = s.rank.next
+        if (!isNew && next != null) Txt("You're at ${"%.1f".format(s.index)}. ${next.name} starts at ${"%.0f".format(next.minIndex)}.", Kz.type.body, color = Kz.colors.inkSoft)
+        Gap(Kz.s4)
+        Txt("Level is turning up", Kz.type.bodyStrong)
+        Txt("Every set and every workout adds XP. ${s.xpToNext} more to level ${s.level + 1}.", Kz.type.body, color = Kz.colors.inkSoft)
+        Gap(Kz.s4)
+        Txt("Missing a day never takes anything away.", Kz.type.bodyStrong)
     }
 }

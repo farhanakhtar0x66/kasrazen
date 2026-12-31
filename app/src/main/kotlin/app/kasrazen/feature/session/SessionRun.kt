@@ -40,6 +40,8 @@ data class SessionDraft(
     val savedAt: Long = 0,
     /** Goes on with a workout that was stopped earlier the same day. */
     val continued: Boolean = false,
+    /** Distance covered, when this is a measured run. */
+    val metres: Int? = null,
 ) {
     /** Sets still to do, per exercise. Skipped ones have none. */
     val left: List<Int> get() = items.indices.map { if (it in skipped) 0 else (items[it].sets - logged[it].size).coerceAtLeast(0) }
@@ -106,6 +108,8 @@ class SessionRun(
     private val logged: List<MutableList<LoggedSet>> = items.indices.map { from?.logged?.get(it).orEmpty().toMutableList() }
     /** True when this goes on with a workout stopped earlier today. */
     val continued: Boolean = from?.continued ?: false
+    /** Distance covered so far, when this is a measured run. */
+    var metres: Int? = from?.metres
     private val skipped = from?.skipped.orEmpty().toMutableSet()
     /** On the [elapsed] clock, moved back by the time already spent before a restart. */
     private val started = elapsed() - (from?.activeMs ?: 0L)
@@ -121,7 +125,7 @@ class SessionRun(
     fun draft() = SessionDraft(
         plan, items.toList(), phase, index, logged.map { it.toList() }, skipped.toSet(), warmIndex,
         restEndsAt = if (phase == Phase.REST) wall() + restEnd - elapsed() else 0L, restTotal = restTotal,
-        activeMs = elapsed() - started, savedAt = wall(), continued = continued,
+        activeMs = elapsed() - started, savedAt = wall(), continued = continued, metres = metres,
     )
 
     private fun changed() = onChange(draft())
@@ -153,6 +157,7 @@ class SessionRun(
     /** Log the current set, then rest (or finish). */
     fun log(result: SetResult) {
         logged[step.item] += LoggedSet(item.exerciseId, result)
+        lastLogged = index
         val rest = restAfter(step)
         when {
             !moveOn() -> phase = Phase.DONE
@@ -166,6 +171,20 @@ class SessionRun(
         changed()
     }
 
+    /** The step of the set logged last, while it can still be taken back. */
+    private var lastLogged by mutableIntStateOf(-1)
+    val canUndo: Boolean get() = lastLogged >= 0
+
+    /** Takes back the last logged set and returns to it. */
+    fun undo() {
+        val i = lastLogged.takeIf { it >= 0 } ?: return
+        logged[steps[i].item].removeAt(logged[steps[i].item].lastIndex)
+        index = i
+        lastLogged = -1
+        phase = Phase.WORK
+        changed()
+    }
+
     fun addRest(sec: Int) { restEnd += sec * 1000L; restTotal += sec; changed() }
     fun endRest() { phase = Phase.WORK; changed() }
 
@@ -176,6 +195,7 @@ class SessionRun(
     fun swap(exerciseId: String, targets: List<Int>): () -> Unit {
         val i = step.item
         val old = items[i]
+        lastLogged = -1
         items[i] = old.copy(exerciseId = exerciseId, metric = catalog.ex(exerciseId).metric, targets = targets.ifEmpty { old.targets }, easierId = null)
         changed()
         return { items[i] = old; changed() }
@@ -184,6 +204,7 @@ class SessionRun(
     /** Skip the rest of the current exercise (all its remaining sets). */
     fun skipExercise() {
         skipped += step.item
+        lastLogged = -1
         phase = if (moveOn()) Phase.WORK else Phase.DONE
         changed()
     }

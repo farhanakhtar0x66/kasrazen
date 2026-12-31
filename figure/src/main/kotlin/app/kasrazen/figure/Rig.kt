@@ -151,6 +151,10 @@ data class Pose(
     val underhand: Boolean = false,
     /** Rings held [underhand] in a support: how far they are turned out, degrees; 90 is palms straight ahead. */
     val turnout: Float = 53f,
+    /** Which way the fingers of hands flat on the floor point. Null: worked out from the way the body faces. */
+    val fingers: V? = null,
+    /** How much hands near the floor rest on it: 1 flat, 0 just passing over. */
+    val flat: Float = 1f,
     /** Holding a raised foot behind the back: 1 the right one, -1 the left, with the hand on that side. 2 and -2 use both hands. */
     val grasp: Int = 0,
     /** Set on in-between poses: the torso's orientation blended directly (overrides pitch/roll/yaw). */

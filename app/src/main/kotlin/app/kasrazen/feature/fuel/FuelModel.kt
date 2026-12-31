@@ -156,7 +156,7 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
      */
     suspend fun askGemini(current: List<Item>, correction: String? = null): FoodDb.Grounded {
         val photo = lastPhoto ?: throw CloudError("Photo gone. Take it again.")
-        if (!keys.enabled) throw CloudError("Turn on Gemini in Player.")
+        if (!keys.enabled) throw CloudError("Turn on Gemini in Settings.")
         val t0 = SystemClock.elapsedRealtime()
         val seen = gemini.read(photo, lastGuesses, current = current.map { "${it.food.name} ${it.grams.toInt()} g" }, correction = correction)
         readBy = Reader.GEMINI; readNote = null
@@ -294,7 +294,42 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
         week = d.totals(day - 6, day)
         meals = d.meals()
         frequent = d.frequent()
+        foods = (today.mapNotNull { it.foodId } + frequent.map { it.first }).distinct().mapNotNull { id -> food(id)?.let { id to it } }.toMap() + foods.filterKeys { it !in frequent.map { f -> f.first } }
+        if (usuals.isEmpty()) usuals = STAPLES.mapNotNull { named(it) }
         ready = true
+    }
+
+    /** The database rows behind today's lines and the usual foods, for their portions. */
+    var foods by mutableStateOf<Map<Long, Food>>(emptyMap()); private set
+    /** The everyday foods of an Indian home, for a list that's useful before anything is logged. */
+    private var usuals by mutableStateOf<List<Food>>(emptyList())
+
+    /** What this person logs most, then the everyday foods. Leaves out what's already eaten today. */
+    val suggestions: List<Food> get() {
+        val eaten = today.mapNotNull { it.foodId }.toSet()
+        return (frequent.mapNotNull { foods[it.first] } + usuals).distinctBy { it.id }.filter { it.id !in eaten }.take(10)
+    }
+
+    /** One more main portion of [f]. */
+    fun more(f: Food) = scope.launch {
+        diary().log(listOf(Item(f, f.mainPortion.grams, source = Source.SEARCH, trust = Trust.EXACT, portionLabel = f.mainPortion.label)), Meal.at(), day)
+        refresh()
+    }
+
+    /** One main portion less of a food logged today, taken from its latest line; the last one goes. */
+    fun less(lines: List<Entry>, f: Food?) = scope.launch {
+        val e = lines.maxByOrNull { it.at } ?: return@launch
+        val one = f?.mainPortion?.grams ?: e.grams
+        if (e.grams - one > 1.0) diary().resize(e, e.grams - one) else diary().delete(e.id)
+        refresh()
+    }
+
+    /** Puts today's list back to [before]. */
+    fun backTo(before: List<Entry>) = scope.launch {
+        val keep = before.map { it.id }.toSet()
+        diary().day(day).filter { it.id !in keep }.forEach { diary().delete(it.id) }
+        diary().putBack(before)
+        refresh()
     }
 
     suspend fun search(q: String) = db().search(q)
@@ -349,7 +384,7 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
     fun body(): Targets.Body? {
         val f = host.saved.fuel
         val b = host.saved.profile?.body
-        val w = f.weightKg ?: b?.weightKg ?: return null
+        val w = f.weightKg ?: b?.weightKg ?: host.saved.weights.lastOrNull()?.kg ?: return null
         val h = f.heightCm ?: b?.heightCm ?: return null
         val a = f.age ?: b?.age ?: return null
         val male = f.male ?: when (b?.sex) { Sex.MALE -> true; Sex.FEMALE -> false; else -> null }
@@ -363,7 +398,11 @@ class FuelModel(private val ctx: Context, private val scope: CoroutineScope, pri
         /** Plate photos kept for retraining (~80 KB each): the newest 400, about 30 MB. */
         const val KEEP_PHOTOS = 400
 
+        /** Exact foods.db rows. */
+        private val STAPLES = listOf("Roti / chapati (plain, no ghee)", "Dal tadka (toor / arhar)", "Rice, plain (boiled chawal)",
+            "Dahi (curd, whole milk)", "Egg, boiled", "Paneer", "Soya chunks (dry)")
+
         /** "Rajma (kidney bean curry)" → "Rajma"; "Rice, plain (boiled chawal)" → "Rice". */
-        fun short(name: String) = name.substringBefore(" (").substringBefore(",").trim()
+        fun short(name: String) = name.substringBefore(" (").substringBefore(" / ").substringBefore(",").trim()
     }
 }

@@ -19,6 +19,8 @@ import app.kasrazen.engine.schedule.Readiness
 import app.kasrazen.feature.session.SessionDraft
 import app.kasrazen.feel.Feel
 import app.kasrazen.feel.Voice
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -71,6 +73,11 @@ data class Saved(
     /** What the user chose to do instead of the planned workout, and the day they chose it. */
     val pick: Pick? = null,
     val pickDay: Long = 0,
+    /** Glasses of water (250 ml) on [waterDay]. */
+    val water: Int = 0,
+    val waterDay: Long = 0,
+    /** Weigh-ins, oldest first. The newest is the weight used everywhere: see [weighed]. */
+    val weights: List<WeighIn> = emptyList(),
 )
 
 @Serializable
@@ -118,6 +125,8 @@ class AppContainer(context: Context) {
     val store = Store(File(app.filesDir, "kasrazen"))
     val feel = Feel(app)
     val voice = Voice(app)
+    /** The run being run. Here, not on a screen, so the service that measures it can reach it. */
+    var run by androidx.compose.runtime.mutableStateOf<app.kasrazen.feature.run.LiveRun?>(null)
 
     // Photo reading lives as long as the process, not a screen.
     val cloudKey by lazy { CloudKey(app) }
@@ -147,7 +156,7 @@ class AppContainer(context: Context) {
 class Store(private val dir: File) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; coerceInputValues = true }
 
-    suspend fun load(): Saved = (read("state.json", Saved.serializer()) ?: Saved(dark = true)).let(::withGearTypes)
+    suspend fun load(): Saved = (read("state.json", Saved.serializer()) ?: Saved()).let(::withGearTypes)
 
     /** An older profile's bar and rings keep meaning what they did: a fixed bar and gymnastic rings. */
     private fun withGearTypes(s: Saved): Saved {
