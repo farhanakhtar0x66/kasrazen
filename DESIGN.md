@@ -85,7 +85,7 @@ Use the same ring wherever a workout's progress shows, and on the app icon. Don'
 
 Top to bottom:
 
-1. **Rank panel:** the rank letter, a bar from the rank below to the rank above, and rings for Strength (moves that went up in 28 days), Fuel (today's kcal) and Discipline (days trained in 28 days against the plan).
+1. **Rank panel:** four equal columns with marks of one size (52 dp): the rank letter, then rings for Strength (moves that went up in 28 days), Fuel (today's kcal) and Discipline (days trained in 28 days against the plan). Under all four, a full-width bar from the rank below to the rank above.
 2. **Day cards:** a pile, today in front, with plain edges of up to two days above and below. Flicking up slides the next day in from below, exactly with the finger, over a card that shrinks and fades into the pile. Flicking down is the same in reverse. Later days always lie on top, so cards never cross or show through each other. Nothing is blurred: live blur cost too much on modest phones.
 3. **Corners:** You on the left, Food on the right. Home has no tab bar.
 

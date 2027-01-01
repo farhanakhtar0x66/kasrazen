@@ -207,36 +207,41 @@ private fun RankPanel(model: AppModel, status: Status, day: Int, isNew: Boolean,
         "Rank ${rank.name}" + (rank.next?.let { ", ${(status.rankProgress * 100).roundToInt()} percent of the way to ${it.name}" } ?: "")
     // Above the cards, which slide out from under it.
     Box(Modifier.zIndex(1f).semantics { isTraversalGroup = true; traversalIndex = -1f }.background(look.paper).statusBarsPadding().padding(start = GUTTER, end = GUTTER, top = 8.dp, bottom = 12.dp)) {
-        Row(Modifier.fillMaxWidth().background(look.fill, RoundedCornerShape(28.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            RankBadge(if (isNew) null else rank, modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onRank)
-                .clearAndSetSemantics { contentDescription = "$says. Explain"; role = Role.Button; onClick { onRank(); true } })
-            Column(Modifier.padding(start = 16.dp).weight(1f)) {
-                RankBar(if (isNew) null else rank, status.rankProgress)
-                // Three equal columns, so the rings are evenly spaced under the bar.
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                    val (up, all) = remember(model.program, day) { model.engine.risen(model.program, day) }
-                    val days = remember(model.program, day, model.engine) { model.engine.disciplineWindow(model.program, day) }
-                    val target = model.fuel.targets(); val eaten = model.fuel.eaten.kcal
-                    Reading("Strength", Ico.STRENGTH, look.redText, up.toFloat() / all.coerceAtLeast(1), "$up of $all moves went up in 28 days", Modifier.weight(1f), onYou)
-                    Reading("Fuel", Ico.BOWL, look.fuel, if (target == null) 0f else (eaten / target.kcal).toFloat(),
-                        if (target == null) "set your targets" else "${eaten.roundToInt()} of ${target.kcal} kcal today", Modifier.weight(1f), onFuel)
-                    Reading("Discipline", Ico.FLAME, look.discipline, days.done.toFloat() / days.planned, "${days.done} of ${days.planned} days in 4 weeks", Modifier.weight(1f), onYou)
+        Column(Modifier.fillMaxWidth().background(look.fill, RoundedCornerShape(28.dp)).padding(horizontal = 8.dp, vertical = 16.dp)) {
+            // Four equal columns, every mark the same size, and the bar under all of them.
+            Row(Modifier.fillMaxWidth()) {
+                val (up, all) = remember(model.program, day) { model.engine.risen(model.program, day) }
+                val days = remember(model.program, day, model.engine) { model.engine.disciplineWindow(model.program, day) }
+                val target = model.fuel.targets(); val eaten = model.fuel.eaten.kcal
+                Reading("Rank", "$says. Explain", Modifier.weight(1f), onRank) { RankBadge(if (isNew) null else rank, MARK) }
+                Reading("Strength", "Strength: $up of $all moves went up in 28 days", Modifier.weight(1f), onYou) {
+                    SmallRing(up.toFloat() / all.coerceAtLeast(1), look.redText, Ico.STRENGTH, size = MARK)
+                }
+                Reading("Fuel", "Fuel: " + if (target == null) "set your targets" else "${eaten.roundToInt()} of ${target.kcal} kcal today", Modifier.weight(1f), onFuel) {
+                    SmallRing(if (target == null) 0f else (eaten / target.kcal).toFloat(), look.fuel, Ico.BOWL, size = MARK)
+                }
+                Reading("Discipline", "Discipline: ${days.done} of ${days.planned} days in 4 weeks", Modifier.weight(1f), onYou) {
+                    SmallRing(days.done.toFloat() / days.planned, look.discipline, Ico.FLAME, size = MARK)
                 }
             }
+            RankBar(if (isNew) null else rank, status.rankProgress, Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp))
         }
     }
 }
 
+/** The rank letter and the three rings are all this size. */
+private val MARK = 52.dp
+
 @Composable
-private fun Reading(name: String, icon: Ico, color: Color, progress: Float, says: String, modifier: Modifier, onClick: () -> Unit) {
+private fun Reading(name: String, says: String, modifier: Modifier, onClick: () -> Unit, mark: @Composable () -> Unit) {
     Column(
         modifier
             .clickable(remember { MutableInteractionSource() }, ripple(bounded = false, radius = 40.dp), role = Role.Button, onClick = onClick)
-            .clearAndSetSemantics { contentDescription = "$name: $says"; role = Role.Button; onClick { onClick(); true } },
+            .clearAndSetSemantics { contentDescription = says; role = Role.Button; onClick { onClick(); true } },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        SmallRing(progress, color, icon)
-        // Three share a row, so past 1.3x text these names stop growing instead of being cut. Screen readers get the full line.
+        mark()
+        // Four share a row, so past 1.3x text these names stop growing instead of being cut. Screen readers get the full line.
         val grow = LocalDensity.current.fontScale
         Txt(name, if (grow > 1.3f) Anek.label.copy(fontSize = Anek.label.fontSize * (1.3f / grow)) else Anek.label, Modifier.padding(top = 4.dp), color = Look.current.ink, maxLines = 1)
     }

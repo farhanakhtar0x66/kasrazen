@@ -1,13 +1,13 @@
 # Kasrazen handoff
 
-State as of 2026-12-31. It covers both sessions: the app redesign and [the 3D athlete](#the-3d-session-30-december). The handoff of 2026-12-19 is kept in full [at the end](#the-first-handoff-2026-12-19).
+State as of 2027-01-01. It covers both sessions: the app redesign and [the 3D athlete](#the-3d-session-30-december). The handoff of 2026-12-19 is kept in full [at the end](#the-first-handoff-2026-12-19).
 
 ## Where things stand
 
-- **Released:** v0.5.1 (versionCode 15), a GitHub prerelease. `main` has moved on since, but nothing newer has been released.
+- **Released:** v0.6.0 (versionCode 16), a GitHub prerelease, on 1 January 2027 at the owner's request. The one before it is v0.5.1.
 - **On `main`:** `athlete-and-system-ui` was merged on 31 December 2026 at the owner's request, with the workout logic, the 3D athlete, every redesigned screen, run tracking, the speed fixes and the weight log. It also contains the previous developer's unfinished "System" redesign in its history; the current look has since replaced it.
-- **Version:** 0.6.0 (16) in `app/build.gradle.kts`, not released.
-- **APK to test:** `build-apk/kasrazen-latest.apk` (31 December, about 27 MB) has everything: both sessions' work, the speed fixes and the weight log. `kasrazen-smooth.apk` is the same without the weight log. It is signed with the same debug key as the earlier test builds, so it installs over them. `kasrazen-final.apk` is the build from the day before; `kasrazen-test.apk` is the old v0.5.1.
+- **Next version:** raise both numbers in `app/build.gradle.kts` (now 0.6.0 and 16) before the next release.
+- **APK to test:** `build-apk/kasrazen-latest.apk` (1 January, about 27 MB) is the released v0.6.0, and `kasrazen-test.apk` is the same file under its download name. `kasrazen-smooth.apk` is the same without the weight log. It is signed with the same debug key as the earlier test builds, so it installs over them. `kasrazen-final.apk` is the build of 30 December.
 - **Waiting for the owner:** try that APK on a phone, above all the friend's phone that was slow, and say what `Kinetic Studio/` is for.
 
 **Don't use `git add -A`.** `Kinetic Studio/` is 2.2 GB of Blender work from a separate Codex session. It is untracked but not ignored, the app doesn't use it, and 11 of its files are over 100 MB, which GitHub refuses.
@@ -62,7 +62,8 @@ If it is still slow there, ask for the model and a recording first. The next thi
 
 | Build | Checked in the emulator, with no crashes |
 |---|---|
-| `kasrazen-latest.apk`, the last build | Weigh in, trend and chart in dark mode, food targets following a weigh-in, Home |
+| `kasrazen-latest.apk`, 1 January | New rank panel on Home: light, dark, double-size text, a 360 × 640 screen |
+| The build before it, 31 December | Weigh in, trend and chart in dark mode, food targets following a weigh-in, Home |
 | `kasrazen-smooth.apk`, before the weight log | Home, You, two exercise pages, the rank sheet |
 | Updating v0.5.1 to it | Name, rank, moves, the day's workout and logged food all kept; the saved file was unchanged after the update |
 | Builds made minutes before it, same day | One whole workout to the summary (updated part-way through), Settings, Food, food targets, swiping the cards, opening the app 8 times in a row |
@@ -122,7 +123,7 @@ Read in this order: [PRODUCT.md](PRODUCT.md) (who it's for, principles; its vers
 | 7 Dec | v0.4 | Beta: key step in onboarding, opt-in anonymous sharing through Supabase, APK down to 22 MB |
 | 12 Dec | v0.5, v0.5.1 | Material 3 redesign (yellow accent), placement by tapping pictured steps, equipment types, public repo under MIT |
 | 19 Dec | not released | First handoff. Then the production-readiness audit, the "System" redesign and the new athlete meshes |
-| to 30 Dec | this branch | Critique of the whole app, then workout logic, code and 3D athlete fixes. The owner's sketch became an approved prototype, then every screen was rebuilt to it. A second session redid the 3D movements |
+| to 1 Jan | v0.6.0 | Critique of the whole app, then workout logic, code and 3D athlete fixes. The owner's sketch became an approved prototype, then every screen was rebuilt to it. A second session redid the 3D movements |
 
 ## What this branch changes
 

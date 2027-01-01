@@ -149,5 +149,5 @@ fun SmallRing(progress: Float, color: Color, icon: Ico, modifier: Modifier = Mod
         val box = Size(this.size.width - w, this.size.height - w); val at = Offset(w / 2, w / 2)
         drawArc(look.line, 0f, 360f, false, at, box, style = Stroke(w))
         if (p.value > 0f) drawArc(color, -90f, 360f * p.value, false, at, box, style = Stroke(w, cap = StrokeCap.Round))
-    }, contentAlignment = Alignment.Center) { Icon(icon, tint = look.ink, size = 20.dp) }
+    }, contentAlignment = Alignment.Center) { Icon(icon, tint = look.ink, size = size * .46f) }
 }

@@ -2,7 +2,7 @@
 
 Kasrazen (Kasrat + kaizen, "continuous improvement") is a free Android app for bodyweight training and Indian-first food logging. It's in beta.
 
-- **Train:** a short placement test, then a plan where every exercise progresses on its own, so one lagging muscle never holds the rest back. A guided set-by-set player with a 3D demo, a rest timer, and a skill-tree path with a rank that only goes up.
+- **Train:** a short placement test, then a plan where every exercise progresses on its own, so one lagging muscle never holds the rest back. A guided set-by-set player with a 3D demo, a rest timer, and a skill-tree path with a rank that follows your strength.
 - **Fuel:** log food by photo, barcode, nutrition label, search, or one tap (roti, dal, rice, dahi, egg, paneer, soya chunks). Calories always come from the food database. The phone reads a plate in about a second; with your own free Gemini key, Gemini reads it and the phone's model learns from it. If a plate is wrong, type what's wrong ("it's rajma not dal, 2 roti").
 
 ## What's in it
@@ -11,7 +11,7 @@ Kasrazen (Kasrat + kaizen, "continuous improvement") is a free Android app for b
 - **Workout:** one set at a time. Easy, Solid or Max logs it, and that answer sets your next targets. The finish page says what changes next time, and why.
 - **Run:** runs and walks on one clock. Outside, GPS draws your route and measures it, also with the screen off. On a ground or treadmill, count laps.
 - **Food:** roti, dal and rice with one tap, in katoris and plates. Search, or photograph a plate.
-- **You:** your rank, every move you're building, and your history.
+- **You:** your rank, every move you're building, your weight, and your history.
 
 Every one of the 543 exercises is shown by a live athlete shaped by your body details, which you can turn. The first screen with an exercise's name leads to its tips and the whole ladder it belongs to.
 
@@ -38,7 +38,7 @@ Gear comes in types where it matters: a doorway pull-up bar can't take muscle-up
 JAVA_HOME=/path/to/jdk-17-or-newer ./gradlew :app:assembleRelease
 ```
 
-The APK is about 25 MB, 64-bit ARM only. Barcode and label reading come from Google Play services and download on first use.
+The APK is about 27 MB, 64-bit ARM only. Barcode and label reading come from Google Play services and download on first use.
 
 `local.properties` (git-ignored) can hold:
 
