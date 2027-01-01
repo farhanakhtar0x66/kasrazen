@@ -4,10 +4,10 @@ State as of 2027-01-01. It covers both sessions: the app redesign and [the 3D at
 
 ## Where things stand
 
-- **Released:** v0.6.0 (versionCode 16), a GitHub prerelease, on 1 January 2027 at the owner's request. The one before it is v0.5.1.
-- **On `main`:** `athlete-and-system-ui` was merged on 31 December 2026 at the owner's request, with the workout logic, the 3D athlete, every redesigned screen, run tracking, the speed fixes and the weight log. It also contains the previous developer's unfinished "System" redesign in its history; the current look has since replaced it.
+- **Released:** [v0.6.0](https://github.com/farhanakhtar0x66/kasrazen/releases/tag/v0.6.0) (versionCode 16), a GitHub prerelease, on 1 January 2027 at the owner's request, from commit `475584a`. The one before it is v0.5.1. No code has changed since, and there are no open issues or pull requests.
+- **On `main`:** everything, pushed. `athlete-and-system-ui` was merged on 31 December 2026 at the owner's request (the local branch is fully merged and can be deleted), with the workout logic, the 3D athlete, every redesigned screen, run tracking, the speed fixes and the weight log. It also contains the previous developer's unfinished "System" redesign in its history; the current look has since replaced it.
 - **Next version:** raise both numbers in `app/build.gradle.kts` (now 0.6.0 and 16) before the next release.
-- **APK to test:** `build-apk/kasrazen-latest.apk` (1 January, about 27 MB) is the released v0.6.0, and `kasrazen-test.apk` is the same file under its download name. `kasrazen-smooth.apk` is the same without the weight log. It is signed with the same debug key as the earlier test builds, so it installs over them. `kasrazen-final.apk` is the build of 30 December.
+- **APK to test:** `build-apk/kasrazen-latest.apk` (1 January, about 27 MB) is the released v0.6.0, byte for byte the file on GitHub, and `kasrazen-test.apk` is the same file under its download name. `kasrazen-smooth.apk` is the same without the weight log. It is signed with the same debug key as the earlier test builds, so it installs over them. `kasrazen-final.apk`, `kasrazen-new-home.apk` and `kasrazen-test-fixes.apk` are older builds of 30 December.
 - **Waiting for the owner:** try that APK on a phone, above all the friend's phone that was slow, and say what `Kinetic Studio/` is for.
 
 **Don't use `git add -A`.** `Kinetic Studio/` is 2.2 GB of Blender work from a separate Codex session. It is untracked but not ignored, the app doesn't use it, and 11 of its files are over 100 MB, which GitHub refuses.
@@ -125,7 +125,7 @@ Read in this order: [PRODUCT.md](PRODUCT.md) (who it's for, principles; its vers
 | 19 Dec | not released | First handoff. Then the production-readiness audit, the "System" redesign and the new athlete meshes |
 | to 1 Jan | v0.6.0 | Critique of the whole app, then workout logic, code and 3D athlete fixes. The owner's sketch became an approved prototype, then every screen was rebuilt to it. A second session redid the 3D movements |
 
-## What this branch changes
+## What v0.6.0 changed since v0.5.1
 
 ### Workout logic
 
@@ -282,18 +282,26 @@ python3 -I tools/catalog/validate.py app/src/main/assets/catalog.json
 
 ### Release
 
-Follow the release flow in the first handoff below. It is still right, except for the size (about 27 MB).
+Only when the owner asks.
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Run the build and test command above.
+3. Check that the Gemini key from `local.properties` is not in the APK, without printing it.
+4. Copy `app/build/outputs/apk/release/app-release.apk` to `build-apk/kasrazen-latest.apk` and `build-apk/kasrazen-test.apk`.
+5. Scan the staged changes for keys, commit and push.
+6. `gh release create vX.Y.Z build-apk/kasrazen-test.apk --prerelease`, with notes.
 
 ## Next steps
 
 1. The owner and the friend with the slow phone try `kasrazen-latest.apk`: a full workout, running, squats and pull-ups at full speed, and whether the voice talks.
-2. Work through the store list below.
+2. Fix what they report, then raise the version and release again.
+3. Work through the store list below.
 
 ## Open items
 
-**Before any store release** (details in the [launch plan](docs/production-readiness/README.md); several of its blockers are fixed on this branch, listed above)
+**Before any store release** (details in the [launch plan](docs/production-readiness/README.md); several of its blockers were fixed in v0.6.0, listed above)
 - Fill in Google's declaration for the location foreground service.
-- Try this branch on a real phone: frame rate, heat, a full workout. Updating from v0.5.1 worked in the emulator.
+- Try v0.6.0 on a real phone: frame rate, heat, a full workout. Updating from v0.5.1 worked in the emulator.
 - Have a coach review the demos, tips and progression rules, high-risk skills first.
 - Create a real signing key. Releases are still signed with the debug key, so testers must uninstall once when it changes.
 - Settle the rights to the dish model: its training data allows non-commercial use only.

@@ -5,5 +5,17 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "latin\",system-ui,sans-serif",
+        "createdAt": "2027-01-01T13:49:03.284Z",
+        "reason": "Claude: detector misparses the font stack; the prototypes use Anek Latin, which DESIGN.md declares"
+      }
+    ]
   }
 }
